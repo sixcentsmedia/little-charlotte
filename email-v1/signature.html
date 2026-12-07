@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Six Cents Media email signature</title>
+<style>
+  body{margin:0;padding:20px;background:#fff;color:#111;font-family:-apple-system,Arial,Helvetica,sans-serif}
+  #fit{overflow:hidden}
+  #scale{width:max-content;transform-origin:0 0}
+  button{display:block;width:100%;max-width:480px;margin-top:24px;padding:16px;font-family:inherit;font-size:17px;font-weight:700;background:#111;color:#fff;border:0}
+  p{font-size:16px;line-height:1.5;max-width:480px}
+</style>
+</head>
+<body>
+<div id="fit"><div id="scale"><div id="sig">
+<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Montserrat,Arial,Helvetica,sans-serif;color:#111111;">
+  <tr>
+    <td style="vertical-align:middle;padding:0 20px 0 0;">
+      <a href="https://www.sixcentsmedia.com/"><img src="https://sixcentsmedia.github.io/little-charlotte/email-v1/six-cents-logo-services.png" width="170" alt="Six Cents Media: Photo, Video, Aerial" style="display:block;border:0;width:170px;height:auto;"></a>
+      <div style="width:170px;text-align:center;font-size:11px;line-height:15px;padding-top:8px;color:#111111;">small change,<br><b style="font-weight:800;letter-spacing:.5px;">BIG DIFFERENCE</b></div>
+    </td>
+    <td style="vertical-align:middle;border-left:3px solid #fdc82f;padding:2px 0 2px 20px;">
+      <div style="font-size:18px;line-height:22px;font-weight:800;letter-spacing:1.5px;color:#111111;">MIKE DICKERSON</div>
+      <div style="font-size:13px;line-height:20px;font-weight:600;color:#111111;">Owner | Photographer</div>
+      <div style="font-size:13px;line-height:20px;padding-top:3px;">
+        <a href="mailto:mike@sixcentsmedia.com" style="color:#333333;text-decoration:none;">mike@sixcentsmedia.com</a><br>
+        <a href="https://www.sixcentsmedia.com/" style="color:#0088ce;text-decoration:none;">sixcentsmedia.com</a>
+      </div>
+      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin-top:10px;">
+        <tr>
+          <td width="128" align="center" style="width:128px;border:1px solid #111111;border-bottom:3px solid #fdc82f;padding:7px 0;">
+            <a href="https://www.sixcentsmedia.com/charlotte-real-estate-photography" style="display:block;font-size:11px;font-weight:800;letter-spacing:1.5px;color:#111111;text-decoration:none;">RESIDENTIAL</a>
+          </td>
+          <td width="8" style="width:8px;font-size:0;">&nbsp;</td>
+          <td width="128" align="center" style="width:128px;border:1px solid #111111;border-bottom:3px solid #fdc82f;padding:7px 0;">
+            <a href="https://www.sixcentsmedia.com/multifamily-photography-charlotte" style="display:block;font-size:11px;font-weight:800;letter-spacing:1.5px;color:#111111;text-decoration:none;">MULTIFAMILY</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</div></div></div>
+<button id="copy">Copy signature</button>
+<p id="msg" role="status"></p>
+<script>
+  var sig = document.getElementById('sig'), fit = document.getElementById('fit'),
+      scale = document.getElementById('scale'), msg = document.getElementById('msg');
+
+  // shrink the preview to the screen; the copied signature keeps its real size
+  function size() {
+    var s = Math.min(1, fit.clientWidth / scale.offsetWidth);
+    scale.style.transform = 'scale(' + s + ')';
+    fit.style.height = scale.offsetHeight * s + 'px';
+  }
+  addEventListener('resize', size);
+  addEventListener('load', size);
+  size();
+
+  function done() { msg.textContent = 'Copied. Now paste it into your Mail signature.'; }
+  function failed() { msg.textContent = 'Copy did not work. Press and hold the signature, select all of it, then tap Copy.'; }
+
+  // older route: select the signature and ask the browser to copy the selection
+  function copySelection() {
+    var range = document.createRange(), sel = getSelection();
+    range.selectNodeContents(sig);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    var ok = document.execCommand('copy');
+    sel.removeAllRanges();
+    ok ? done() : failed();
+  }
+
+  document.getElementById('copy').addEventListener('click', function () {
+    if (!navigator.clipboard || !window.ClipboardItem) return copySelection();
+    navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([sig.innerHTML], { type: 'text/html' }),
+      'text/plain': new Blob([sig.innerText], { type: 'text/plain' })
+    })]).then(done, copySelection);
+  });
+</script>
+</body>
+</html>
