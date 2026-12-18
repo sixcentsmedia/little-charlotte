@@ -1,0 +1,2431 @@
+{
+  "videos": [
+    {"youtube":"YZ6-JXAwR8w","title":"Cinematic tour with ground and aerial video","shape":"wide"},
+    {"youtube":"eMOY5Bhk59k","title":"The giant beaver listing video","shape":"wide"},
+    {"file":"videos/tall-full-tour.mp4","title":"Full tour","shape":"tall"},
+    {"file":"videos/tall-walkthrough.mp4","title":"Walkthrough","shape":"tall"},
+    {"file":"videos/tall-nine-rooms.mp4","title":"Nine rooms","shape":"tall"}
+  ],
+ "_about": "One file per house. The 3D viewer reads it to fill in the facts strip, the room list, lights, quick views, moments and the tour. Facts with a null value stay hidden until you fill them in. Camera spots are house metres [x, y, z]: x along the house, y toward the lake, z up.",
+ "name": "1329 Berry Hill Dr",
+ "facts": [
+  {
+   "label": "Property",
+   "value": "1329 Berry Hill Dr",
+   "sub": "Norwood, NC · Lake Tillery"
+  },
+  {
+   "label": "Price",
+   "value": "$2,925,000",
+   "sub": "For sale · MLS #4357094"
+  },
+  {
+   "label": "Bedrooms",
+   "value": "2",
+   "sub": "Main · loft · 2 on the lower level"
+  },
+  {
+   "label": "Baths",
+   "value": "4",
+   "sub": "3 full · 1 half"
+  },
+  {
+   "label": "Living area",
+   "value": "2,768",
+   "sub": "sq ft"
+  },
+  {
+   "label": "Lot",
+   "value": "1.24",
+   "sub": "acres · waterfront"
+  },
+  {
+   "label": "Built",
+   "value": "2016",
+   "sub": "Custom rustic"
+  }
+ ],
+ "levels": [
+  {
+   "id": "up",
+   "label": "Upstairs",
+   "cut": 99,
+   "spot": [
+    0.7,
+    -1.3,
+    2.9,
+    0.2
+   ],
+   "rooms": [
+    {
+     "name": "Loft bedroom",
+     "moment": "Upstairs bedroom",
+     "note": "Barn door and a balcony over the great room.",
+     "photos": "Loft bedroom"
+    }
+   ]
+  },
+  {
+   "id": "main",
+   "label": "Main floor",
+   "cut": 2.4,
+   "spot": [
+    0.05,
+    0.5,
+    0,
+    -0.95
+   ],
+   "rooms": [
+    {
+     "name": "Front door",
+     "moment": "Front door",
+     "photos": "Entry"
+    },
+    {
+     "name": "Great room",
+     "moment": "Glass corner",
+     "note": "Cathedral ceiling with exposed beams, glass doors to the lake.",
+     "photos": "Great room"
+    },
+    {
+     "name": "Fireplace",
+     "moment": "Fireplace",
+     "note": "Wood-burning, dry-stack stone, open on all sides.",
+     "photos": "Great room"
+    },
+    {
+     "name": "Kitchen",
+     "moment": "Kitchen island",
+     "note": "Stained oak cabinets, leathered granite, stainless farmhouse sink.",
+     "photos": "Kitchen"
+    },
+    {
+     "name": "Main bath",
+     "moment": "Main bath sink",
+     "note": "Primary bath: pebble-floor tile shower, two shower heads.",
+     "photos": "Main-floor bath"
+    },
+    {
+     "name": "Half bath",
+     "moment": "Half bath sink",
+     "photos": "Half bath"
+    }
+   ]
+  },
+  {
+   "id": "lower",
+   "label": "Lower level",
+   "cut": -0.66,
+   "spot": [
+    0.1,
+    1.2,
+    -3,
+    -0.8
+   ],
+   "rooms": [
+    {
+     "name": "Stairs down",
+     "view": "Stairs down",
+     "photos": "Stairs"
+    },
+    {
+     "name": "Den",
+     "view": "Basement living room",
+     "note": "Tin ceiling, wood beams, stone fireplace.",
+     "photos": "Den"
+    }
+   ]
+  },
+  {
+   "id": "pavilion",
+   "label": "Outside",
+   "button": "Pavilion",
+   "cut": 99,
+   "spot": [
+    10.6,
+    -12.1,
+    -0.38,
+    -1.45
+   ],
+   "fly": [
+    [
+     16.6,
+     6.5,
+     4.2
+    ],
+    [
+     13.4,
+     -9.2,
+     0.1
+    ]
+   ],
+   "rooms": [
+    {
+     "name": "The long back",
+     "moment": "The long back"
+    },
+    {
+     "name": "Under the trees",
+     "moment": "Under the trees"
+    }
+   ]
+  }
+ ],
+ "wholeSpot": [
+  -3.05,
+  -8.2,
+  -0.35,
+  0
+ ],
+ "lights": [
+  {
+   "zone": "main",
+   "label": "Main + upstairs"
+  },
+  {
+   "zone": "lower",
+   "label": "Lower level"
+  },
+  {
+   "zone": "out",
+   "label": "Outside"
+  }
+ ],
+ "cameras": {
+  "home": [[0, 42, 4.5], [0, 0, 3.4]],
+  "front": [
+   [
+    -7,
+    -24,
+    6.5
+   ],
+   [
+    1,
+    -4,
+    1.5
+   ]
+  ],
+  "lake": [[-10, 101.7, 0], [-9.9, 63.9, -2.8]],
+  "top": [
+   [
+    0.5,
+    -3,
+    44
+   ],
+   [
+    0.5,
+    0,
+    0
+   ]
+  ],
+  "explode": [
+   [
+    -24,
+    31,
+    15
+   ],
+   [
+    0,
+    1,
+    4.2
+   ]
+  ]
+ },
+ "sides": {
+  "front": "Front",
+  "back": "Back · lake side",
+  "right": "Glass side",
+  "left": "Kitchen side",
+  "top": "From above",
+  "inside": "Inside",
+  "exploded": "Exploded view"
+ },
+ "moments": [
+  {
+   "title": "Under the trees",
+   "p": [
+    15,
+    27,
+    -1
+   ],
+   "q": [
+    0,
+    2,
+    0.5
+   ],
+   "fov": 38,
+   "move": "slide",
+   "d": 3
+  },
+  {
+   "title": "The long back",
+   "p": [
+    0,
+    28,
+    -1
+   ],
+   "q": [
+    0,
+    0,
+    1.5
+   ],
+   "fov": 36,
+   "move": "out",
+   "d": 4
+  },
+  {
+   "title": "Front door",
+   "p": [
+    -2.6,
+    -15,
+    1
+   ],
+   "q": [
+    -2.6,
+    -4,
+    1.8
+   ],
+   "fov": 42,
+   "move": "in",
+   "d": 2.5
+  },
+  {
+   "title": "Glass corner",
+   "p": [
+    2.2,
+    1,
+    1.4
+   ],
+   "q": [
+    -1.5,
+    5.5,
+    1.5
+   ],
+   "fov": 62,
+   "move": "slide",
+   "d": 0.8,
+   "inside": true
+  },
+  {
+   "title": "Through to the fireplace",
+   "p": [
+    -3.4,
+    2.2,
+    1.4
+   ],
+   "q": [
+    3,
+    2.5,
+    1.4
+   ],
+   "fov": 52,
+   "move": "slide",
+   "d": 1,
+   "inside": true
+  },
+  {
+   "title": "Fireplace",
+   "p": [
+    0.2,
+    2.5,
+    1.4
+   ],
+   "q": [
+    5,
+    2.5,
+    1.6
+   ],
+   "fov": 52,
+   "move": "in",
+   "d": 1.2,
+   "inside": true
+  },
+  {
+   "title": "Kitchen island",
+   "p": [
+    -1.4,
+    2.4,
+    1.6
+   ],
+   "q": [
+    -6,
+    2.4,
+    1.25
+   ],
+   "fov": 55,
+   "move": "slide",
+   "d": 1,
+   "inside": true
+  },
+  {
+   "title": "Down the kitchen",
+   "p": [
+    -3.6,
+    5.2,
+    1.5
+   ],
+   "q": [
+    -3.6,
+    -1,
+    1.3
+   ],
+   "fov": 58,
+   "move": "in",
+   "d": 1,
+   "inside": true
+  },
+  {
+   "title": "Main bath sink",
+   "p": [
+    -0.1,
+    -2.6,
+    1.3
+   ],
+   "q": [
+    -1.29,
+    -3.2,
+    0.85
+   ],
+   "fov": 46,
+   "move": "out",
+   "d": 0.35,
+   "inside": true
+  },
+  {
+   "title": "Half bath sink",
+   "p": [
+    -4,
+    -2,
+    1.25
+   ],
+   "q": [
+    -4.2,
+    -1.2,
+    0.88
+   ],
+   "fov": 44,
+   "move": "out",
+   "d": 0.15,
+   "inside": true
+  },
+  {
+   "title": "Upstairs bedroom",
+   "p": [
+    0.55,
+    -0.2,
+    4.4
+   ],
+   "q": [
+    0.55,
+    -3.96,
+    4.3
+   ],
+   "fov": 62,
+   "move": "in",
+   "d": 0.35,
+   "inside": true
+  },
+  {
+   "title": "The dock",
+   "p": [
+    -5,
+    72,
+    -8.5
+   ],
+   "q": [
+    -21,
+    50,
+    -12
+   ],
+   "fov": 42,
+   "move": "in",
+   "d": 4
+  }
+ ],
+ "tour": [
+  {
+   "title": "Down onto the front",
+   "dur": 9,
+   "time": [
+    0.75,
+    0.78
+   ],
+   "keys": [
+    [
+     0,
+     [
+      -22,
+      -44,
+      20
+     ],
+     [
+      3,
+      -5,
+      0
+     ],
+     34
+    ],
+    [
+     0.5,
+     [
+      -11,
+      -29,
+      8
+     ],
+     [
+      2,
+      -5,
+      1.2
+     ],
+     37
+    ],
+    [
+     1,
+     [
+      1,
+      -19,
+      2.8
+     ],
+     [
+      5,
+      -5,
+      2.2
+     ],
+     40
+    ]
+   ],
+   "note": "Drop in over the drive to the front door"
+  },
+  {
+   "title": "The glass side",
+   "dur": 6,
+   "time": [
+    0.78,
+    0.8
+   ],
+   "keys": [
+    [
+     0,
+     [
+      26,
+      -2,
+      1.5
+     ],
+     [
+      5,
+      1.5,
+      2.5
+     ],
+     40
+    ],
+    [
+     1,
+     [
+      25,
+      9,
+      1.5
+     ],
+     [
+      5,
+      2,
+      2.5
+     ],
+     40
+    ]
+   ],
+   "note": "Slide past the wall of windows"
+  },
+  {
+   "title": "Down to the pavilion",
+   "dur": 7,
+   "time": [
+    0.8,
+    0.84
+   ],
+   "keys": [
+    [
+     0,
+     [
+      34,
+      22,
+      16
+     ],
+     [
+      8,
+      -4,
+      0
+     ],
+     34
+    ],
+    [
+     1,
+     [
+      12.5,
+      1.5,
+      2
+     ],
+     [
+      13,
+      -10,
+      0
+     ],
+     40
+    ]
+   ],
+   "note": "Over the lawn to the pavilion and fire pit"
+  },
+  {
+   "title": "Rise up the back",
+   "dur": 7,
+   "time": [
+    0.84,
+    0.88
+   ],
+   "keys": [
+    [
+     0,
+     [
+      1,
+      25,
+      -0.8
+     ],
+     [
+      2,
+      2,
+      0.5
+     ],
+     40
+    ],
+    [
+     1,
+     [
+      0,
+      24,
+      15
+     ],
+     [
+      2,
+      -3,
+      0
+     ],
+     34
+    ]
+   ],
+   "fx": [
+    [
+     0.3,
+     "sfx:whoosh-rise"
+    ]
+   ],
+   "note": "Climb the lake side of the house"
+  },
+  {
+   "title": "Across the back",
+   "dur": 8,
+   "time": [
+    0.88,
+    0.92
+   ],
+   "keys": [
+    [
+     0,
+     [
+      30,
+      32,
+      11
+     ],
+     [
+      1,
+      1,
+      0
+     ],
+     34
+    ],
+    [
+     0.5,
+     [
+      5,
+      36,
+      9
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     34
+    ],
+    [
+     1,
+     [
+      -20,
+      22,
+      8
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     34
+    ]
+   ],
+   "note": "Pan along the decks"
+  },
+  {
+   "title": "Back open: main floor",
+   "dur": 8,
+   "time": [
+    0.92,
+    0.95
+   ],
+   "view": {
+    "back": false,
+    "level": "main"
+   },
+   "fx": [
+    [
+     0,
+     "strainBack"
+    ],
+    [
+     1.6,
+     "burstBack"
+    ],
+    [
+     4,
+     "cutMain"
+    ]
+   ],
+   "keys": [
+    [
+     0,
+     [
+      -9,
+      27,
+      9
+     ],
+     [
+      0,
+      1,
+      1.3
+     ],
+     42
+    ],
+    [
+     0.45,
+     [
+      -8.6,
+      26.4,
+      9
+     ],
+     [
+      0,
+      1,
+      1.3
+     ],
+     42
+    ],
+    [
+     1,
+     [
+      -2,
+      13,
+      9
+     ],
+     [
+      0,
+      1.5,
+      0.5
+     ],
+     38
+    ]
+   ],
+   "note": "The back wall lifts off the main floor"
+  },
+  {
+   "title": "Back open: lower level",
+   "dur": 6,
+   "time": [
+    0.95,
+    0.97
+   ],
+   "view": {
+    "back": false,
+    "level": "lower"
+   },
+   "fx": [
+    [
+     0,
+     "cutLower"
+    ]
+   ],
+   "keys": [
+    [
+     0,
+     [
+      -2,
+      13.5,
+      7
+     ],
+     [
+      0,
+      1.5,
+      -0.6
+     ],
+     38
+    ],
+    [
+     1,
+     [
+      -2,
+      14,
+      5
+     ],
+     [
+      0,
+      1.5,
+      -1.8
+     ],
+     38
+    ]
+   ],
+   "note": "Down a floor to the den"
+  },
+  {
+   "title": "Roof off: upstairs",
+   "dur": 9.5,
+   "time": [
+    0.97,
+    1
+   ],
+   "view": {
+    "back": false,
+    "roof": false,
+    "level": "up"
+   },
+   "fx": [
+    [
+     0,
+     "cutUp"
+    ],
+    [
+     1.5,
+     "strainRoof"
+    ],
+    [
+     2.6,
+     "burstRoof"
+    ],
+    [
+     6.5,
+     "rebuildAll"
+    ]
+   ],
+   "keys": [
+    [
+     0,
+     [
+      -5,
+      15,
+      12
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     36
+    ],
+    [
+     0.4,
+     [
+      -6,
+      16,
+      16
+     ],
+     [
+      0,
+      0,
+      2.5
+     ],
+     36
+    ],
+    [
+     1,
+     [
+      -6.5,
+      17,
+      16.5
+     ],
+     [
+      0,
+      0,
+      2.5
+     ],
+     36
+    ]
+   ],
+   "note": "The roof lifts to show the loft bedroom"
+  },
+  {
+   "title": "In the front door",
+   "dur": 11,
+   "time": [
+    1,
+    1
+   ],
+   "arc": 1.6,
+   "whoosh": "whoosh-sustain",
+   "fx": [
+    [
+     3.2,
+     "doorOpen"
+    ]
+   ],
+   "keys": [
+    [
+     0,
+     [
+      -1,
+      -22,
+      2
+     ],
+     [
+      -1,
+      -4,
+      2.4
+     ],
+     45
+    ],
+    [
+     0.35,
+     [
+      -2.6,
+      -10,
+      1.7
+     ],
+     [
+      -2.6,
+      -4,
+      1.8
+     ],
+     50
+    ],
+    [
+     0.55,
+     [
+      -2.6,
+      -5,
+      1.65
+     ],
+     [
+      -2.6,
+      0,
+      1.65
+     ],
+     58
+    ],
+    [
+     0.72,
+     [
+      -2.6,
+      -1.5,
+      1.65
+     ],
+     [
+      -2.6,
+      3,
+      1.6
+     ],
+     62
+    ],
+    [
+     1,
+     [
+      -4.6,
+      0.3,
+      1.7
+     ],
+     [
+      4,
+      4,
+      1.4
+     ],
+     62
+    ]
+   ],
+   "note": "Walk in from the porch"
+  },
+  {
+   "title": "Great room",
+   "dur": 6,
+   "time": [
+    1,
+    1
+   ],
+   "doors": true,
+   "arc": 0,
+   "keys": [
+    [
+     0,
+     [
+      -1.2,
+      0.2,
+      1.6
+     ],
+     [
+      4,
+      1.5,
+      1.6
+     ],
+     62
+    ],
+    [
+     1,
+     [
+      -0.2,
+      0.6,
+      1.6
+     ],
+     [
+      3.6,
+      2.9,
+      1.9
+     ],
+     62
+    ]
+   ],
+   "note": "Fireplace and the glass corner"
+  },
+  {
+   "title": "Living room to kitchen",
+   "dur": 8,
+   "time": [
+    1,
+    1
+   ],
+   "doors": true,
+   "arc": 0,
+   "keys": [
+    [
+     0,
+     [
+      2.4,
+      2.6,
+      1.6
+     ],
+     [
+      -5,
+      1.6,
+      1.4
+     ],
+     62
+    ],
+    [
+     1,
+     [
+      -1.4,
+      1.9,
+      1.65
+     ],
+     [
+      -5.4,
+      2.4,
+      1.1
+     ],
+     62
+    ]
+   ],
+   "note": "Across to the kitchen island"
+  },
+  {
+   "title": "Stairs down",
+   "dur": 5,
+   "time": [
+    1,
+    1
+   ],
+   "doors": true,
+   "move": "dip",
+   "keys": [
+    [
+     0,
+     [
+      5.25,
+      4.35,
+      1.6
+     ],
+     [
+      5.25,
+      1,
+      -2.2
+     ],
+     70
+    ],
+    [
+     1,
+     [
+      5.35,
+      3.85,
+      1.15
+     ],
+     [
+      5.3,
+      0.6,
+      -2.2
+     ],
+     70
+    ]
+   ],
+   "note": "Down to the lower level"
+  },
+  {
+   "title": "Basement living room",
+   "dur": 8,
+   "time": [
+    1,
+    1
+   ],
+   "doors": true,
+   "move": "dip",
+   "keys": [
+    [
+     0,
+     [
+      4.1,
+      0.5,
+      -1.45
+     ],
+     [
+      0.2,
+      4.8,
+      -2
+     ],
+     66
+    ],
+    [
+     1,
+     [
+      3.9,
+      0.2,
+      -1.45
+     ],
+     [
+      -1.5,
+      0.9,
+      -2
+     ],
+     66
+    ]
+   ],
+   "note": "The den by the lake doors"
+  },
+  {
+   "title": "Night pull-away",
+   "dur": 11,
+   "time": [
+    1,
+    1
+   ],
+   "move": "dip",
+   "amb": 0.5,
+   "fx": [
+    [
+     0,
+     "pullAway"
+    ]
+   ],
+   "keys": [
+    [
+     0,
+     [
+      8,
+      18,
+      4
+     ],
+     [
+      4,
+      -1,
+      0
+     ],
+     40
+    ],
+    [
+     1,
+     [
+      26,
+      48,
+      22
+     ],
+     [
+      5,
+      -3,
+      -1
+     ],
+     34
+    ]
+   ],
+   "note": "Out to the lake as the lights come on"
+  }
+ ],
+ "explodeFloor": -3.3,
+ "explodeGap": 3.2,
+ "listing": {
+  "asOf": "2026-12-14",
+  "source": "Zillow",
+  "status": "For sale",
+  "price": "$2,925,000",
+  "mls": "4357094",
+  "zpid": "217268203",
+  "url": "https://www.zillow.com/homedetails/1329-Berry-Hill-Dr-Norwood-NC-28128/217268203_zpid/",
+  "tourUrl": "https://www.zillow.com/view-imx/e578a47a-5ff6-4351-8308-eba63ccc307a?setAttribution=mls&wl=true&initialViewType=pano",
+  "address": "1329 Berry Hill Dr, Norwood, NC 28128",
+  "credit": "Listing courtesy of Lynn Norman, Lake Tillery Properties LLC.",
+  "summary": "Fully furnished custom lakefront home on Lake Tillery, sold turnkey.",
+  "groups": [
+   {
+    "title": "Great room & kitchen",
+    "items": [
+     "Cathedral ceilings with large exposed beams",
+     "Wood-burning fireplace in dry-stack stone, open on all sides",
+     "Three six-panel sliding glass doors to the lake",
+     "Stained oak cabinets, leathered and chiseled granite counters and backsplash",
+     "Island with bar seating, stainless farmhouse sink",
+     "Electric cooktop with telescopic downdraft, wall oven"
+    ]
+   },
+   {
+    "title": "Bedrooms & baths",
+    "items": [
+     "Main-level primary suite, wood floors, walls and ceiling, built-in closets",
+     "Primary bath: tile shower with pebble floor, two shower heads, bench, glass door",
+     "Upstairs loft bedroom with barn door and a balcony over the great room",
+     "Upstairs bath: tiled shower with pebble floor and tile bench",
+     "Main-level half bath"
+    ]
+   },
+   {
+    "title": "Lower level",
+    "items": [
+     "Den with tin ceilings, wood beams and a stone wood-burning fireplace",
+     "Bedroom with barn doors",
+     "Bunk room with atrium doors to a covered lakeside patio",
+     "Full bath with double vanity and tile shower",
+     "Laundry; walk-out finished basement",
+     "Bonus room with built-in furniture and storage"
+    ]
+   },
+   {
+    "title": "Outdoors",
+    "items": [
+     "Pavilion with cathedral ceiling and a full bar: granite, fridge, dishwasher, sink, griddle",
+     "Hand-laid flagstone patio and stone retaining wall",
+     "Oversized hot tub, stone fire pit, outdoor shower",
+     "Covered lakeside porch with yellow pine floor",
+     "Concrete drive with parking for 7 or more"
+    ]
+   },
+   {
+    "title": "Waterfront",
+    "items": [
+     "Lake Tillery, year-round long-range water views",
+     "Boathouse, about 1,200 sq ft, finished with cedar walls and a bar and lounge",
+     "Dock with boat lift and personal watercraft lift",
+     "Gravel cart path down to the boathouse"
+    ]
+   },
+   {
+    "title": "Build & systems",
+    "items": [
+     "Stained cedar siding with hand-cut cedar shakes",
+     "Red oak floors, white pine walls, spruce pine ceilings",
+     "Heat pump heating and cooling",
+     "Public sewer; city and well water",
+     "Stanly County · Tillery Beach · taxes $5,275 a year"
+    ]
+   }
+  ],
+  "rooms": {
+   "Upper": [
+    "Loft bedroom",
+    "Full bath"
+   ],
+   "Main": [
+    "Great room",
+    "Kitchen",
+    "Dining area",
+    "Primary bedroom",
+    "Full bath",
+    "Half bath"
+   ],
+   "Lower level": [
+    "Den",
+    "Bedroom",
+    "Bunk room",
+    "Bonus room",
+    "Full bath",
+    "Laundry"
+   ]
+  }
+ },
+ "photos": [
+  {
+   "file": "aerial-1.jpg",
+   "place": "From above"
+  },
+  {
+   "file": "aerial-2.jpg",
+   "place": "From above"
+  },
+  {
+   "file": "front-of-house-6.jpg",
+   "place": "Front of the house"
+  },
+  {
+   "file": "front-of-house-1.jpg",
+   "place": "Front of the house"
+  },
+  {
+   "file": "front-of-house-2.jpg",
+   "place": "Front of the house"
+  },
+  {
+   "file": "front-of-house-3.jpg",
+   "place": "Front of the house"
+  },
+  {
+   "file": "front-of-house-4.jpg",
+   "place": "Front of the house"
+  },
+  {
+   "file": "front-of-house-5.jpg",
+   "place": "Front of the house"
+  },
+  {
+   "file": "driveway.jpg",
+   "place": "Front of the house"
+  },
+  {
+   "file": "back-of-house-1.jpg",
+   "place": "Lake side"
+  },
+  {
+   "file": "back-of-house-2.jpg",
+   "place": "Lake side"
+  },
+  {
+   "file": "back-of-house-3.jpg",
+   "place": "Lake side"
+  },
+  {
+   "file": "back-of-house-4.jpg",
+   "place": "Lake side"
+  },
+  {
+   "file": "back-of-house-5.jpg",
+   "place": "Lake side"
+  },
+  {
+   "file": "porch-1.jpg",
+   "place": "Lakeside porch"
+  },
+  {
+   "file": "entry.jpg",
+   "place": "Entry"
+  },
+  {
+   "file": "living-room-1.jpg",
+   "place": "Great room"
+  },
+  {
+   "file": "living-room-2.jpg",
+   "place": "Great room"
+  },
+  {
+   "file": "living-room-3.jpg",
+   "place": "Great room"
+  },
+  {
+   "file": "living-room-4.jpg",
+   "place": "Great room"
+  },
+  {
+   "file": "living-room-5.jpg",
+   "place": "Great room"
+  },
+  {
+   "file": "living-room-6.jpg",
+   "place": "Great room"
+  },
+  {
+   "file": "living-room-7.jpg",
+   "place": "Great room"
+  },
+  {
+   "file": "dining-1.jpg",
+   "place": "Dining"
+  },
+  {
+   "file": "kitchen-1.jpg",
+   "place": "Kitchen"
+  },
+  {
+   "file": "kitchen-2.jpg",
+   "place": "Kitchen"
+  },
+  {
+   "file": "kitchen-3.jpg",
+   "place": "Kitchen"
+  },
+  {
+   "file": "kitchen-4.jpg",
+   "place": "Kitchen"
+  },
+  {
+   "file": "stairs.jpg",
+   "place": "Stairs"
+  },
+  {
+   "file": "br-1-view-1.jpg",
+   "place": "Main-floor bedroom"
+  },
+  {
+   "file": "br-1-view-2.jpg",
+   "place": "Main-floor bedroom"
+  },
+  {
+   "file": "br-1-bath-1.jpg",
+   "place": "Main-floor bath"
+  },
+  {
+   "file": "br-1-bath-2.jpg",
+   "place": "Main-floor bath"
+  },
+  {
+   "file": "half-bath.jpg",
+   "place": "Half bath"
+  },
+  {
+   "file": "primary-1.jpg",
+   "place": "Loft bedroom"
+  },
+  {
+   "file": "primary-2.jpg",
+   "place": "Loft bedroom"
+  },
+  {
+   "file": "primary-3.jpg",
+   "place": "Loft bedroom"
+  },
+  {
+   "file": "primary-4.jpg",
+   "place": "Loft bedroom"
+  },
+  {
+   "file": "primary-bath.jpg",
+   "place": "Loft bath"
+  },
+  {
+   "file": "basement-living-1.jpg",
+   "place": "Den"
+  },
+  {
+   "file": "basement-living-2.jpg",
+   "place": "Den"
+  },
+  {
+   "file": "basement-living-4.jpg",
+   "place": "Den"
+  },
+  {
+   "file": "basement-bedroom.jpg",
+   "place": "Lower bedroom"
+  },
+  {
+   "file": "basement-bedroom-2-view-1.jpg",
+   "place": "Bunk room"
+  },
+  {
+   "file": "basement-bedroom-2-view-3.jpg",
+   "place": "Bunk room"
+  },
+  {
+   "file": "basement-bath-1.jpg",
+   "place": "Lower bath"
+  },
+  {
+   "file": "laundry.jpg",
+   "place": "Laundry"
+  },
+  {
+   "file": "entertainment-1.jpg",
+   "place": "Pavilion"
+  },
+  {
+   "file": "bar-1.jpg",
+   "place": "Pavilion"
+  },
+  {
+   "file": "dock-6.jpg",
+   "place": "Boathouse"
+  },
+  {
+   "file": "dock-5.jpg",
+   "place": "Boathouse"
+  },
+  {
+   "file": "dock-4.jpg",
+   "place": "Boathouse"
+  },
+  {
+   "file": "dock-10.jpg",
+   "place": "Boathouse"
+  },
+  {
+   "file": "dock-7.jpg",
+   "place": "Boathouse"
+  },
+  {
+   "file": "dock-8.jpg",
+   "place": "Boathouse"
+  },
+  {
+   "file": "dock-3.jpg",
+   "place": "Boathouse"
+  },
+  {
+   "file": "dock-1.jpg",
+   "place": "Boathouse"
+  },
+  {
+   "file": "dock-9.jpg",
+   "place": "Boathouse"
+  },
+  {
+   "file": "dock-15.jpg",
+   "place": "Boathouse"
+  },
+  {
+   "file": "dock-2.jpg",
+   "place": "On the dock"
+  },
+  {
+   "file": "dock-17.jpg",
+   "place": "On the dock"
+  },
+  {
+   "file": "dock-14.jpg",
+   "place": "On the dock"
+  },
+  {
+   "file": "dock-13.jpg",
+   "place": "On the dock"
+  },
+  {
+   "file": "dock-11.jpg",
+   "place": "On the dock"
+  },
+  {
+   "file": "dock-16.jpg",
+   "place": "On the dock"
+  },
+  {
+   "file": "dock-12.jpg",
+   "place": "On the dock"
+  }
+ ],
+ "fires": [
+  {
+   "kind": "fireplace",
+   "note": "Great room: viewer metres (x, up, z). Opening from bh_interior.py; chimney cap from bh_house.py.",
+   "opening": [
+    [
+     4.03,
+     0.4,
+     -2.98
+    ],
+    [
+     4.62,
+     1.24,
+     -2.06
+    ]
+   ],
+   "facing": "-x",
+   "depth": 0.55,
+   "chimney": [
+    4.78,
+    9.05,
+    -2.69
+   ],
+   "lit": false
+  }
+ ],
+ "tints": [
+  {
+   "note": "Pantry door by the fridge: calm honey pine like kitchen-2, not the bright orange-yellow photo texture",
+   "box": [
+    [
+     -4.53,
+     0.0,
+     0.33
+    ],
+    [
+     -3.71,
+     2.05,
+     0.48
+    ]
+   ],
+   "multiply": [
+    0.74,
+    0.6,
+    0.48
+   ],
+   "saturation": 0.72
+  }
+ ],
+ "water": {
+  "level": -14,
+  "from": 100,
+  "reach": 900
+ },
+ "photoSpots": {
+  "_about": "Where a photo's place sends the 3D camera: camera:<cameras key>, moment:<moment title> or view:<tour shot title>. Rooms with a photos field are found on their own.",
+  "Front of the house": "camera:front",
+  "Lake side": "camera:home",
+  "From above": "camera:top",
+  "Lakeside porch": "moment:The long back",
+  "Pavilion": "view:Down to the pavilion",
+  "Boathouse": "moment:The dock",
+  "On the dock": "moment:The dock",
+  "Dining": "moment:Kitchen island",
+  "Loft bath": "moment:Upstairs bedroom"
+ },
+ "photoCams": {
+  "_about": "Camera for one photo, lined up to match it: [position, look-at point, fov], in viewer metres (x, up, z). front-of-house-3 lined up by Mike 12-16; the other outside ones matched by eye 12-16. A 4th value true = inside: the camera fades there instead of flying.",
+  "front-of-house-3.jpg": [
+   [
+    -23.24,
+    3.12,
+    17.03
+   ],
+   [
+    -0.09,
+    1.17,
+    -1.11
+   ],
+   34
+  ],
+  "front-of-house-6.jpg": [
+   [
+    -1,
+    2.2,
+    17
+   ],
+   [
+    -1,
+    3,
+    3
+   ],
+   50
+  ],
+  "front-of-house-1.jpg": [
+   [
+    0.5,
+    2.2,
+    15
+   ],
+   [
+    -1,
+    3,
+    3
+   ],
+   50
+  ],
+  "front-of-house-2.jpg": [
+   [
+    8,
+    1.8,
+    12
+   ],
+   [
+    -1,
+    3,
+    2
+   ],
+   60
+  ],
+  "front-of-house-4.jpg": [
+   [
+    14,
+    8,
+    26
+   ],
+   [
+    -1,
+    2.5,
+    3
+   ],
+   50
+  ],
+  "front-of-house-5.jpg": [
+   [
+    2,
+    2.6,
+    17
+   ],
+   [
+    -1.5,
+    3,
+    3
+   ],
+   50
+  ],
+  "back-of-house-1.jpg": [
+   [
+    -11,
+    -1.5,
+    -15
+   ],
+   [
+    0,
+    1.2,
+    -2
+   ],
+   60
+  ],
+  "back-of-house-2.jpg": [
+   [
+    0,
+    -3,
+    -22
+   ],
+   [
+    0,
+    1.5,
+    -1
+   ],
+   55
+  ],
+  "back-of-house-3.jpg": [
+   [
+    19,
+    0.5,
+    -4
+   ],
+   [
+    3,
+    2.5,
+    -1
+   ],
+   55
+  ],
+  "back-of-house-4.jpg": [
+   [
+    26,
+    2,
+    0
+   ],
+   [
+    3,
+    2.5,
+    -1
+   ],
+   50
+  ],
+  "back-of-house-5.jpg": [
+   [
+    -14,
+    -9,
+    -40
+   ],
+   [
+    -8,
+    1,
+    -8
+   ],
+   55
+  ],
+  "aerial-1.jpg": [
+   [
+    -24,
+    -2,
+    -6
+   ],
+   [
+    -2,
+    2,
+    -1
+   ],
+   55
+  ],
+  "aerial-2.jpg": [
+   [
+    -15,
+    55,
+    -110
+   ],
+   [
+    -10,
+    -5,
+    -10
+   ],
+   40
+  ],
+  "living-room-1.jpg": [
+   [
+    -2.5,
+    1.5,
+    -2.2
+   ],
+   [
+    4.5,
+    1.6,
+    -2.5
+   ],
+   68,
+   true
+  ],
+  "living-room-2.jpg": [
+   [
+    -1,
+    1.6,
+    -2.5
+   ],
+   [
+    4.5,
+    1.6,
+    -2.5
+   ],
+   68,
+   true
+  ],
+  "living-room-3.jpg": [
+   [
+    -2,
+    1.5,
+    -4.5
+   ],
+   [
+    4,
+    1.4,
+    0
+   ],
+   68,
+   true
+  ],
+  "living-room-4.jpg": [
+   [
+    3.5,
+    1.6,
+    -0.5
+   ],
+   [
+    -4,
+    1.2,
+    -3.5
+   ],
+   68,
+   true
+  ],
+  "living-room-5.jpg": [
+   [
+    3.8,
+    1.6,
+    -4.8
+   ],
+   [
+    -5,
+    1.3,
+    -0.5
+   ],
+   68,
+   true
+  ],
+  "living-room-6.jpg": [
+   [
+    -3,
+    1.6,
+    0.5
+   ],
+   [
+    -3,
+    1.4,
+    -6
+   ],
+   68,
+   true
+  ],
+  "kitchen-1.jpg": [
+   [
+    -1,
+    1.6,
+    -2
+   ],
+   [
+    -7,
+    1.3,
+    0.5
+   ],
+   68,
+   true
+  ],
+  "kitchen-2.jpg": [
+   [
+    -0.5,
+    1.5,
+    -2.4
+   ],
+   [
+    -7,
+    1.8,
+    -2.4
+   ],
+   68,
+   true
+  ],
+  "stairs.jpg": [
+   [
+    5.35,
+    1.15,
+    -3.85
+   ],
+   [
+    5.3,
+    -2.2,
+    -0.6
+   ],
+   68,
+   true
+  ],
+  "br-1-view-1.jpg": [
+   [
+    0.6,
+    1.6,
+    3.8
+   ],
+   [
+    3.5,
+    1,
+    1.5
+   ],
+   68,
+   true
+  ],
+  "br-1-view-2.jpg": [
+   [
+    3.6,
+    1.6,
+    4
+   ],
+   [
+    0.5,
+    1,
+    1.5
+   ],
+   68,
+   true
+  ],
+  "br-1-bath-1.jpg": [
+   [
+    -0.3,
+    1.6,
+    2.0
+   ],
+   [
+    -2.4,
+    1.1,
+    3.0
+   ],
+   68,
+   true
+  ],
+  "half-bath.jpg": [
+   [
+    -4,
+    1.5,
+    2.4
+   ],
+   [
+    -4.2,
+    1.0,
+    1.2
+   ],
+   68,
+   true
+  ],
+  "primary-3.jpg": [
+   [
+    0.5,
+    4.8,
+    2
+   ],
+   [
+    0.5,
+    2.5,
+    -4
+   ],
+   68,
+   true
+  ],
+  "basement-living-1.jpg": [
+   [
+    3.5,
+    -1.4,
+    -4
+   ],
+   [
+    -2,
+    -2,
+    1
+   ],
+   68,
+   true
+  ],
+  "porch-1.jpg": [
+   [
+    4,
+    1.5,
+    -6.8
+   ],
+   [
+    -7,
+    1.3,
+    -7
+   ],
+   68,
+   true
+  ],
+  "dining-1.jpg": [
+   [
+    -1.5,
+    1.6,
+    0.8
+   ],
+   [
+    -4.5,
+    1.2,
+    -5
+   ],
+   68,
+   true
+  ],
+  "primary-1.jpg": [
+   [
+    -0.6,
+    4.6,
+    1.5
+   ],
+   [
+    2,
+    4.0,
+    4
+   ],
+   68,
+   true
+  ],
+  "primary-2.jpg": [
+   [
+    0.55,
+    4.6,
+    0.3
+   ],
+   [
+    0.55,
+    4.0,
+    4
+   ],
+   68,
+   true
+  ],
+  "primary-4.jpg": [
+   [
+    0,
+    5,
+    -0.5
+   ],
+   [
+    -2,
+    0.5,
+    -4
+   ],
+   70,
+   true
+  ],
+  "living-room-7.jpg": [
+   [
+    3.2,
+    1.8,
+    -0.6
+   ],
+   [
+    -3,
+    1.1,
+    -4.5
+   ],
+   68,
+   true
+  ],
+  "kitchen-3.jpg": [
+   [
+    -2,
+    1.6,
+    -3.5
+   ],
+   [
+    -6.5,
+    1.2,
+    1
+   ],
+   68,
+   true
+  ],
+  "basement-living-2.jpg": [
+   [
+    -0.5,
+    -1.4,
+    1
+   ],
+   [
+    4,
+    -2,
+    -5
+   ],
+   68,
+   true
+  ],
+  "basement-living-4.jpg": [
+   [
+    -0.5,
+    -1.4,
+    1
+   ],
+   [
+    4,
+    -2,
+    -1.5
+   ],
+   68,
+   true
+  ],
+  "bar-1.jpg": [
+   [
+    11,
+    1.6,
+    13
+   ],
+   [
+    17,
+    1.4,
+    13
+   ],
+   60,
+   false
+  ],
+  "driveway.jpg": [
+   [
+    14,
+    10,
+    34
+   ],
+   [
+    0,
+    2,
+    8
+   ],
+   60
+  ],
+  "entertainment-1.jpg": [
+   [
+    -2,
+    1.8,
+    14
+   ],
+   [
+    13,
+    2,
+    13
+   ],
+   60
+  ],
+  "dock-6.jpg": [
+   [
+    -32,
+    -12.6,
+    -64
+   ],
+   [
+    -21,
+    -11.5,
+    -49
+   ],
+   50
+  ],
+  "dock-5.jpg": [
+   [
+    -38,
+    -11,
+    -60
+   ],
+   [
+    -21,
+    -12,
+    -49
+   ],
+   50
+  ],
+  "dock-10.jpg": [
+   [
+    -14,
+    -9,
+    -38
+   ],
+   [
+    -24,
+    -12.5,
+    -55
+   ],
+   60
+  ],
+  "dock-7.jpg": [
+   [
+    -20,
+    -12.5,
+    -70
+   ],
+   [
+    -21,
+    -11.8,
+    -49
+   ],
+   50
+  ],
+  "dock-8.jpg": [
+   [
+    -12,
+    -12.5,
+    -68
+   ],
+   [
+    -21,
+    -11.8,
+    -49
+   ],
+   50
+  ],
+  "dock-3.jpg": [
+   [
+    -45,
+    -5,
+    -64
+   ],
+   [
+    -21,
+    -12.5,
+    -49
+   ],
+   50
+  ],
+  "dock-1.jpg": [
+   [
+    -2,
+    -8,
+    -36
+   ],
+   [
+    -25,
+    -12.5,
+    -56
+   ],
+   65
+  ],
+  "dock-9.jpg": [
+   [
+    4,
+    -7,
+    -36
+   ],
+   [
+    -20,
+    -12.5,
+    -60
+   ],
+   70
+  ],
+  "dock-2.jpg": [
+   [
+    -12,
+    -12.2,
+    -56
+   ],
+   [
+    -22,
+    -12.5,
+    -48
+   ],
+   60
+  ],
+  "dock-17.jpg": [
+   [
+    -17.5,
+    -12,
+    -52
+   ],
+   [
+    -24,
+    -12.8,
+    -47
+   ],
+   68
+  ],
+  "dock-14.jpg": [
+   [
+    -21,
+    -12,
+    -47
+   ],
+   [
+    -21,
+    -12.8,
+    -56
+   ],
+   68
+  ],
+  "dock-11.jpg": [
+   [
+    -24,
+    -12,
+    -46.5
+   ],
+   [
+    -25,
+    -13,
+    -56
+   ],
+   68
+  ],
+  "dock-12.jpg": [
+   [
+    -18,
+    -12,
+    -53
+   ],
+   [
+    -8,
+    -13,
+    -68
+   ],
+   60
+  ],
+  "dock-16.jpg": [
+   [
+    -21,
+    -12,
+    -51
+   ],
+   [
+    -21,
+    -12.8,
+    -70
+   ],
+   60
+  ],
+  "dock-4.jpg": [
+   [
+    -8,
+    -12.6,
+    -62
+   ],
+   [
+    -22,
+    -11.5,
+    -49
+   ],
+   50
+  ],
+  "basement-bedroom-2-view-1.jpg": [
+   [
+    -1.2,
+    -1.5,
+    -3.8
+   ],
+   [
+    -5.5,
+    -2.3,
+    -3.8
+   ],
+   68,
+   true
+  ],
+  "basement-bedroom-2-view-3.jpg": [
+   [
+    -1.5,
+    -1.5,
+    -0.5
+   ],
+   [
+    -5,
+    -2.3,
+    -4.5
+   ],
+   68,
+   true
+  ],
+  "basement-bath-1.jpg": [
+   [
+    0,
+    -1.5,
+    2.0
+   ],
+   [
+    -2.5,
+    -2.0,
+    2.5
+   ],
+   68,
+   true
+  ],
+  "laundry.jpg": [
+   [
+    -2.8,
+    -1.5,
+    0.8
+   ],
+   [
+    -4.4,
+    -2,
+    2.5
+   ],
+   68,
+   true
+  ],
+  "entry.jpg": [
+   [
+    -2.9,
+    1.5,
+    -0.5
+   ],
+   [
+    -2.9,
+    1.3,
+    4.7
+   ],
+   68,
+   true
+  ],
+  "basement-bedroom.jpg": [
+   [
+    3.6,
+    -1.3,
+    4.3
+   ],
+   [
+    2.8,
+    -2.4,
+    0.3
+   ],
+   72,
+   true
+  ]
+ }
+}

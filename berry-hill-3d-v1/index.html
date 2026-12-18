@@ -1,0 +1,1708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lake house in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap">
+<style>
+  :root { --blue:#0088ce; --dusk:#6b5fb5; --green:#3f8f5a; --gold:#fdc82f; --ink:#1d1d1b; --mute:#6b665c; --line:#e4e1d8; --soft:#ece9e1; --page:#f3f2ee; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:var(--page); color:var(--ink); font-family:Montserrat,system-ui,sans-serif; font-weight:500; }
+  body { display:grid; grid-template:"top top top" auto "left stage right" minmax(0,1fr) "left foot right" auto / 264px minmax(0,1fr) 292px; gap:12px; padding:0 12px 12px; }
+  button, select { font:inherit; color:inherit; cursor:pointer; }
+  :focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; }
+  .eyebrow { margin:0 0 6px; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); }
+  /* facts strip */
+  .facts { grid-area:top; margin:0 -12px; display:flex; background:#fff; border-bottom:1px solid var(--line); }
+  .facts div { flex:1 1 0; min-width:0; padding:12px 20px; border-right:1px solid var(--soft); }
+  .facts div:first-child { flex-grow:1.5; } .facts div:last-child { border-right:0; flex-grow:1.4; }
+  .facts b { display:block; margin:2px 0 1px; font-size:22px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .facts span { display:block; font-size:11px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* rooms */
+  .rooms { grid-area:left; padding:14px; overflow:auto; }
+  .rooms h2, .side h2 { margin:0; font-size:15px; font-weight:700; }
+  .rooms .head { display:flex; justify-content:space-between; align-items:center; }
+  .rooms .head span { font-size:11px; color:var(--mute); }
+  .pills { display:flex; flex-wrap:wrap; gap:6px; }
+  .pill { min-height:32px; padding:0 10px; border:1px solid #dcd8cd; border-radius:7px; background:#fff; font-size:12px; font-weight:600; white-space:nowrap; display:inline-flex; align-items:center; gap:7px; transition:background .15s, border-color .15s, color .15s; }
+  .pill:hover { border-color:var(--ink); }
+  .pill[aria-pressed="true"] { background:var(--ink); color:var(--gold); border-color:var(--ink); }
+  .pill:disabled { opacity:.4; cursor:default; }
+  .rooms .whole { margin:12px 0 4px; }
+  .grp { margin-top:12px; }
+  .grp .lv { display:flex; align-items:center; justify-content:space-between; margin-bottom:2px; }
+  .grp .lv .eyebrow { margin:0; }
+  .level { min-height:26px; padding:0 9px; border:1px solid #dcd8cd; border-radius:6px; background:#fff; font-size:11px; font-weight:700; }
+  .level:hover { border-color:var(--ink); }
+  .level[aria-pressed="true"] { background:var(--gold); border-color:var(--gold); }
+  .whole.level { min-height:32px; font-size:12px; padding:0 12px; }
+  .room { display:flex; width:100%; align-items:center; gap:9px; min-height:30px; padding:0 6px; margin:0 -6px; width:calc(100% + 12px); border:0; background:none; border-radius:6px; text-align:left; font-size:13px; }
+  .room:hover { background:var(--page); }
+  .room::before { content:""; width:7px; height:7px; border-radius:50%; background:#d6d1c4; flex:none; transition:background .15s; }
+  .room[aria-current="true"] { font-weight:700; } .room[aria-current="true"]::before { background:var(--gold); }
+  .room span { margin-left:auto; font-size:11px; color:var(--mute); }
+  .tog { display:flex; align-items:center; gap:9px; min-height:30px; border:0; background:none; padding:0; font-size:13px; }
+  .tog i { width:15px; height:15px; border-radius:3px; border:1.5px solid #c9c4b8; position:relative; }
+  .tog[aria-pressed="true"] i { background:var(--ink); border-color:var(--ink); }
+  .tog[aria-pressed="true"] i::after { content:""; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid var(--gold); border-width:0 2px 2px 0; transform:rotate(45deg); }
+  /* the 3D view */
+  .stage { grid-area:stage; display:flex; flex-direction:column; overflow:hidden; }
+  .tools { display:flex; flex-wrap:wrap; gap:5px; padding:10px; border-bottom:1px solid var(--soft); align-items:center; }
+  .tools .sep { width:1px; height:22px; background:var(--line); margin:0; }
+  .tools .pills { gap:5px; }
+  .tools .end { margin-left:auto; display:flex; gap:6px; }
+  .tools select { min-height:32px; padding:0 28px 0 10px; border:1px solid #dcd8cd; border-radius:7px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a857a' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center/10px no-repeat; appearance:none; font-size:12px; font-weight:600; }
+  .sw::before { content:""; width:7px; height:7px; border-radius:50%; background:#c9c4b8; }
+  .sw[aria-pressed="true"] { background:#fff; color:var(--ink); border-color:#dcd8cd; } .sw[aria-pressed="true"]::before { background:var(--gold); }
+  .view { position:relative; flex:1; min-height:0; }
+  canvas { position:absolute; inset:0; display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  .walking canvas { cursor:crosshair; } .walking canvas:active { cursor:grabbing; } .walking .flyonly { display:none; }
+  .tag { position:absolute; left:12px; top:12px; padding:6px 10px; border-radius:6px; background:#fff; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; pointer-events:none; }
+  .hint { position:absolute; right:12px; bottom:12px; padding:5px 9px; border-radius:6px; background:rgba(255,255,255,.8); font-size:11px; color:#55514a; pointer-events:none; }
+  .hint .walk, .walking .hint .fly { display:none; } .walking .hint .walk { display:inline; }
+  .help { position:absolute; right:12px; top:12px; width:280px; padding:14px 16px 16px; border-radius:10px; background:rgba(255,255,255,.96); box-shadow:0 6px 24px rgba(0,0,0,.15); }
+  .help { max-height:calc(100% - 24px); overflow:auto; overscroll-behavior:contain; }
+  .help[hidden] { display:none; }
+  .help h2 { margin:0 0 10px; font-size:14px; font-weight:700; }
+  .help dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:9px 14px; font-size:13px; line-height:1.35; align-items:baseline; }
+  .help dt { font-weight:700; } .help dd { margin:0; color:#55514a; }
+  .help kbd { display:inline-block; min-width:20px; padding:1px 5px; border:1px solid #c9c4b8; border-radius:5px; font:inherit; font-size:11px; font-weight:700; text-align:center; }
+  .help .walk, .walking .help .fly { display:none; } .walking .help .walk { display:grid; }
+  .dip { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; }
+  .loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:700; letter-spacing:.1em; text-transform:uppercase; font-size:13px; background:#e8e8ea; transition:opacity .5s; }
+  .loading.done { opacity:0; pointer-events:none; }
+  /* now looking at, time, lights, moments */
+  .side { grid-area:right; padding:16px; overflow:auto; }
+  .side section + section { margin-top:16px; padding-top:16px; border-top:1px solid var(--soft); }
+  .side .now { margin:0 0 4px; font-size:21px; font-weight:700; }
+  .side p { margin:0; font-size:12px; line-height:1.5; color:#55514a; }
+  .time input { width:100%; }
+  input[type=range] { appearance:none; height:24px; background:none; cursor:pointer; margin:0; }
+  input[type=range]::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:var(--sky, linear-gradient(90deg,#8fc7ee,#f0a35e 50%,#27356b)); }
+  input[type=range]::-moz-range-track { height:6px; border-radius:3px; background:var(--sky, linear-gradient(90deg,#8fc7ee,#f0a35e 50%,#27356b)); }
+  input[type=range]::-webkit-slider-thumb { appearance:none; width:18px; height:18px; margin-top:-6px; border-radius:50%; background:#fff; border:3px solid var(--ink); }
+  input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:#fff; border:3px solid var(--ink); }
+  .time .row { display:flex; justify-content:space-between; font-size:11px; font-weight:600; color:var(--mute); }
+  .time output { color:var(--ink); }
+  .bulb::before { content:""; width:8px; height:8px; border-radius:50%; background:#c9c4b8; transition:background .2s, box-shadow .2s; }
+  .bulb[aria-pressed="true"] { background:#fff; color:var(--ink); border-color:#dcd8cd; }
+  .bulb[aria-pressed="true"]::before { background:var(--gold); box-shadow:0 0 0 3px rgba(253,200,47,.3); }
+  .moments button { display:flex; width:100%; align-items:center; gap:10px; min-height:34px; padding:0 6px; margin:0 -6px; width:calc(100% + 12px); border:0; background:none; border-radius:6px; text-align:left; font-size:13px; font-weight:600; }
+  .moments button:hover { background:var(--page); }
+  .moments button span { width:22px; height:22px; border-radius:5px; background:var(--page); display:grid; place-items:center; font-size:10px; font-weight:700; color:var(--mute); flex:none; }
+  .moments button[aria-current="true"] span { background:var(--gold); color:var(--ink); }
+  /* tour */
+  .foot { grid-area:foot; display:flex; align-items:center; gap:14px; padding:10px 14px; }
+  .play { min-height:40px; padding:0 16px; border:0; border-radius:8px; background:var(--gold); font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px; white-space:nowrap; }
+  .play:hover { background:#ffd65a; } .play svg { width:12px; height:12px; fill:currentColor; }
+  #tourStop { display:none; } .touring #tourStop { display:flex; } .touring #tourBtn { display:none; }
+  .nowshot { width:190px; flex:none; font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nowshot small { display:block; font-size:11px; font-weight:500; color:var(--mute); }
+  .shots { flex:1; min-width:0; display:flex; gap:3px; }
+  .shots button { position:relative; height:26px; padding:0; border:0; background:none; }
+  .shots button::before { content:""; position:absolute; left:0; right:0; top:9px; height:8px; border-radius:2px; background:#e2ddd0; transition:background .15s; }
+  .shots button:hover::before { background:#cfc8b6; }
+  .shots button i { position:absolute; left:0; top:9px; height:8px; width:0; border-radius:2px; background:var(--ink); }
+  .shots button[aria-current="true"]::before { background:var(--gold); }
+  .shots button b { position:absolute; left:50%; bottom:100%; transform:translateX(-50%); padding:4px 8px; border-radius:5px; background:var(--ink); color:#fff; font-size:11px; font-weight:600; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s; }
+  .shots button:hover b, .shots button:focus-visible b { opacity:1; }
+  .touring .rooms, .touring .side, .touring .tools { pointer-events:none; opacity:.5; }
+  .touring canvas { cursor:default; }
+  /* model / Zillow tour / listing tabs */
+  .tabs { display:flex; gap:2px; padding:0 16px 0 10px; border-bottom:1px solid var(--soft); }
+  .tabs button { position:relative; min-height:42px; padding:0 14px; border:0; background:none; font-size:13px; font-weight:700; color:var(--mute); }
+  .tabs button:hover { color:var(--ink); }
+  .tabs button[aria-selected="true"] { color:var(--ink); }
+  .tabs button[aria-selected="true"]::after { content:""; position:absolute; left:10px; right:10px; bottom:-1px; height:3px; border-radius:2px; background:var(--gold); }
+  .tabs .ext { margin-left:auto; align-self:center; padding:8px 4px; font-size:12px; font-weight:600; color:var(--mute); text-decoration:none; }
+  .tabs .ext:hover { color:var(--ink); text-decoration:underline; }
+  .pane { flex:1; min-height:0; position:relative; }
+  .pane[hidden], .tools[hidden], .view[hidden] { display:none; }
+  #tourPane { display:flex; flex-direction:column; } #tourPane[hidden] { display:none; }
+  .tourbar2 { display:flex; justify-content:space-between; gap:12px; padding:8px 14px; font-size:12px; color:var(--mute); border-bottom:1px solid var(--soft); }
+  .tourbar2 a { color:var(--ink); font-weight:700; }
+  .pane iframe { flex:1; width:100%; border:0; }
+  .listing { overflow:auto; padding:22px 26px 28px; }
+  .listing .top { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px; }
+  .listing .price { margin:0; font-size:30px; font-weight:700; }
+  .listing .addr { font-size:14px; font-weight:600; }
+  .listing .status { display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:600; color:var(--mute); }
+  .listing .status::before { content:""; width:8px; height:8px; border-radius:50%; background:#2f9e57; }
+  .listing .sum { margin:8px 0 18px; font-size:14px; line-height:1.5; color:#3d3a34; }
+  .listing .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:14px; }
+  .listing section { padding:14px 16px; border:1px solid var(--soft); border-radius:8px; }
+  .listing h3 { margin:0 0 8px; font-size:13px; font-weight:700; }
+  .listing ul { margin:0; padding:0 0 0 16px; font-size:12.5px; line-height:1.55; color:#3d3a34; }
+  .listing li::marker { color:var(--gold); }
+  .listing dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:0; font-size:12.5px; }
+  .listing dt { font-weight:700; } .listing dd { margin:0; color:#3d3a34; }
+  .listing .credit { margin:18px 0 0; font-size:11.5px; color:var(--mute); }
+  .listing .credit a { color:var(--ink); font-weight:600; }
+  /* photos, by place */
+  .videos { overflow:auto; padding:0 22px 24px; }
+  .videos section { margin-top:18px; } .videos h3 { margin:0 0 10px; font-size:14px; font-weight:700; } .videos h3 span { margin-left:6px; font-size:12px; font-weight:600; color:var(--mute); }
+  .videos .g { display:grid; gap:14px; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); } .videos .tall .g { grid-template-columns:repeat(auto-fill, minmax(200px, 260px)); }
+  .videos figure { margin:0; } .videos figcaption { margin-top:6px; font-size:12px; font-weight:600; }
+  .videos video, .videos iframe, .videos .yt { display:block; width:100%; aspect-ratio:16/9; border:0; background:#000; } .videos .tall video { aspect-ratio:9/16; }
+  .videos .yt { position:relative; padding:0; cursor:pointer; } .videos .yt img { width:100%; height:100%; object-fit:cover; }
+  .videos .yt i { position:absolute; inset:0; margin:auto; width:56px; height:56px; border-radius:50%; background:rgba(9,6,20,.78); color:#fff; font-style:normal; display:grid; place-items:center; }
+  .photos { overflow:auto; padding:0 22px 24px; }
+  .photos .chips { position:sticky; top:0; z-index:1; display:flex; flex-wrap:wrap; gap:6px; padding:14px 0 12px; background:#fff; border-bottom:1px solid var(--soft); }
+  .photos .chips button[aria-pressed="true"] { background:var(--ink); color:var(--gold); border-color:var(--ink); }
+  .photos .chips small { font-size:11px; color:var(--mute); font-weight:600; } .photos .chips [aria-pressed="true"] small { color:#d9d4c7; }
+  .photos section { margin-top:18px; } .photos section[hidden] { display:none; }
+  .photos h3 { margin:0 0 10px; font-size:14px; font-weight:700; } .photos h3 span { margin-left:6px; font-size:12px; font-weight:600; color:var(--mute); }
+  .thumbs { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px; }
+  .thumbs button { padding:0; border:0; border-radius:6px; overflow:hidden; aspect-ratio:3 / 2; background:var(--soft); }
+  .thumbs img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .3s; }
+  .thumbs button:hover img { transform:scale(1.03); }
+  .roomphotos { display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; margin-top:12px; }
+  .roomphotos[hidden] { display:none; }
+  .roomphotos button { padding:0; border:0; border-radius:5px; overflow:hidden; aspect-ratio:3 / 2; background:var(--soft); }
+  .roomphotos img { display:block; width:100%; height:100%; object-fit:cover; }
+  .lb { position:fixed; inset:0; z-index:20; display:grid; grid-template-rows:1fr auto; background:rgba(14,14,12,.94); }
+  .lb[hidden] { display:none; }
+  .lb img { width:100%; height:100%; object-fit:contain; padding:28px 80px 0; min-height:0; }
+  .lb .bar { display:flex; justify-content:center; align-items:center; gap:14px; padding:14px; color:#fff; font-size:14px; font-weight:700; }
+  .lb .bar small { color:#b9b3a6; font-weight:500; }
+  .lb .nav { position:absolute; top:50%; transform:translateY(-50%); width:52px; height:52px; border:0; border-radius:50%; background:rgba(255,255,255,.12); color:#fff; font-size:22px; }
+  .lb .nav:hover { background:rgba(255,255,255,.25); } .lb .prev { left:16px; } .lb .next { right:16px; }
+  .lb .close { position:absolute; right:16px; top:16px; min-height:40px; padding:0 14px; border:0; border-radius:8px; background:rgba(255,255,255,.14); color:#fff; font-size:13px; font-weight:700; }
+  /* expanded: the house gets the whole window */
+  .plain { grid-template-areas:"stage stage stage" "foot foot foot"; grid-template-rows:minmax(0,1fr) auto; padding-top:12px; }
+  .plain .facts, .plain .rooms, .plain .side { display:none; }
+  @media (max-width:1100px) { body { grid-template-columns:230px minmax(0,1fr) 250px; } .facts b { font-size:18px; } }
+  @media (max-width:860px) {
+    html,body { overflow:auto; height:auto; }
+    body { grid-template:"top" auto "stage" 70vh "foot" auto "left" auto "right" auto / 1fr; }
+    .facts { overflow-x:auto; } .facts div { flex:0 0 auto; }
+    .nowshot { display:none; }
+  }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; } }
+
+  /* 12-16 layout C: one colour per job. Blue = go somewhere, green = open the house up, purple = light, gold = the tour */
+  .rooms { border-top:5px solid var(--blue); } .rooms h2 { color:var(--blue); }
+  .rooms .lv .eyebrow { color:var(--ink); }
+  .tools { gap:8px; } .tools .sep { display:none; }
+  .tgrp { display:inline-flex; align-items:center; gap:5px; padding:5px 7px; border-radius:10px; background:var(--page); }
+  .tgrp .lab { font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); margin:0 3px 0 2px; }
+  .tgrp.open { background:rgba(63,143,90,.09); } .tgrp.open .lab { color:var(--green); }
+  .tgrp.jump { background:rgba(0,136,206,.08); } .tgrp.jump .lab { color:var(--blue); }
+  .side { padding:0; display:flex; flex-direction:column; }
+  .side section { padding:14px 16px; } .side section + section { margin-top:0; padding-top:14px; border-top:5px solid var(--soft); }
+  .side section.time, .side section.lightsec { border-top-color:var(--dusk); } .side section.lightsec { border-top:0; padding-top:4px; }
+  .side section.time .eyebrow, .side section.lightsec .eyebrow { color:var(--dusk); }
+  .side section.phs { border-top-color:var(--blue); flex:1; } .side section.phs .eyebrow { color:var(--blue); display:flex; justify-content:space-between; }
+  .side section.phs .eyebrow > span { letter-spacing:0; text-transform:none; font-weight:600; opacity:.75; }
+  .phs h4 { margin:12px 0 6px; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+  .phs .g { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .phs button { padding:0; border:0; border-radius:6px; overflow:hidden; aspect-ratio:3/2; background:var(--soft); cursor:pointer; }
+  .phs button img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .2s; } .phs button:hover img { transform:scale(1.06); }
+  .phs button[aria-current="true"] { outline:3px solid var(--gold); outline-offset:1px; }
+  .foot { grid-area:foot; display:flex; align-items:stretch; gap:10px; padding:10px; border-top:5px solid var(--gold); min-width:0; }
+  .foot .go { display:flex; flex-direction:column; gap:6px; flex:none; }
+  .foot .play { flex:1; justify-content:center; font-size:14px; padding:0 18px; } .foot .meta { display:flex; gap:5px; }
+  .foot .meta .pill { min-height:26px; font-size:11px; }
+  .foot .nowshot { display:none; }
+  .shots { flex:1; min-width:0; display:flex; gap:8px; overflow-x:auto; scrollbar-width:thin; padding-bottom:2px; }
+  .shots button { position:relative; flex:0 0 172px !important; height:auto; padding:8px 10px 10px; border:1.5px solid #f1e2a6; border-radius:10px; background:#fff; text-align:left; cursor:pointer; overflow:hidden; }
+  .shots button::before { display:none; } .shots button:hover { border-color:var(--gold); }
+  .shots button b { padding-right:22px !important; position:static; transform:none; padding:0; background:none; color:var(--ink); opacity:1; font-size:12px; font-weight:700; white-space:normal; display:block; }
+  .shots button small { display:block; font-size:11px; color:var(--mute); line-height:1.3; margin-top:3px; }
+  .shots button em { position:absolute; right:8px; top:8px; font-style:normal; font-size:11px; color:var(--mute); font-weight:600; }
+  .shots button i { top:auto; bottom:0; height:4px; border-radius:0; background:var(--gold); }
+  .shots button[aria-current="true"] { border-color:var(--gold); background:#fffaf0; }
+  .pcard { position:absolute; left:14px; bottom:14px; width:min(44%, 560px); background:#fff; border-radius:12px; padding:8px; box-shadow:0 12px 40px rgba(0,0,0,.35); z-index:5; }
+  .pcard img { width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:8px; display:block; cursor:zoom-in; background:var(--soft); }
+  .pcard .row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 4px 2px; }
+  .pcard .t { font-size:13px; font-weight:700; } .pcard .d { font-size:11px; color:var(--mute); margin-top:2px; }
+  .pcard .btns { display:flex; gap:5px; flex:none; }
+  /* 12-18 tech HUD (his pick): full-screen house, glass panels, one colour per section. Previous look: index.before-techhud-2026-12-18.html.bak */
+  :root { --panel:#0d0a18; --txt:#eef2f8; --dim:#9aa3b8; --c-rooms:#38bdf8; --c-move:#e8f4ef; --c-open:#3ee6a0; --c-jump:#ff8a3d; --c-light:#ff8a3d; --c-photo:#ff6fae; --c-tour:#fdc82f;
+    --cut:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px); }
+  body { background:#07040f; color:var(--txt); font-family:'Chakra Petch', sans-serif; gap:10px; padding:0 10px 10px; }
+  button, select, h2, h3, b { font-family:'Chakra Petch', sans-serif; }
+  .card { border:0; border-radius:0; background:none; }
+  .facts { background:#0a0617; border-bottom:2px solid var(--c-jump); box-shadow:0 0 18px rgba(255,154,61,.55); margin:0 -10px; position:relative; z-index:2; }
+  .facts div { border-color:#2a2240; } .facts .eyebrow { color:#ff9a3d; } .facts span { color:var(--dim); } .facts b { color:var(--txt); }
+  .facts div:first-child b { color:#ffb454; font-size:26px; text-transform:uppercase; letter-spacing:.06em; text-shadow:0 0 14px rgba(255,150,50,.9); }
+  /* panels */
+  .rooms, .side section, .foot { position:relative; border:0 !important; clip-path:var(--cut); background:color-mix(in srgb,var(--c) 60%,transparent); filter:drop-shadow(0 0 9px color-mix(in srgb,var(--c) 55%,transparent)); }
+  .rooms::before, .side section::before, .foot::before { content:""; position:absolute; inset:2px; clip-path:var(--cut); background:color-mix(in srgb,var(--c) 12%,rgba(9,6,20,.82)); z-index:0; }
+  .rooms > *, .side section > *, .foot > * { position:relative; z-index:1; }
+  .rooms { --c:var(--c-rooms); padding:2px 14px 14px; }
+  .side { padding:0; gap:8px; }
+  .side section { --c:#7d978e; padding:12px 14px !important; flex:none; }
+  .side section.time, .side section.lightsec { --c:var(--c-light); --k:var(--c-light); }
+  .side section.phs { --c:var(--c-photo); flex:1 0 auto; }
+  .side section + section { margin-top:0; }
+  .rooms .head, .side .eyebrow { display:flex; align-items:center; justify-content:flex-start; gap:9px; min-height:36px; box-sizing:border-box; margin:-12px -14px 10px; padding:14px 14px 9px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:#fff !important;
+    background:linear-gradient(var(--c),var(--c)) 14px 0/84px 5px no-repeat, linear-gradient(var(--c),var(--c)) right 0 top 0/28px 5px no-repeat, linear-gradient(color-mix(in srgb,var(--c) 45%,transparent),transparent) 0 bottom/100% 1px no-repeat; }
+  .rooms .head { margin:-2px -14px 0; }
+  .rooms h2, .side .eyebrow b, .side .eyebrow output { color:#fff !important; font-size:13px; white-space:nowrap; letter-spacing:.06em; }
+  .rooms .head span { display:none; }
+  .side section.phs .eyebrow > span { color:var(--c); font-size:10px; margin-left:auto; white-space:nowrap; opacity:1; }
+  .rooms .head::before, .side .eyebrow::before { content:""; width:18px; height:18px; flex:none; background:var(--c); -webkit-mask:var(--ic) center/contain no-repeat; mask:var(--ic) center/contain no-repeat; }
+  .rooms { --ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M3%2011l9-8%209%208M6%2010v10h12V10%27/%3E%3C/svg%3E"); } .side section { --ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M12%201v6M12%2017v6M1%2012h6M17%2012h6%27/%3E%3C/svg%3E"); } .side section.time, .side section.lightsec { --ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%275%27/%3E%3Cpath%20d%3D%27M12%201v4M12%2019v4M1%2012h4M19%2012h4M4%204l3%203M17%2017l3%203M4%2020l3-3M17%207l3-3%27/%3E%3C/svg%3E"); } .side section.phs { --ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M3%207h4l2-3h6l2%203h4v13H3z%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2713%27%20r%3D%274%27/%3E%3C/svg%3E"); }
+  .side h2 { color:var(--txt); } .side p, .time .row, .phs h4 { color:var(--dim); } .time output { color:#fff; }
+  .phs h4 { border-left:3px solid var(--c-photo); padding-left:7px; }
+  .rooms .lv .eyebrow { color:var(--c-rooms); }
+  .rooms .grp { border-top:1px solid rgba(56,189,248,.3); padding-top:9px; }
+  .room, .tog { color:var(--txt); } .room span { color:var(--dim); } .room:hover { background:rgba(56,189,248,.15); }
+  .room::before { width:9px; height:9px; box-sizing:border-box; background:transparent; border:2px solid var(--c-rooms); }
+  .room[aria-current="true"] { background:rgba(56,189,248,.22); } .room[aria-current="true"]::before { background:var(--c-rooms); }
+  .tog[aria-pressed="true"] i { background:var(--c-rooms); border-color:var(--c-rooms); } .tog[aria-pressed="true"] i::after { border-color:#06110e; }
+  /* buttons */
+  .pill, .level, .tools select { background-color:transparent; color:var(--txt); border:1.5px solid color-mix(in srgb,var(--k,#7d978e) 65%,transparent); border-radius:0; }
+  .level { --k:var(--c-open); color:var(--c-open); } .whole.level { --k:var(--c-rooms); color:var(--c-rooms); }
+  .level[aria-pressed="true"] { background:var(--k); border-color:var(--k); color:#06110e; }
+  .sw::before, .bulb::before { border-radius:0; }
+  .sw[aria-pressed="true"], .bulb[aria-pressed="true"] { background:color-mix(in srgb,var(--k) 20%,transparent); color:var(--txt); border-color:var(--k); }
+  .sw[aria-pressed="true"]::before, .bulb[aria-pressed="true"]::before { background:var(--k); box-shadow:none; }
+  /* tabs and toolbar */
+  .tabs { justify-content:center; background:rgba(9,6,20,.82); border:0; } .tabs button, .tabs .ext { color:var(--dim); } .tabs button:hover, .tabs .ext:hover { color:#fff; }
+  .tabs .ext { margin-left:20px; } .tabs button[aria-selected="true"] { color:var(--c-open); } .tabs button[aria-selected="true"]::after { background:var(--c-open); border-radius:0; }
+  .tools { border:0; gap:10px; }
+  .tgrp, .tgrp.open, .tgrp.jump { --k:var(--c-move); position:relative; min-height:42px; padding:0 6px 0 0; border-radius:0; border:1px solid color-mix(in srgb,var(--k) 55%,transparent); background:color-mix(in srgb,var(--k) 14%,rgba(9,6,20,.85)); filter:drop-shadow(0 0 8px color-mix(in srgb,var(--k) 60%,transparent)); }
+  .tgrp.open { --k:var(--c-open); } .tgrp.jump { --k:var(--c-jump); }
+  .tgrp::after { content:""; position:absolute; inset:-2px; pointer-events:none; background:linear-gradient(var(--k),var(--k)) 18px 0/46px 4px no-repeat; }
+  .tgrp .lab, .tgrp.open .lab, .tgrp.jump .lab { align-self:stretch; display:flex; align-items:center; margin:0 4px 0 0; padding:0 14px 0 9px; background:var(--k); color:#06110e; clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%); }
+  .tgrp .pill[aria-pressed="true"] { background:var(--k); color:#06110e; border-color:var(--k); }
+  .tgrp .sw[aria-pressed="true"] { background:color-mix(in srgb,var(--k) 20%,transparent); color:var(--txt); }
+  .tools option { color:#000; }
+  .tools .end .pill { background-color:rgba(9,6,20,.8); }
+  /* tour */
+  .foot { --c:var(--c-tour); padding:14px 12px 8px; }
+  .foot::after { content:""; position:absolute; left:14px; right:4px; top:0; height:5px; z-index:1; background:linear-gradient(var(--c-tour),var(--c-tour)) 0 0/120px 100% no-repeat, linear-gradient(var(--c-tour),var(--c-tour)) 100% 0/40px 100% no-repeat, repeating-linear-gradient(-50deg,var(--c-tour) 0 4px,transparent 4px 9px) 140px 0/90px 100% no-repeat; }
+  .foot .go { flex-direction:row; align-items:center; } .foot .play { min-height:40px; border-radius:0; color:#06110e; clip-path:var(--cut); }
+  .foot .meta { flex-direction:column; gap:4px; } .foot .meta .pill { --k:var(--c-tour); color:var(--c-tour); min-height:22px; justify-content:center; }
+  .shots button { padding:6px 10px; background:rgba(253,200,47,.07); border:1.5px solid rgba(253,200,47,.45); border-radius:0; }
+  .shots button b { color:var(--c-tour); } .shots button small { display:none; } .shots button em { color:var(--dim); }
+  .shots button[aria-current="true"] { background:rgba(253,200,47,.25); border-color:var(--c-tour); }
+  /* white cards that sit over the house keep dark text */
+  .help, .pcard, .pane, .loading { color:var(--ink); }
+  .pane { background:#fff; }
+  .pane .pill, .pcard .pill { color:var(--ink); border-color:#dcd8cd; }
+  .pane .chips button[aria-pressed="true"] { background:var(--ink); color:var(--gold); border-color:var(--ink); }
+  .tag, .hint { display:none; }
+  /* the house takes the whole screen; panels float over it */
+  @media (min-width:861px) {
+    .stage { grid-area:2 / 1 / 4 / 4; margin:-10px -10px -10px; position:relative; z-index:0; }
+    .rooms, .side, .foot { z-index:2; }
+    .rooms { margin-top:10px; align-self:start; max-height:calc(100% - 10px); }
+    .side { margin-top:10px; min-height:0; }
+    .foot { margin:0 clamp(0px,5vw - 40px,80px); }
+    .tools { position:absolute; left:274px; right:302px; top:46px; z-index:3; justify-content:center; background:none; padding:6px 0; }
+    .tools .end { margin-left:0; }
+    .view::before { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse 55% 65% at 50% 52%,transparent 45%,rgba(14,6,32,.55) 72%,rgba(8,4,18,.94) 100%); }
+    .pcard { left:284px; bottom:94px; width:min(34%,520px); }
+    .help { right:312px; top:64px; z-index:5; max-height:calc(100% - 160px); }
+    #tourPane, #photosPane, #videosPane, #listPane { margin:4px 312px 94px 284px; }
+    body.plain .stage { grid-area:1 / 1 / 3 / 4; margin:-12px -10px -10px; }
+    body.plain .tools { left:10px; right:10px; }
+    body.plain .pcard { left:14px; } body.plain .help { right:12px; }
+    body.plain #tourPane, body.plain #photosPane, body.plain #videosPane, body.plain #listPane { margin:4px 12px 94px; }
+  }
+  @media (min-width:861px) and (max-width:1100px) {
+    .tools { left:240px; right:260px; } .pcard { left:250px; } .help { right:270px; }
+    #tourPane, #photosPane, #videosPane, #listPane { margin-left:250px; margin-right:270px; }
+  }
+  @media (min-width:861px) and (max-width:1500px) {
+    .facts div { padding:10px 14px; } .facts div:first-child { flex-grow:2; } .facts div:first-child b { font-size:19px; letter-spacing:.02em; }
+    .pcard { width:min(26%,360px); }
+  }
+  /* 12-18 "this text is hard to read": plain font for small text, bigger, solid backgrounds, white letters. The tech font stays on headings only */
+  body, button, select, .shots button b { font-family:'Segoe UI', system-ui, sans-serif; }
+  h2, h3, .side .eyebrow, .tgrp .lab, .facts b, .play { font-family:'Chakra Petch', sans-serif; }
+  .rooms::before, .side section::before, .foot::before { background:color-mix(in srgb,var(--c) 7%,rgba(9,6,20,.94)); }
+  .pill, .level, .tools select, .room, .tog { font-size:14px; font-weight:600; letter-spacing:.01em; }
+  .side .pill, .tgrp .pill, .tgrp select { color:#fff; }
+  .side .pill { min-height:34px; background-color:rgba(255,255,255,.04); }
+  .tgrp .pill[aria-pressed="true"]:not(.sw) { color:#06110e; }
+  .side .bulb[aria-pressed="true"] { background:color-mix(in srgb,var(--k) 16%,transparent); color:#fff; }
+  .room span, .side p, .time .row, .facts span { font-size:12.5px; color:#c9d0e0; }
+  .phs h4, .rooms .lv .eyebrow { font-size:12px; letter-spacing:.08em; }
+  .side section.phs .eyebrow > span, .shots button em { font-size:12px; }
+  .shots button b { font-size:13px; }
+  /* 12-18: the chosen button lights up and carries the line (no more fixed line under the group) */
+  .tgrp .pill[aria-pressed="true"]:not(.sw) { box-shadow:0 5px 0 -1px var(--k), 0 0 14px var(--k); }
+  /* arrows at both ends of the tour strip (Mike 12-18) */
+  .foot .arr { flex:none; align-self:stretch; width:34px; padding:0; border:1.5px solid var(--c-tour); background:rgba(253,200,47,.14); color:var(--c-tour); font-size:14px; cursor:pointer; }
+  .foot .arr:hover { background:var(--c-tour); color:#140f05; } .foot .arr:disabled { opacity:.3; cursor:default; background:rgba(253,200,47,.07); color:var(--c-tour); }
+  /* mouse and key guide, top left (Mike 12-18) */
+  @media (min-width:861px) { .hint { display:block; left:274px; top:106px; right:auto; bottom:auto; z-index:2; padding:8px 12px; border-radius:0; border-left:3px solid var(--c-move); background:rgba(9,6,20,.96); color:#fff; font-size:12px; line-height:1.55; } }
+  .hint dl { margin:0; grid-template-columns:auto auto; column-gap:12px; row-gap:3px; align-items:center; } .hint dt.t { grid-column:1 / -1; font-size:14px; color:#fff; margin-bottom:4px; } .hint kbd { display:inline-block; min-width:18px; padding:0 4px; border:1px solid rgba(255,255,255,.5); border-radius:3px; text-align:center; font:700 11px 'Segoe UI', sans-serif; } .hint dt { font-weight:700; color:var(--c-move); white-space:nowrap; } .hint dd { margin:0; white-space:nowrap; }
+  .hint dl.fly { display:grid; } .hint dl.walk, .walking .hint dl.fly { display:none; } .walking .hint dl.walk { display:grid; }
+  @media (min-width:861px) and (max-width:1500px) { .hint { top:150px; } }
+  body.plain .hint, .touring .hint { display:none; }
+  /* guide box up beside the toolbar, toolbar tightened to fit (Mike 12-18) */
+  @media (min-width:1500px) {
+    .hint { top:10px; }
+    .tools { left:612px; right:296px; gap:4px; }
+    .tools button, .tools select { padding-left:5px !important; padding-right:5px !important; font-size:12.5px; }
+    .tools select { padding-right:22px !important; }
+    .tools .tgrp { gap:2px; } .tools .lab { padding-left:6px; padding-right:9px; margin-right:0; letter-spacing:.03em; }
+  }
+  /* Tree sway lights up like the light switches when it is on (Mike 12-18) */
+  .side #swayBtn { border:1.5px solid color-mix(in srgb,var(--k) 55%,transparent); color:#fff; border-radius:0; }
+  .side #swayBtn::before { content:''; display:inline-block; width:8px; height:8px; margin-right:6px; background:#c9c4b8; }
+  .side #swayBtn[aria-pressed="true"] { background:color-mix(in srgb,var(--k) 16%,transparent); border-color:var(--k); }
+  .side #swayBtn[aria-pressed="true"]::before { background:var(--k); }
+  @media (min-width:861px) and (max-width:1300px) { .hint { top:205px; } }      /* the menu takes three rows here */
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<header class="facts" id="facts" aria-label="About the house"></header>
+<nav class="card rooms" aria-label="Levels and rooms">
+  <div class="head"><h2>Rooms &amp; spaces</h2><span id="cap">Look inside</span></div>
+  <button class="whole level" data-level="whole" aria-pressed="true">Whole house</button>
+  <div id="levels"></div>
+</nav>
+<main class="card stage">
+  <div class="tabs" role="tablist" aria-label="Show"><button role="tab" id="tabModel" aria-selected="true" aria-controls="modelPane">3D model</button><button role="tab" id="tabTour" aria-selected="false" aria-controls="tourPane" hidden>Zillow 3D tour</button><button role="tab" id="tabPhotos" aria-selected="false" aria-controls="photosPane" hidden>Photos</button><button role="tab" id="tabVideos" aria-selected="false" aria-controls="videosPane" hidden>Videos</button><button role="tab" id="tabList" aria-selected="false" aria-controls="listPane" hidden>Listing details</button><a class="ext" id="listingLink" target="_blank" rel="noopener" hidden>See it on Zillow ↗</a></div>
+  <div class="tools" role="toolbar" aria-label="View">
+    <span class="tgrp move"><span class="lab">Move</span><button class="pill" id="flyBtn" aria-pressed="true">Fly around</button><button class="pill" id="walkBtn" aria-pressed="false">Walk inside</button></span>
+    <span class="tgrp open flyonly"><span class="lab">Open up</span><select id="levelSel" aria-label="Level"></select><button class="pill" id="explodeBtn" aria-pressed="false">Explode</button><button class="pill sw" id="roof" aria-pressed="true">Roof</button><button class="pill sw" id="back" aria-pressed="true">Back wall</button></span>
+    <span class="tgrp jump flyonly"><span class="lab">Jump to</span><span id="quick" class="pills"></span></span>
+    <span class="end"><button class="pill" id="helpBtn" aria-pressed="false" aria-controls="help" aria-label="How to move" title="How to move">?</button><button class="pill" id="hide" aria-pressed="false" title="Give the house the whole window">Expand</button></span>
+  </div>
+  <div class="view" id="modelPane" role="tabpanel">
+    <canvas id="c" aria-label="3D model of the house. Drag to turn it."></canvas>
+    <span class="tag" id="side" aria-live="polite"></span>
+    <div class="hint"><dl class="fly"><dt class="t">How to move around</dt><dt>Turn the house</dt><dd>Hold the left mouse button and drag</dd><dt>Get closer</dt><dd>Roll the mouse wheel</dd><dt>Slide over</dt><dd>Hold the right mouse button and drag</dd><dt>Go to a spot</dt><dd>Double-click on it</dd><dt>Move</dt><dd>Press the <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> keys</dd><dt>Up and down</dt><dd>Press the <kbd>&#8593;</kbd> <kbd>&#8595;</kbd> arrow keys</dd><dt>Go faster</dt><dd>Hold <kbd>Shift</kbd></dd><dt>Lost?</dt><dd>Click <b>Home</b> at the top</dd></dl><dl class="walk"><dt class="t">How to walk inside</dt><dt>Start</dt><dd>Click on the picture</dd><dt>Look around</dt><dd>Move the mouse</dd><dt>Walk</dt><dd>Press <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys</dd><dt>Go faster</dt><dd>Hold <kbd>Shift</kbd></dd><dt>Mouse back</dt><dd>Press <kbd>Esc</kbd></dd><dt>Fly again</dt><dd>Click <b>Fly around</b> at the top</dd></dl></div>
+    <section class="help" id="help" aria-label="How to move" hidden>
+      <h2>How to move</h2>
+      <dl class="fly"><dt>Drag</dt><dd>Turn the house. Zoom in close, then drag up to see the ceilings</dd><dt>Scroll</dt><dd>Move closer or farther</dd><dt>Right-drag</dt><dd>Slide sideways</dd><dt>Double-click</dt><dd>Go to that spot</dd></dl>
+      <dl class="walk"><dt>Click</dt><dd>Takes hold of the mouse</dd><dt>Mouse</dt><dd>Look around</dd><dt><kbd>R</kbd> <kbd>F</kbd></dt><dd>Look up, look down</dd><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. The arrow keys work too</dd><dt><kbd>Shift</kbd></dt><dd>Walk faster</dd><dt><kbd>Esc</kbd></dt><dd>Frees the mouse. Press again to fly</dd></dl>
+    </section>
+    <div class="dip" id="dip"></div>
+    <div class="loading" id="loading">Loading the house</div>
+  </div>
+  <div class="pane" id="tourPane" role="tabpanel" hidden></div>
+  <div class="pane photos" id="photosPane" role="tabpanel" hidden></div>
+  <div class="pane videos" id="videosPane" role="tabpanel" hidden></div>
+  <div class="pane listing" id="listPane" role="tabpanel" hidden></div>
+</main>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo" hidden><div class="bar"><span id="lbCap"></span></div><button class="nav prev" id="lbPrev" aria-label="Previous photo">‹</button><button class="nav next" id="lbNext" aria-label="Next photo">›</button><button class="close" id="lbClose">Close</button></div>
+<aside class="card side" aria-label="What you are looking at">
+  <section><p class="eyebrow">Now looking at</p><h2 class="now" id="nowTitle">Whole house</h2><p id="nowNote"></p><div class="roomphotos" id="roomPhotos" hidden></div></section>
+  <section class="time"><p class="eyebrow">Time of day · <output id="timeLabel" for="time">Day</output></p>
+    <input id="time" type="range" min="390" max="1110" step="1" value="750" aria-label="Time of day, first light to dark">
+    <div class="row"><span id="sunTimes"></span></div></section>
+  <section class="lightsec"><p class="eyebrow">Lights</p><div class="pills" id="lights"><button class="pill bulb" data-zone="all" aria-pressed="true">All</button></div>
+    <div class="pills" style="margin-top:6px"><button class="pill" id="swayBtn" aria-pressed="false" title="Trees move in the wind">Tree sway</button></div></section>
+  <section class="phs" id="phs" hidden><p class="eyebrow"><b>Photos · <span id="phCount"></span></b><span>Tap one to go there</span></p><div id="sidePhotos"></div></section>
+  <div id="moments" hidden></div>
+</aside>
+<footer class="card foot" role="group" aria-label="Tour">
+  <div class="go"><button class="play" id="tourBtn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>Play tour</button>
+  <button class="play" id="tourStop"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h8v8H2z"/></svg>Stop</button>
+  <div class="meta"><span class="pill" id="tourLen" aria-label="Tour length"></span><button class="pill" id="tourSound" aria-pressed="true">Sound on</button></div></div>
+  <div class="nowshot" id="tourTitle" aria-live="polite"></div>
+  <button class="arr" id="shotPrev" aria-label="Earlier shots">&#9664;</button>
+  <div class="shots" id="shots"></div>
+  <button class="arr" id="shotNext" aria-label="More shots">&#9654;</button>
+</footer>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "./vendor/controls/OrbitControls.js";
+import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
+import { DRACOLoader } from "./vendor/loaders/DRACOLoader.js";
+import { growTree, growSiteForest, tickWind, wind, look as treeLook } from "./trees.js";
+wind.strength.value = 0;      // trees stand still for now (Mike 12-15: too slow to load); set back to .45 to bring the sway back
+import { buildSurroundings } from "./surroundings.js";
+import { buildWings } from "./wings.js";
+import { buildFires } from "./fire.js";
+import { buildWater } from "./water.js";
+
+// ---- the house's own facts, rooms, lights, views, moments and tour come from its property.json
+const P = await fetch("property.json?v=" + Date.now()).then(r => r.json());
+const HB = (x, y, z) => [x, z, -y];      // house metres (x along, y to the lake, z up) to the 3D scene
+const $ = id => document.getElementById(id), el = (tag, cls, html) => Object.assign(document.createElement(tag), cls ? { className:cls } : {}, html != null ? { innerHTML:html } : {});
+for (const f of P.facts) if (f.value != null && f.value !== "") $("facts").append(el("div", "", `<p class="eyebrow">${f.label}</p><b>${f.value}</b><span>${f.sub || ""}</span>`));
+$("levelSel").append(new Option("Whole house", "whole"));
+for (const l of P.levels) {
+  $("levelSel").append(new Option(l.button || l.label, l.id));
+  const g = el("div", "grp"), head = el("div", "lv", `<p class="eyebrow">${l.label}</p>`), b = el("button", "level", l.button || "Look inside");
+  b.dataset.level = l.id; b.setAttribute("aria-pressed", false); head.append(b); g.append(head);
+  for (const r of l.rooms || []) { const rb = el("button", "room", `${r.name}<span>Go</span>`); rb.dataset.room = r.name; rb.room = { ...r, level:l.label }; g.append(rb); }
+  $("levels").append(g);
+}
+{ const t = el("button", "tog", "<i></i>Trees"); t.id = "trees"; t.setAttribute("aria-pressed", true); $("levels").lastChild?.append(t); }
+for (const z of P.lights) { const b = el("button", "pill bulb", z.label); b.dataset.zone = z.zone; $("lights").append(b); }
+for (const k of ["front", "lake", "top", "home"]) if (P.cameras[k]) { const b = el("button", "pill", k[0].toUpperCase() + k.slice(1)); b.dataset.cam = k; b.setAttribute("aria-pressed", k === "home"); $("quick").append(b); }
+function setNow(title, note = "") { for (const b of $("quick").children) b.setAttribute("aria-pressed", b.textContent === title); $("nowTitle").textContent = title; $("nowNote").textContent = note; if (typeof roomPhotos === "function") roomPhotos(title);
+  for (const b of document.querySelectorAll(".room, .moments button")) b.setAttribute("aria-current", b.dataset.room === title || b.dataset.moment === title); }
+const state = { level:"whole", back:true, roof:true, trees:true, lights:{ up:true, main:true, lower:true, out:true }, time:0, clock:750, walk:false };
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;      // the shader below does its own tone curve
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1, 0.3, 400);
+camera.position.set(-22, 10, -34);                           // from the lake side, a little toward the gable
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 1.2, -1); controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 0.4; controls.maxDistance = 150; controls.zoomToCursor = false; controls.rotateSpeed = .5; controls.panSpeed = .5;      /* half as touchy (Mike 12-15) */      // far enough to see the whole site, dock included (Mike 12-15)
+controls.addEventListener("change", need);
+
+// Light: three baked layers (sun, sky, lamps) mixed live, the same recipe as the flat cutaway.
+const light = { sunAmt:{ value:1 }, skyAmt:{ value:1 }, lampAmt:{ value:1 }, expo:{ value:1.15 }, lampSat:{ value:.93 }, lift:{ value:.8 }, keep:{ value:.5 },
+                sunCol:{ value:new THREE.Vector3(1, 1, 1) }, skyCol:{ value:new THREE.Vector3(1, 1, 1) }, lampTint:{ value:new THREE.Vector3(.84, 1, 1.3) },
+                zoneOn:{ value:new THREE.Vector4(1, 1, 1, 1) },      // lights on: lower, main, upstairs, outside
+                pavGlow:{ value:0 },      // the pavilion's two ceiling lights after dark (Mike 12-15)
+                holeMin:{ value:new THREE.Vector3() }, holeMax:{ value:new THREE.Vector3() },
+                interiorTint:{ value:new THREE.Vector3(1.03, .93, .8) },
+                fixMin:{ value:[0, 1, 2, 3].map(() => new THREE.Vector3(1e9, 1e9, 1e9)) }, fixMax:{ value:[0, 1, 2, 3].map(() => new THREE.Vector3(-1e9, -1e9, -1e9)) },
+                fixMul:{ value:[0, 1, 2, 3].map(() => new THREE.Vector4(1, 1, 1, 1)) } };      // up to four colour fixes by place (property.json tints): rgb multiply, w = saturation      // Mike 12-14: the rooms read too yellow, a little more orange      // the fireplace opening, cut out so the live fire shows (fire.js)
+// The live trees are not baked: a sun and a sky light them, following the same time of day as the house.
+const treeSun = new THREE.DirectionalLight(0xffffff, 1), treeSky = new THREE.HemisphereLight(0xffffff, 0x6a5440, 1);
+treeSun.position.set(-18, 34, -26); scene.add(treeSun, treeSky); treeLook.tone.value = 1;
+// The house is cut open at this height when a level is picked; the land and plants are never cut.
+const CUT = { whole:99, ...Object.fromEntries(P.levels.map(l => [l.id, l.cut ?? 99])) }, cutY = { value:99 }, lowY = { value:-99 }, noCut = { value:99 }, porchCut = { value:99 };
+const nearFade = { value:0 };                                // how close a leaf may come while walking
+const groundGain = { value:1 };                                // the white floor under the model dims more at night than the house
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99), lowPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 99);      // lowPlane: only used by Explode
+const VS = "varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vW = (modelMatrix * vec4(position, 1.)).xyz; vec4 mv = modelViewMatrix * vec4(position, 1.); if (dot(normalMatrix * normal, -mv.xyz) < 0.) mv.xyz *= 1.0006; gl_Position = projectionMatrix * mv; }";
+// Leaf cards: baked light comes from the second layout, the leaf outline from the first.
+const VS_LEAF = "attribute vec2 uv1; varying vec2 vUv; varying vec2 vLeaf; varying vec3 vW; varying float vNear; void main(){ vUv = uv1; vLeaf = uv; vW = vec3(0.); vec4 mv = modelViewMatrix * vec4(position, 1.); vNear = length(mv.xyz); gl_Position = projectionMatrix * mv; }";
+const FS = `precision highp float;
+  varying vec2 vUv; varying vec3 vW; uniform float cutY, lowY;
+  bool cutAway(){ return vW.y < lowY || (vW.y > cutY && !(lowY < -50. && vW.z > 4.9 && vW.x < -1.2 && vW.y < .9)); }      // the front porch floor stays
+  uniform sampler2D tSun, tSky, tLamps, tZone; uniform vec4 zoneOn; uniform vec3 holeMin, holeMax, interiorTint; uniform vec3 fixMin[4], fixMax[4]; uniform vec4 fixMul[4]; uniform float pavGlow;
+  uniform float indoor, gain, sunAmt, skyAmt, lampAmt, expo, lampSat, lift, keep;
+  uniform vec3 sunCol, skyCol, lampTint;
+  vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
+  vec3 tone(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
+  #ifdef LEAF
+  uniform sampler2D tLeaf; varying vec2 vLeaf; varying float vNear; uniform float nearFade;
+  #endif
+  #ifdef DETAIL
+  // Real-world surface detail over the baked light (Poly Haven CC0 photos): cedar grain on the siding and timbers,
+  // pine-bark litter on the beds, crushed stone along the drive. The baked colour tells wood from stone and dirt from concrete.
+  uniform sampler2D tWood, tGravel, tMulch, tShoulder; uniform vec4 shoulderBox; uniform float detailAmt;
+  float lum(vec3 v){ return dot(v, vec3(.3, .59, .11)); }
+  float grain(sampler2D t, vec2 p){ return lum(texture2D(t, p).rgb) / max(.05, lum(textureLod(t, vec2(.5), 12.).rgb)); }
+  vec3 detail(vec3 c, vec3 b){
+    vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
+    float rg = b.r / max(b.g, .004), rb = b.r / max(b.b, .004);
+    #ifdef WOOD
+    float wood = (1. - smoothstep(.3, .5, abs(n.y))) * smoothstep(1.22, 1.42, rg) * smoothstep(1.5, 1.9, rb) * detailAmt;
+    float a = abs(n.x) > abs(n.z) ? vW.z : vW.x;
+    c *= mix(vec3(1.), vec3(.66, .5, .47) * mix(1., grain(tWood, vec2(a, vW.y) / 1.13), .45), wood);      // orange cedar to the red-brown in the photos
+    #endif
+    #ifdef GROUND
+    float level = smoothstep(.55, .8, abs(n.y)) * detailAmt;
+    float dirt = level * smoothstep(1.05, 1.25, rb) * (1. - smoothstep(1.5, 1.75, rg));      // brown beds, not the orange flagstone
+    c *= mix(1., grain(tMulch, vW.xz / 2.), .6 * dirt);
+    vec2 sp = (vW.xz - shoulderBox.xy) / shoulderBox.zw;
+    float sh = texture2D(tShoulder, clamp(sp, 0., 1.)).r * level * smoothstep(1.02, 1.15, rb);      // never on the blue-grey concrete itself
+    vec3 gv = texture2D(tGravel, vW.xz / 2.).rgb / max(.05, lum(textureLod(tGravel, vec2(.5), 12.).rgb));
+    c = mix(c, lum(c) * 1.35 * gv * vec3(.97, .97, 1.), sh);
+    float conc = texture2D(tShoulder, clamp(sp, 0., 1.)).g * level;      // the blue-grey concrete: a mid grey like the driveway photo, not white (Mike 12-15)
+    c *= mix(1., .42, conc);
+    #endif
+    return c;
+  }
+  #endif
+  #ifdef REFLECT
+  // Box-projected reflection of the kitchen: one cube picture of the room, looked up where the mirrored ray meets the room's walls.
+  uniform samplerCube tProbe; uniform float probeAmt; uniform vec3 probePos, roomMin, roomMax, rMin[7], rMax[7]; uniform vec4 rLook[7];
+
+  uniform samplerCube tMain, tHalf;
+  vec3 boxDir(vec3 R, vec3 mn, vec3 mx, vec3 c){ vec3 t3 = max((mx - vW) / R, (mn - vW) / R); return vW + R * min(min(t3.x, t3.y), t3.z) - c; }
+  vec3 bathEnv(bool hb, vec3 R, float blur){
+    vec3 d = hb ? boxDir(R, vec3(-4.57, 0., 1.2), vec3(-3.6, 2.76, 2.83), vec3(-4.1, 1.5, 1.95)) : boxDir(R, vec3(-1.28, 0., .57), vec3(.3, 2.73, 4.0), vec3(-.55, 1.5, 3.05));
+    return hb ? textureLod(tHalf, d, blur).rgb : textureLod(tMain, d, blur).rgb; }
+  vec3 shine(vec3 col, vec3 N, bool hb, float f0, float f1, float blur){
+    vec3 V = normalize(cameraPosition - vW); if (dot(N, V) < 0.) N = -N;
+    float F = mix(f0, f1, pow(1. - clamp(dot(N, V), 0., 1.), 4.)) * probeAmt;
+    return pow(mix(lin(col), lin(bathEnv(hb, reflect(-V, N), blur)), F), vec3(1. / 2.2)); }
+  vec3 reflectBath(vec3 col){
+    vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
+    bool m = vW.x > -1.31 && vW.x < -1.23 && vW.y > 1.19 && vW.y < 1.85 && vW.z > 2.87 && vW.z < 3.54;
+    bool h = vW.z > 1.16 && vW.z < 1.24 && vW.x > -4.36 && vW.x < -3.84 && vW.y > 1.27 && vW.y < 2.05;
+    if ((m || h) && dot(col, vec3(.3, .59, .11)) < .09) return shine(col, m ? vec3(1., 0., 0.) : vec3(0., 0., 1.), h, .82, .95, 0.);
+    if (vW.x > -1.28 && vW.x < -.74 && vW.y > .895 && vW.y < .925 && vW.z > 2.4 && vW.z < 3.75) return shine(col, n, false, .04, .35, 1.8);
+    return col;
+  }
+  vec3 reflectKitchen(vec3 col){
+    vec3 V = normalize(cameraPosition - vW), N = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(N, V) < 0.) N = -N;
+    for (int i = 0; i < 7; i++) {
+      if (!(all(greaterThan(vW, rMin[i])) && all(lessThan(vW, rMax[i])))) continue;
+      
+      vec3 R = reflect(-V, N);
+      vec3 t3 = max((roomMax - vW) / R, (roomMin - vW) / R); vec3 d = vW + R * min(min(t3.x, t3.y), t3.z) - probePos;
+      vec4 k = rLook[i];      // x: head-on strength, y: blur (mip), z: metal (takes the surface's own tone), w: most at a glancing angle
+      vec3 u = normalize(cross(d, vec3(.31, .9, .29))), v = normalize(cross(d, u)); float r = length(d) * .012 * k.y;
+      vec3 e = (textureLod(tProbe, d + u * r, k.y).rgb + textureLod(tProbe, d - u * r, k.y).rgb + textureLod(tProbe, d + v * r, k.y).rgb + textureLod(tProbe, d - v * r, k.y).rgb) * .25;
+      float F = mix(k.x, k.w, pow(1. - clamp(dot(N, V), 0., 1.), 4.)) * probeAmt;
+      vec3 b = lin(col), env = lin(e); env = mix(env, vec3(dot(env, vec3(.3, .59, .11))), mix(.6, .25, k.z)); env *= mix(vec3(1.), .55 + b * 2.2, k.z);
+      return pow(mix(b, env, F), vec3(1. / 2.2));
+    }
+    return col;
+  }
+  #endif
+  void main(){
+    if (cutAway()) discard;
+    #ifdef UPBATH
+    if (vW.y > 3.803 && vW.y < 3.99 && length(vW.xz - vec2(4.59, .955)) < .212) discard;      // old upstairs sink
+    if (vW.x > 3.70 && vW.x < 3.84 && vW.y > 2.95 && vW.y < 4.6 && vW.z > 1.99 && vW.z < 2.09) discard;      // door handle left over from the old straight shower front
+    #endif
+    #ifdef REFLECT
+    if (vW.y > .75 && vW.y < .955 && length((vW.xz - vec2(-.945, 3.015)) / vec2(.171, .251)) < 1.) discard;      // old main bath sink
+    if (vW.y > .9125 && vW.y < .957 && vW.x > -1.122 && vW.x < -.745 && vW.z > 2.72 && vW.z < 3.31) discard;      // and its raised edge
+    if (vW.y > .862 && vW.y < 1.035 && length(vW.xz - vec2(-4.105, 1.42)) < .236) discard;      // old half bath bowl
+    #endif
+    if (all(greaterThan(vW, holeMin)) && all(lessThan(vW, holeMax))) discard;
+    if (vW.x > -.48 && vW.x < .27 && vW.y > -.02 && vW.y < 2.06 && vW.z > 1.74 && vW.z < 1.9) discard;      // main-floor bath door (it stands open in front of the shower) taken out (Mike 12-16)
+    if (vW.x > -3.6 && vW.x < -3.4 && vW.y > -.02 && vW.y < 2.06 && vW.z > 2.02 && vW.z < 2.8) discard;      // half bath door taken out so you can walk in (Mike 12-18)
+    if (cutY < 50. && !gl_FrontFacing) { gl_FragColor = vec4(.17, .14, .12, 1.); return; }      // inside of a cut wall
+    #ifdef LEAF
+    if (vNear < nearFade * (.75 + .5 * fract(sin(dot(floor(vLeaf * 90.), vec2(12.9, 78.2))) * 43758.5))) discard;      // close leaves clear out of the way
+    vec2 px = vLeaf * 1024., dx = dFdx(px), dy = dFdy(px);      // far away the leaf picture blurs: keep the plants full
+    if (texture2D(tLeaf, vLeaf).a * (1. + .25 * max(0., .5 * log2(max(dot(dx, dx), dot(dy, dy))))) < 0.4) discard;
+    #endif
+    vec3 sun = lin(texture2D(tSun, vUv).rgb) * 1.516;
+    vec3 sky = lin(texture2D(tSky, vUv).rgb);
+    vec3 lmp = lin(texture2D(tLamps, vUv).rgb) * 0.435;
+    vec3 zn = texture2D(tZone, vUv).rgb; float zs = zn.r + zn.g + zn.b;      // share of the lamplight from each floor
+    float fill = 1., known = smoothstep(.12, .4, zs), share = known * dot(zn / max(zs, .001), zoneOn.xyz) + (1. - known) * zoneOn.w;
+    if (indoor > .5 && vW.x > -5.8 && vW.x < 6.05 && vW.z > -5.46 && vW.z < 4.72) {      // stairs down: a soft change from one floor's light to the other
+      float stair = step(3.9, vW.x) * step(-5.2, vW.z) * step(vW.z, -.2); share = mix(zoneOn.x, zoneOn.y, mix(step(-.24, vW.y), smoothstep(-2.2, -.2, vW.y), stair)); fill = 1. + 4.5 * sunAmt * (1. - share); }      // lights off by day: the eye opens up
+    lmp *= share;
+    lmp *= smoothstep(.7, 2.2, length(vW.xz - vec2(12.45, 5.85))) * step(-1.2, vW.y) + step(vW.y, -1.2);      // the fire pit stays unlit (Mike 12-15)
+    lmp = mix(vec3(dot(lmp, vec3(.3,.59,.11))), lmp, lampSat) * lampTint;
+    vec3 c = (sun*sunAmt*sunCol + sky*skyAmt*skyCol + lmp*lampAmt) * expo * gain * fill;
+    if (indoor > .5) c *= interiorTint;
+    if (indoor < .5 && vW.x > -7. && vW.x < 7.5 && vW.y > -1.2 && vW.y < 9.5 && vW.z > -6.8 && vW.z < 5.8) { float g = dot(c, vec3(.3, .59, .11)); c = mix(vec3(g), c, .8) * vec3(.8, .83, .88); }      // outside of the house: darker brown, less red (Mike 12-17)
+    for (int i = 0; i < 4; i++) if (all(greaterThan(vW, fixMin[i])) && all(lessThan(vW, fixMax[i]))) { float g = dot(c, vec3(.3, .59, .11)); c = mix(vec3(g), c, fixMul[i].w) * fixMul[i].xyz; }
+    if (pavGlow > 0. && vW.y < 3.45 && vW.x > 8.6 && vW.x < 17.8 && vW.z > 9.3 && vW.z < 16.8) {      // warm light under the pavilion roof only
+      vec3 a = vW - vec3(11.05, 3.1, 13.05), b2 = vW - vec3(15.25, 3.1, 13.05);
+      float up = normalize(cross(dFdx(vW), dFdy(vW))).y;      // faces toward the camera: up = seen from above
+      if (!(vW.y > 2.1 && up > .3)) c += vec3(1., .72, .45) * pavGlow * (1. / (1. + dot(a, a) * .5) + 1. / (1. + dot(b2, b2) * .5)) * .22; }
+    if (pavGlow > 0. && vW.x > -27.5 && vW.x < -15.5 && vW.z > -53. && vW.z < -45.5 && vW.y < -11.35 && vW.y > -13.55) {      // deck and up only: never the water or the ground under it      // the boathouse's ceiling cans after dark (Mike 12-15)
+      float f = 0.; vec3 d;
+      d = vW - vec3(-19.9, -11.3, -47.6); f += 1. / (1. + dot(d, d) * .8);  d = vW - vec3(-19.9, -11.3, -51.6); f += 1. / (1. + dot(d, d) * .8);
+      d = vW - vec3(-22.7, -11.3, -47.6); f += 1. / (1. + dot(d, d) * .8);  d = vW - vec3(-22.7, -11.3, -51.6); f += 1. / (1. + dot(d, d) * .8);
+      d = vW - vec3(-25.5, -11.3, -47.6); f += 1. / (1. + dot(d, d) * .8);  d = vW - vec3(-25.5, -11.3, -51.6); f += 1. / (1. + dot(d, d) * .8);
+      d = vW - vec3(-17.7, -11.3, -51.6); f += 1. / (1. + dot(d, d) * .8);  d = vW - vec3(-17.2, -11.45, -47.1); f += .6 / (1. + dot(d, d) * .8);
+      float up = normalize(cross(dFdx(vW), dFdy(vW))).y;
+      if (!(vW.y > -12.7 && up > .3)) c += vec3(1., .74, .5) * pavGlow * f * .17; }
+    #ifdef DETAIL
+    c = detail(c, texture2D(tSun, vUv).rgb);
+    #endif
+    float m = max(max(c.r, c.g), max(c.b, 1e-5)); c *= 1. + lift / (1. + m * 9.); m *= 1. + lift / (1. + m * 9.);
+    c = mix(tone(c), c / m * tone(vec3(m)).r, keep);
+    gl_FragColor = vec4(pow(c, vec3(1./2.2)), 1.);
+    #ifdef REFLECT
+    gl_FragColor.rgb = reflectBath(reflectKitchen(gl_FragColor.rgb));
+    #endif
+  }`;
+const texLoader = new THREE.TextureLoader();
+// 12-14: the baked maps come as DXT1 (.dds, made by work/berry-cutaway/dxt1.py), which the graphics card keeps compressed:
+// about 300 MB less than JPGs unpacked. ?jpg=1, or a card without DXT support, loads the JPGs instead.
+const useDXT = !/[?&]jpg=1/.test(location.search) && renderer.extensions.has("WEBGL_compressed_texture_s3tc");
+async function ddsTex(name) {
+  const b = await (await fetch(`assets/dxt/${name}.dds?v=1797440001`)).arrayBuffer(), h = new Uint32Array(b, 0, 32);
+  let w = h[4], ht = h[3], at = 128; const mips = [];
+  for (let i = 0; i < Math.max(1, h[7]); i++) { const n = Math.max(1, (w + 3) >> 2) * Math.max(1, (ht + 3) >> 2) * 8; mips.push({ data:new Uint8Array(b, at, n), width:w, height:ht }); at += n; w = Math.max(1, w >> 1); ht = Math.max(1, ht >> 1); }
+  const t = new THREE.CompressedTexture(mips, h[4], h[3], THREE.RGB_S3TC_DXT1_Format);
+  t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.flipY = false; t.colorSpace = THREE.NoColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.needsUpdate = true; return t;
+}
+const tex = (name, most = 4096) => useDXT ? ddsTex(name) : new Promise((ok, bad) => texLoader.load(`assets/${name}.jpg?v=1797440001`, async t => {
+  t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const im = t.image;      // 12-14: a 4096 map costs 85 MB of graphics memory; the soft sky and lamp light keep their look at 2048 (a quarter of that)
+  if (im.width > most) { t.image = await createImageBitmap(im, { resizeWidth:most, resizeHeight:Math.round(im.height * most / im.width), resizeQuality:"high", imageOrientation:"none" }); t.needsUpdate = true; }
+  ok(t);
+}, undefined, bad));
+const detailTex = name => { const t = texLoader.load(`assets/detail/${name}.jpg`, need); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t; };
+const shoulderCanvas = document.createElement("canvas"); shoulderCanvas.width = shoulderCanvas.height = 1024;
+const shoulderTex = new THREE.CanvasTexture(shoulderCanvas); shoulderTex.flipY = false;
+const detailU = { tWood:{ value:detailTex("wood") }, tGravel:{ value:detailTex("gravel") }, tMulch:{ value:detailTex("mulch") },
+                  tShoulder:{ value:shoulderTex }, shoulderBox:{ value:new THREE.Vector4(0, 0, 1, 1) }, detailAmt:{ value:1 } };
+const DETAIL = { shell:{ DETAIL:1, WOOD:1 }, pav:{ DETAIL:1, WOOD:1 }, site:{ DETAIL:1, GROUND:1 } };
+const leafTex = new Promise((ok, bad) => texLoader.load("assets/leaf_cluster.png", t => { t.flipY = false; t.colorSpace = THREE.NoColorSpace; ok(t); }, undefined, bad));
+const probeRT = new THREE.WebGLCubeRenderTarget(512, { generateMipmaps:true, minFilter:THREE.LinearMipmapLinearFilter });
+const bathRT = [0, 1, 2].map(() => new THREE.WebGLCubeRenderTarget(512, { generateMipmaps:true, minFilter:THREE.LinearMipmapLinearFilter }));
+const BATHS = [["tLoft", bathRT[2], [3.65, 4.45, 1.25]], ["tMain", bathRT[0], [-.55, 1.5, 3.05]], ["tHalf", bathRT[1], [-4.1, 1.5, 1.95]]];
+const probeBlank = new THREE.WebGLCubeRenderTarget(4);      // bound while the probe is being drawn, so it never reads itself
+const probeCam = new THREE.CubeCamera(.05, 900, probeRT);
+const SURF = [      // world boxes: x, y (up), z. Order matters: the first box that holds the point wins.
+  [[-4.02,.925,-2.96],[-3.50,.99,-1.97], [.12,.3,0,.75]],     // cooktop glass
+  [[-4.35,.895,-4.70],[-2.55,.975,-.40], [.05,1.6,0,.4]],   // island stone
+  [[-5.75,.895,-4.55],[-4.93,.975,-.70], [.05,1.6,0,.4]],   // counter stone
+  [[-5.12,.70,-2.92],[-4.88,.895,-1.96], [.32,1.8,1,.65]],    // farmhouse sink front
+  [[-5.14,.73,-5.30],[-4.88,2.03,-4.50], [.05,.8,0,.55]],     // oven doors
+  [[-5.14,.08,-3.55],[-4.88,.895,-2.93], [.24,2.0,1,.6]],   // dishwasher
+  [[-5.14,.02,-.98],[-4.86,1.95,.45],    [.26,2.2,1,.65]]];   // fridge
+const probeU = { tProbe:{ value:probeBlank.texture }, tMain:{ value:probeBlank.texture }, tHalf:{ value:probeBlank.texture }, tLoft:{ value:probeBlank.texture }, probeAmt:{ value:1 }, probePos:{ value:new THREE.Vector3(-3.7, 1.45, -2.4) },
+  roomMin:{ value:new THREE.Vector3(-5.72, 0, -5.4) }, roomMax:{ value:new THREE.Vector3(6, 4.2, 4.7) },
+  rMin:{ value:SURF.map(r => new THREE.Vector3(...r[0])) }, rMax:{ value:SURF.map(r => new THREE.Vector3(...r[1])) }, rLook:{ value:SURF.map(r => new THREE.Vector4(...r[2])) } };
+let probeKey = "", probeTimer = 0, probeWanted = true;
+function probeCapture() {
+  const was = [surround?.root.visible, node.ground?.visible, wings?.root.visible, scene.background, scene.fog];
+  probeU.tProbe.value = probeBlank.texture; for (const [k] of BATHS) probeU[k].value = probeBlank.texture; const amt = probeU.probeAmt.value; probeU.probeAmt.value = 0;
+  if (surround) { surround.root.visible = true; if (node.ground) node.ground.visible = false; wings.root.visible = false; applyLight(); }
+  probeCam.position.copy(probeU.probePos.value); probeCam.update(renderer, scene);
+  for (const [, rt, at] of BATHS) { probeCam.renderTarget = rt; probeCam.position.set(...at); probeCam.update(renderer, scene); }
+  probeCam.renderTarget = probeRT;
+  if (surround) { surround.root.visible = was[0]; if (node.ground) node.ground.visible = was[1]; wings.root.visible = was[2]; applyLight(); }
+  probeU.tProbe.value = probeRT.texture; for (const [k, rt] of BATHS) probeU[k].value = rt.texture; probeU.probeAmt.value = amt;
+}
+// the picture of the room is redrawn a moment after the time, the lights or the walls change
+function probeCheck() {
+  if (!root || ex.k > .001) return;
+  const key = [state.clock, ...light.zoneOn.value.toArray(), cutY.value, state.back, state.roof].join();
+  if (probeWanted) { probeWanted = false; probeCapture(); }
+  else if (key !== probeKey) { clearTimeout(probeTimer); probeTimer = setTimeout(() => { probeWanted = true; need(); }, 250); }
+  probeKey = key;
+}
+const SHINE = "\n  uniform samplerCube tMain, tHalf;\n  vec3 boxDir(vec3 R, vec3 mn, vec3 mx, vec3 c){ vec3 t3 = max((mx - vW) / R, (mn - vW) / R); return vW + R * min(min(t3.x, t3.y), t3.z) - c; }\n  vec3 bathEnv(bool hb, vec3 R, float blur){\n    vec3 d = hb ? boxDir(R, vec3(-4.57, 0., 1.2), vec3(-3.6, 2.76, 2.83), vec3(-4.1, 1.5, 1.95)) : boxDir(R, vec3(-1.28, 0., .57), vec3(.3, 2.73, 4.0), vec3(-.55, 1.5, 3.05));\n    return hb ? textureLod(tHalf, d, blur).rgb : textureLod(tMain, d, blur).rgb; }\n  vec3 shine(vec3 col, vec3 N, bool hb, float f0, float f1, float blur){\n    vec3 V = normalize(cameraPosition - vW); if (dot(N, V) < 0.) N = -N;\n    float F = mix(f0, f1, pow(1. - clamp(dot(N, V), 0., 1.), 4.)) * probeAmt;\n    return pow(mix(lin(col), lin(bathEnv(hb, reflect(-V, N), blur)), F), vec3(1. / 2.2)); }\n";
+function buildBowls(to) {
+  const vs = "varying vec3 vW, vN; void main(){ vW = (modelMatrix * vec4(position, 1.)).xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.); }";
+  const fs = (head) => "precision highp float; varying vec3 vW, vN; uniform float cutY, lowY, probeAmt, stone, bottom, depth; uniform vec4 zoneOn; uniform vec3 albedo, mid;" + head +
+    "float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }" +
+    "float noise(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y), mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }" +
+    "void main(){ if (vW.y > cutY || vW.y < lowY) discard; vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (!gl_FrontFacing) N = -N;" +
+    " float inside = step(dot(N.xz, vW.xz - mid.xz), -.001) + step(.97, N.y) * step(vW.y, bottom + depth * .5); float deep = mix(1., mix(.45, 1., clamp((vW.y - bottom) / depth, 0., 1.)), clamp(inside, 0., 1.));" +
+    " vec3 L = normalize(vec3(.35, 1., .25)); float lit = (.34 + .66 * max(dot(N, L), 0.)) * (.45 + .55 * zoneOn.y) * deep;" +
+    " vec3 a = albedo * (1. + stone * (.3 * (noise(vW * 38.) - .5) + .2 * (noise(vW * 110.) - .5)));" +
+    " vec3 c = a * lit * vec3(1.08, .96, .82) + vec3(1., .86, .66) * pow(max(dot(reflect(-L, N), V), 0.), mix(28., 12., stone)) * mix(.2, .06, stone) * zoneOn.y;" +
+    " gl_FragColor = vec4(shine(c, N, stone > .5, mix(.035, .015, stone), mix(.28, .14, stone), mix(4., 4.5, stone)), 1.); }";
+  const head = "vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }" + SHINE;
+  const bowl = (name, prof, sx, sz, cx, cz, albedo, stone) => {
+    const g = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 64); g.scale(sx, 1, sz); g.computeBoundingBox();
+    const ys = prof.map(p => p[1]), m = new THREE.ShaderMaterial({ vertexShader:vs, fragmentShader:fs(head), side:THREE.DoubleSide, uniforms:{ ...probeU, cutY, lowY, zoneOn:light.zoneOn,
+      albedo:{ value:new THREE.Vector3(...albedo) }, stone:{ value:stone }, mid:{ value:new THREE.Vector3(cx, 0, cz) }, bottom:{ value:Math.min(...ys) }, depth:{ value:Math.max(...ys) - Math.min(...ys) } } });
+    const o = new THREE.Mesh(g, m); o.name = name; o.position.set(cx, 0, cz); to.add(o);
+  };
+  // drop-in pewter oval with a flat rim
+  bowl("sink_main", [[.02,.818],[.3,.822],[.55,.836],[.72,.868],[.80,.912],[.84,.932],[.90,.938],[1.0,.933],[1.04,.911]], .176, .262, -.945, 3.015, [.31,.31,.31], 0);
+  // stone vessel bowl on the slab
+  bowl("sink_half", [[.02,.89],[.35,.893],[.62,.914],[.80,.95],[.87,.992],[.90,1.004],[.96,1.006],[1.0,.99],[.97,.945],[.84,.9],[.6,.87],[.45,.861],[.02,.861]], .204, .204, -4.105, 1.42, [.70,.61,.51], 1);
+  need();
+}
+function buildLoftBath(to) {
+  const vs = "varying vec3 vW, vN; void main(){ vW = (modelMatrix * vec4(position, 1.)).xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.); }";
+  // kind: 0 plain metal / wood, 1 tile courses, 2 speckled stone, 3 mirror, 4 clear glass
+  const fs = "precision highp float; varying vec3 vW, vN; uniform samplerCube tLoft; uniform float cutY, lowY, probeAmt, kind, gloss; uniform vec4 zoneOn; uniform vec3 albedo;" +
+    "float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }" +
+    "float noise(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y), mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }" +
+    "vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }" +
+    "void main(){ if (vW.y > cutY || vW.y < lowY) discard; vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (dot(N, V) < 0.) N = -N;" +
+    " vec3 R = reflect(-V, N); vec3 t3 = max((vec3(4.92, 5.35, 2.9) - vW) / R, (vec3(2.95, 2.9, .4) - vW) / R); vec3 d = vW + R * min(min(t3.x, t3.y), t3.z) - vec3(3.65, 4.45, 1.25);" +
+    " vec3 env = textureLod(tLoft, d, kind > 2.5 ? 0. : 3.).rgb; float edge = pow(1. - clamp(dot(N, V), 0., 1.), 4.);" +
+    " if (kind > 3.5) { gl_FragColor = vec4(mix(vec3(.62, .72, .70), env, probeAmt), .12 + .5 * edge); return; }" +
+    " if (kind > 2.5) { gl_FragColor = vec4(mix(vec3(.16, .18, .19), env * .93, probeAmt), 1.); return; }" +
+    " vec3 a = albedo;" +
+    " if (kind > 1.5) a *= 1. + .55 * (noise(vW * 34.) - .5) + .4 * (noise(vW * 95.) - .5);" +
+    " else if (kind > .5) { float u = dot(vW.xz, vec2(.447, -.894)), row = floor(vW.y / .098); vec2 q = vec2(u / .205 + .5 * mod(row, 2.), vW.y / .098); vec2 g = fract(q);" +
+    "   float joint = step(g.x, .03) + step(g.y, .06); a *= (.78 + .42 * hash(vec3(floor(q), 3.))) * (1. + .3 * (noise(vW * 30.) - .5)); a = mix(a, vec3(.30, .23, .17), clamp(joint, 0., 1.)); }" +
+    " vec3 L = normalize(vec3(-.5, 1., .2)); float lit = (.42 + .58 * max(dot(N, L), 0.)) * (.45 + .55 * zoneOn.y);" +
+    " vec3 c = a * lit * vec3(1.1, .96, .8) + vec3(1., .86, .66) * pow(max(dot(reflect(-L, N), V), 0.), 24.) * gloss * zoneOn.y;" +
+    " gl_FragColor = vec4(pow(mix(lin(c), lin(env), gloss * (.12 + .5 * edge) * probeAmt), vec3(1. / 2.2)), 1.); }";
+  const mat = (albedo, kind = 0, gloss = 0) => new THREE.ShaderMaterial({ vertexShader:vs, fragmentShader:fs, side:THREE.DoubleSide, transparent:kind === 4, depthWrite:kind !== 4,
+    uniforms:{ tLoft:probeU.tLoft, probeAmt:probeU.probeAmt, cutY, lowY, zoneOn:light.zoneOn, albedo:{ value:new THREE.Vector3(...albedo) }, kind:{ value:kind }, gloss:{ value:gloss } } });
+  const add = (geo, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; if (m.transparent) o.renderOrder = 4; to.add(o); return o; };
+  const box = (w, h, d, m, x, y, z, ry) => add(new THREE.BoxGeometry(w, h, d), m, x, y, z, ry);
+  const tile = mat([.56, .40, .26], 1, .08), stone = mat([.74, .62, .46], 2, .3), bronze = mat([.07, .055, .045], 0, .35), basin = mat([.27, .22, .19], 0, .3), steel = mat([.55, .53, .5], 0, .6),
+    wood = mat([.34, .17, .08], 0, .06), glassM = mat([1, 1, 1], 4), mirror = mat([1, 1, 1], 3);
+  // ---- shower front, on the angled line from his sketch
+  const A = new THREE.Vector2(3.80, 2.69), B = new THREE.Vector2(4.21, 1.87), len = A.distanceTo(B), dir = B.clone().sub(A).divideScalar(len), ry = Math.atan2(-dir.y, dir.x);
+  const on = t => [A.x + dir.x * t, A.y + dir.y * t];
+  const roofs = []; to.traverse(o => { if (o.isMesh && /roof|^up$|shell/.test(o.name)) roofs.push(o); });
+  to.updateMatrixWorld(true); const rc = new THREE.Raycaster();
+  const ceil = t => { const [x, z] = on(t); rc.set(new THREE.Vector3(x, 4.93, z), new THREE.Vector3(0, 1, 0)); const h = rc.intersectObjects(roofs, false)[0]; return h ? Math.min(h.point.y - .01, 5.45) : 5.25; };
+  const J = .11, Z0 = 2.9, TOP = 4.9;
+  for (const [t0, t1] of [[0, J], [len - J, len]]) { const [x, z] = on((t0 + t1) / 2); box(J, TOP - Z0, .12, tile, x, (Z0 + TOP) / 2, z, ry); }      // tile sides
+  { const [x, z] = on(len / 2); box(len, .10, .12, tile, x, Z0 + .05, z, ry); box(len - 2 * J, .025, .02, steel, x, Z0 + .112, z, ry); }      // curb + door sill
+  const N = 14; for (let k = 0; k < N; k++) {      // tile above the door, up to the sloped ceiling
+    const t0 = len * k / N, t1 = len * (k + 1) / N, h = Math.max(.02, Math.min(ceil(t0 + .005), ceil(t1 - .005)) - TOP), [x, z] = on((t0 + t1) / 2); box(len / N + .002, h, .12, tile, x, TOP + h / 2, z, ry); }
+  { const [x, z] = on(len / 2); box(len - 2 * J - .01, TOP - Z0 - .14, .010, glassM, x, (Z0 + .13 + TOP - .01) / 2, z, ry); }
+  const nx = -dir.y, nz = dir.x, out = (nx * -1 + nz * -.2) > 0 ? 1 : -1;      // the side the bath door is on
+  const hw = (t, y, o) => { const [x, z] = on(t); return [x + nx * out * o, y, z + nz * out * o]; };
+  { const t = len - J - .09;      // loop handle on the left, as you face it
+    add(new THREE.CylinderGeometry(.013, .013, .26, 10), bronze, ...hw(t, 3.98, .055));
+    for (const y of [3.86, 4.10]) add(new THREE.CylinderGeometry(.011, .011, .06, 8).rotateX(Math.PI / 2), bronze, ...hw(t, y, .028), Math.atan2(nx, nz)); }
+  for (const y of [3.2, 4.68]) box(.075, .09, .035, steel, ...hw(J + .025, y, .006), ry);      // hinges on the right
+  // ---- dark bronze vessel bowl
+  add(new THREE.LatheGeometry([[0, .004], [.165, .004], [.19, .02], [.202, .09], [.205, .118], [.195, .125], [.178, .12], [.168, .055], [.13, .03], [.03, .022], [0, .022]].map(p => new THREE.Vector2(...p)), 56), basin, 4.59, 3.80, .955);
+  add(new THREE.CylinderGeometry(.022, .022, .004, 16), bronze, 4.59, 3.825, .955);
+  // ---- corner mirror, now resting on the counter
+  const M0 = new THREE.Vector2(4.86, 1.63), M1 = new THREE.Vector2(4.69, 1.80), md = M1.clone().sub(M0), mw = md.length(), mry = Math.atan2(-md.y, md.x), mc = M0.clone().add(M1).multiplyScalar(.5);
+  const toRoom = [-.707, -.707], at = (y, o, along = 0) => [mc.x + toRoom[0] * o + md.x / mw * along, y, mc.y + toRoom[1] * o + md.y / mw * along];
+  add(new THREE.PlaneGeometry(mw - .02, 1.0), mirror, ...at(4.37, .014), Math.atan2(toRoom[0], toRoom[1]));
+  for (const [y, h] of [[3.835, .07], [4.905, .07]]) box(mw + .09, h, .045, wood, ...at(y, .012), mry);
+  for (const a of [-(mw / 2 + .015), mw / 2 + .015]) box(.05, 1.14, .045, wood, ...at(4.37, .012, a), mry);
+  add(new THREE.SphereGeometry(.018, 10, 8), bronze, ...at(4.3, .045, mw / 2 + .012));
+  // ---- stone backsplash: along the window wall and up both ends of the counter
+  box(.025, .11, 1.07, stone, 4.905, 3.853, 1.095);
+  box(.56, .11, .025, stone, 4.635, 3.853, .575);
+  box(.36, .11, .025, stone, 4.505, 3.853, 1.782);
+  need();
+}
+async function bakedMaterial(group) {
+  const [tSun, tSky, tLamps, tZone] = await Promise.all(["sun", "sky", "lamps", "zone"].map(p => tex(`${group}_${p}`, p === "sky" || p === "lamps" || ((group === "veg" || group === "lake") && p === "sun") ? 2048 : 4096)));
+  const uniforms = { tSun:{ value:tSun }, tSky:{ value:tSky }, tLamps:{ value:tLamps }, tZone:{ value:tZone }, ...light, lowY, indoor:{ value:+["rooms", "inter", "up", "lake"].includes(group) }, gain:group === "ground" ? groundGain : { value:1 }, cutY:["shell", "rooms", "inter", "up", "lake"].includes(group) ? cutY : noCut };
+  if (DETAIL[group]) Object.assign(uniforms, detailU);
+  const solid = new THREE.ShaderMaterial({ vertexShader:VS, fragmentShader:FS, side:THREE.DoubleSide, uniforms, defines:{ ...DETAIL[group], ...(group === "inter" ? { REFLECT:1 } : {}), ...(group === "up" ? { UPBATH:1 } : {}) } });
+  if (group === "inter") Object.assign(uniforms, probeU);
+  if (group !== "veg" && group !== "trees") return solid;
+  solid.leaf = new THREE.ShaderMaterial({ vertexShader:VS_LEAF, fragmentShader:FS, side:THREE.DoubleSide, defines:{ LEAF:1 }, uniforms:{ ...uniforms, nearFade, tLeaf:{ value:await leafTex } } });
+  return solid;
+}
+// Bulbs, can lights and the two lanterns: drawn lit, so they glow whenever the lights are on.
+const GLOW_FS = "precision highp float; varying vec3 vW; uniform float cutY, lowY; uniform vec3 col, off; uniform vec4 zoneOn;" +
+  "void main(){ if (vW.y > cutY || vW.y < lowY) discard; float on = vW.x > 7.5 || vW.z > 5. || vW.z < -5.6 ? zoneOn.w : vW.y < -.25 ? zoneOn.x : vW.y > 2.8 && vW.z > .2 ? zoneOn.z : zoneOn.y; gl_FragColor = vec4(mix(off, col, on), 1.); }";
+const glowMat = (on, off) => Object.assign(new THREE.ShaderMaterial({ vertexShader:VS, fragmentShader:GLOW_FS, side:THREE.DoubleSide, uniforms:{ cutY, lowY, zoneOn:light.zoneOn, col:{ value:new THREE.Vector3(...on) }, off:{ value:new THREE.Vector3() } } }), { off });
+const bulb = glowMat([1, .93, .78], [.72, .71, .68]), pane = glowMat([1, .79, .46], [.62, .56, .46]);
+const haloTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, "rgba(255,196,112,.9)"); r.addColorStop(.25, "rgba(255,176,88,.34)"); r.addColorStop(1, "rgba(255,160,70,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const pavBulbs = [11.05, 15.25].map(x => { const m = new THREE.Mesh(new THREE.SphereGeometry(.13, 12, 8), new THREE.MeshBasicMaterial({ color:0xffe2b0 })); m.position.set(x, 3.15, 13.05); m.visible = false; scene.add(m); return m; });
+for (const [x, z] of [[-19.9, -47.6], [-19.9, -51.6], [-22.7, -47.6], [-22.7, -51.6], [-25.5, -47.6], [-25.5, -51.6], [-17.7, -51.6]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .03, 12), new THREE.MeshBasicMaterial({ color:0xfff0d8 })); m.position.set(x, -11.2, z); m.visible = false; scene.add(m); pavBulbs.push(m); }      // the dock's can lights      // the bulbs themselves, lit after dark
+const halos = [[-2.95, 2.65, 5.65, 1.9, "w"], [-5.3, 2.34, -2.41, 1.3, "y"], [11.05, 3.05, 13.05, 2.6, "w"], [15.25, 3.05, 13.05, 2.6, "w"], [16.3, 1.72, 13.05, 1.3, "w"]].map(([x, y, z, s, zone]) => {      // entry lantern, kitchen drum, pavilion ceiling lights + bar light (12-15) (the fire pit glow was taken out 12-15)
+  const h = new THREE.Sprite(new THREE.SpriteMaterial({ map:haloTex, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true })); h.position.set(x, y, z); h.scale.setScalar(s); h.renderOrder = 3; h.zone = zone; scene.add(h); return h; });
+const glass = new THREE.MeshBasicMaterial({ clippingPlanes:[cutPlane, lowPlane], color:0x9fb6c4, transparent:true, opacity:0.16, depthWrite:false, side:THREE.DoubleSide });
+const ATLAS = { rooms:"rooms", rooms_roof:"rooms", rooms_back:"rooms", door_front:"shell", door_lake:"shell", shell:"shell", roof:"shell", back:"shell", inter:"inter", up:"up", low_rooms:"lake", low_fans:"lake", pav:"pav", pav_roof:"pav", site:"site", site_porch:"site", veg_low:"veg", veg_low_cards:"veg", grass:"grass", ground:"ground" };
+const atlasOf = n => ATLAS[n] || (n.startsWith("veg_tall") ? "trees" : n.startsWith("veg_") ? "veg" : null);
+const node = {}, trees = [];
+
+const mix = (a, b, t) => a + (b - a) * t;
+const ss = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+// The real sun over the lake (Norwood, NC) on today's date: the slider runs from before first light to dark,
+// and the light follows the sun's height. Baked shadows keep one direction for now.
+const SUN = (() => {
+  const lat = 35.22 * Math.PI / 180, lon = -80.11, now = new Date();
+  const doy = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 864e5);
+  let tz = -5; try { const z = new Intl.DateTimeFormat("en-US", { timeZone:"America/New_York", timeZoneName:"shortOffset" }).formatToParts(now).find(x => x.type === "timeZoneName").value.match(/GMT([+-]\d+)/); if (z) tz = +z[1]; } catch (e) {}
+  const at = min => {      // local clock minutes -> sun height and bearing in degrees (NOAA)
+    const g = 2 * Math.PI / 365 * (doy - 1 + (min / 60 - tz - 12) / 24);
+    const eq = 229.18 * (7.5e-5 + .001868 * Math.cos(g) - .032077 * Math.sin(g) - .014615 * Math.cos(2 * g) - .040849 * Math.sin(2 * g));
+    const dec = .006918 - .399912 * Math.cos(g) + .070257 * Math.sin(g) - .006758 * Math.cos(2 * g) + .000907 * Math.sin(2 * g) - .002697 * Math.cos(3 * g) + .00148 * Math.sin(3 * g);
+    const ha = ((min - tz * 60 + eq + 4 * lon) / 4 - 180) * Math.PI / 180;
+    const el = 90 - Math.acos(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha)) * 180 / Math.PI;
+    const az = Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) * 180 / Math.PI + 180;
+    return { el, az };
+  };
+  const cross = (th, from, to) => { for (let m = from; m !== to; m += Math.sign(to - from)) if ((at(m).el - th) * (at(m + Math.sign(to - from)).el - th) <= 0) return m; return from; };
+  let noon = 720; for (let m = 600, best = -99; m < 900; m++) { const e = at(m).el; if (e > best) { best = e; noon = m; } }
+  const dawn = cross(-6, 240, noon), rise = cross(-.833, 240, noon), set = cross(-.833, 1380, noon), dark = cross(-6, 1380, noon);
+  return { at, noon, dawn, rise, set, dark, lo:Math.floor((dawn - 25) / 5) * 5, hi:Math.ceil((dark + 45) / 5) * 5 };
+})();
+const fmtClock = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mm = String(m % 60).padStart(2, "0"); return `${(h + 11) % 12 + 1}:${mm} ${h < 12 ? "AM" : "PM"}`; };
+const tToClock = t => t < .5 ? mix(SUN.noon + 20, SUN.set, t * 2) : mix(SUN.set, SUN.dark + 35, (t - .5) * 2);      // the tour's old day -> dusk -> night scale
+let litNight = 0;
+const bgDay = new THREE.Color(0xbfdcf5), bgDusk = new THREE.Color(0xc9b4b6), bgNight = new THREE.Color(0x10162c);
+// The sky: pale at the horizon (the background colour, which the lake fades into) and deeper blue overhead (Mike 12-18).
+const skyTop = new THREE.Color(0x78b4ee), skyMidnight = new THREE.Color(0x060a18);
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), new THREE.ShaderMaterial({ side:THREE.BackSide, depthTest:false, depthWrite:false, uniforms:{ low:{ value:new THREE.Color() }, top:{ value:new THREE.Color() }, stars:{ value:0 } },
+  vertexShader:"varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.); }",
+  fragmentShader:"uniform vec3 low, top; uniform float stars; varying vec3 vD; void main(){ vec3 d = normalize(vD); gl_FragColor = vec4(mix(low, top, smoothstep(0., .4, d.y)), 1.);\n#include <colorspace_fragment>\nif (stars > 0.) { vec3 p = d * 230., c = floor(p); float h = fract(sin(dot(c, vec3(12.9898, 78.233, 37.719))) * 43758.5453); if (h > .99) { float b = .35 + .65 * fract(h * 317.); gl_FragColor.rgb += vec3(.9, .93, 1.) * b * stars * (1. - smoothstep(.2, .65, length(fract(p) - .5))) * smoothstep(.02, .18, d.y); } } }" }));
+skyDome.renderOrder = -10; skyDome.frustumCulled = false; skyDome.raycast = () => {}; scene.add(skyDome);
+function applyLight() {
+  const el = SUN.at(state.clock).el, night = 1 - ss(-9, -1, el), dusk = ss(-8, -2, el) * (1 - ss(1, 9, el));
+  litNight = night; tintDoor();
+  light.sunAmt.value = ss(-.8, 4, el) * mix(.55, 1, ss(4, 25, el)); light.skyAmt.value = mix(1.15, 0.3, Math.max(night, (1 - ss(-4, 12, el)) * .55)); groundGain.value = mix(1, 0.12, night);
+  const w = 1 - ss(2, 22, el); light.sunCol.value.set(mix(1, 1.25, w), mix(1, 0.62, w), mix(1, 0.3, w));
+  const d = dusk * 0.8, c = [mix(1, 0.95, d), mix(1, 0.72, d), mix(1, 0.78, d)];
+  light.skyCol.value.set(mix(c[0], 0.36, night), mix(c[1], 0.48, night), mix(c[2], 0.86, night));
+  light.lampAmt.value = mix(1.5, 0.85, night); light.expo.value = mix(1.15, 2.5, night);
+  light.lampSat.value = .84; light.lampTint.value.set(.95, 1.01, 1.04); light.lift.value = mix(0.9, 0.35, night);
+  for (const m of [bulb, pane]) m.uniforms.off.value.fromArray(m.off.map(v => v * mix(1, .25, night)));
+  light.pavGlow.value = night * light.zoneOn.value.w; for (const b of pavBulbs) b.visible = light.pavGlow.value > .05;
+  for (const h of halos) { h.material.opacity = light.zoneOn.value[h.zone] * mix(.25, 1, night); h.visible = h.material.opacity > 0 && h.position.y < cutY.value; }
+  scene.background = bgDay.clone().lerp(bgDusk, dusk * 0.7).lerp(bgNight, night);
+  const sc = light.sunCol.value, kc = light.skyCol.value;
+  treeSun.color.setRGB(sc.x, sc.y, sc.z).multiplyScalar(1.8 * light.sunAmt.value); treeSky.color.setRGB(kc.x, kc.y, kc.z).multiplyScalar(.95 * light.skyAmt.value);
+  treeSky.groundColor.setRGB(.42, .33, .25).multiplyScalar(light.skyAmt.value); treeLook.expo.value = light.expo.value; treeLook.glow.value = light.sunAmt.value;
+  if (surround?.root.visible) { scene.background = surround.sky(dusk, night, bgNight); scene.fog = surround.fog; } else scene.fog = null;
+  skyDome.material.uniforms.low.value.copy(scene.background); skyDome.material.uniforms.top.value.copy(scene.background).lerp(skyTop, (1 - night) * (1 - dusk * .5)).lerp(skyMidnight, night * .6);
+  skyDome.material.uniforms.stars.value = ss(.55, 1, night);
+  water?.light(scene.background, treeSun.position, new THREE.Color(sc.x, sc.y, sc.z), light.sunAmt.value, night, calm ? 0 : wind.strength.value);
+}
+function sync() {
+  for (const k of ["back", "roof", "trees"]) document.getElementById(k).setAttribute("aria-pressed", state[k]);
+  for (const b of document.querySelectorAll(".bulb")) b.setAttribute("aria-pressed", b.dataset.zone === "all" ? Object.values(state.lights).some(Boolean) : state.lights[b.dataset.zone]);
+  const el = SUN.at(state.clock).el, am = state.clock < SUN.noon;
+  document.getElementById("timeLabel").textContent = `${fmtClock(state.clock)} · ${el < -6 ? (am ? "Before dawn" : "Night") : el < -.833 ? (am ? "First light" : "Dusk") : el < 6 ? (am ? "Sunrise" : "Sunset") : el < 12 ? "Golden hour" : "Day"}`;
+  const doors = !state.walk && !state.doorsOpen;      // the doors stand open while walking, and while the tour goes through them
+  const lakeDoors = !state.doorsOpen && state.back;      // the lake doors stay in place while walking (Mike 12-14: "from up on the balcony the door looks gone")
+  for (const [k, on] of [["door_front", doors], ["door_lake", lakeDoors], ["door_glass", lakeDoors]]) if (node[k]) node[k].visible = on;
+  for (const k of ["back", "rooms_back", "back_glass", "back_glass_porch", "glow_back", "site_porch", "veg_porch", "veg_porch_cards"]) if (node[k]) node[k].visible = state.back;
+  for (const k of ["roof", "rooms_roof", "glow_roof"]) if (node[k]) node[k].visible = state.roof || state.level === "pavilion";
+  if (node.pav_roof) node.pav_roof.visible = state.roof || state.level !== "pavilion";
+  if (!state.walk) for (const b of document.querySelectorAll(".level")) b.setAttribute("aria-pressed", b.dataset.level === state.level);
+  $("levelSel").value = state.level;
+  cutY.value = cutPlane.constant = CUT[state.level];
+  porchCut.value = Math.min(cutY.value, state.level === "main" ? 2 : 99);      // porch furniture and fans go with their level
+  for (const b of Object.values(BURST)) if (b.running) b.hideSources();      // a wall in mid-air stays in the air
+  applyLight(); need();
+}
+for (const k of ["back", "roof", "trees"]) document.getElementById(k).addEventListener("click", () => {
+  if (k !== "trees" && !state.walk) { unlockAudio(); wall(k, !state[k]); return; }      // the wall bursts out or builds back in
+  state[k] = !state[k];
+  if (k === "roof" && state.level !== "pavilion") state.level = state.roof ? "whole" : "up";      // roof off and "Upstairs" are the same view
+  sync();
+});
+// "Now looking at" names whichever middle-bar button was pressed last (Mike 12-18); the lit Jump to button stays lit
+{ const name = t => { const lit = [...$("quick").children].map(b => b.getAttribute("aria-pressed")); setNow(t); [...$("quick").children].forEach((b, i) => b.setAttribute("aria-pressed", lit[i])); };
+  const bar = document.querySelector(".tools");
+  bar.addEventListener("click", e => { const b = e.target.closest(".tgrp button:not([data-cam])"); if (b) name(b.textContent); });
+  $("levelSel").addEventListener("change", e => name(e.target.selectedOptions[0].textContent)); }
+for (const b of document.querySelectorAll(".level")) b.addEventListener("click", () => {
+  const lv = P.levels.find(l => l.id === b.dataset.level);
+  setNow(lv ? lv.button || lv.label : b.textContent, lv ? (lv.rooms || []).map(r => r.name).join(" · ") : "");
+  if (state.walk) { goTo(b.dataset.level); return; }
+  setExplode(false);
+  const was = P.levels.find(l => l.id === state.level); state.level = b.dataset.level; state.roof = state.level === "whole" || state.level === "pavilion"; sync();
+  if (lv?.fly) fly(HB(...lv.fly[0]), HB(...lv.fly[1])); else if (was?.fly) fly(HOME.pos, HOME.target);
+});
+for (const b of document.querySelectorAll(".bulb")) b.addEventListener("click", () => {
+  const z = b.dataset.zone, L = state.lights;
+  if (z === "all") { const on = !Object.values(L).some(Boolean); for (const k in L) L[k] = on; } else L[z] = !L[z];
+  L.up = L.main;      // upstairs is open to the main floor: one switch for both
+  sync();
+});
+document.getElementById("hide").addEventListener("click", e => { const off = document.body.classList.toggle("plain"); e.currentTarget.setAttribute("aria-pressed", off); e.currentTarget.textContent = off ? "Show panels" : "Expand"; need(); });
+$("levelSel").addEventListener("change", e => document.querySelector(`.level[data-level="${e.target.value}"]`).click());
+new ResizeObserver(() => need()).observe(canvas);
+// Glide between the house and the pavilion; a drag takes over at once.
+const HOME = { pos:HB(...P.cameras.home[0]), target:HB(...P.cameras.home[1]) }; let trip = null; const HOUSE_C = new THREE.Vector3(0, 1.2, -1); let houseAim = null;      // houseAim: the turning point gliding back to the house
+camera.position.set(...HOME.pos); controls.target.set(...HOME.target); camera.lookAt(controls.target);      // the page opens on the Home view in property.json (Mike 12-17)
+function fly(pos, target) { landedInside = false; trip = { t0:clock(), ms:calm ? 1 : 1300, p0:camera.position.clone(), p1:new THREE.Vector3(...pos), q0:controls.target.clone(), q1:new THREE.Vector3(...target) }; need(); }
+controls.addEventListener("start", () => { trip = null; });
+{ const el = document.getElementById("time"), pc = m => ((m - SUN.lo) / (SUN.hi - SUN.lo) * 100).toFixed(1) + "%";
+  el.min = SUN.lo; el.max = SUN.hi; state.clock = el.value = Math.round(Math.min(SUN.hi, Math.max(SUN.lo, tToClock(0))));
+  el.style.setProperty("--sky", `linear-gradient(90deg,#1c2550,#27356b ${pc(SUN.dawn)},#f0a35e ${pc(SUN.rise)},#8fc7ee ${pc(SUN.rise + 50)},#8fc7ee ${pc(SUN.set - 50)},#f0a35e ${pc(SUN.set)},#27356b ${pc(SUN.dark)},#1c2550)`);
+  document.getElementById("sunTimes").textContent = `Today: sunrise ${fmtClock(SUN.rise)} · sunset ${fmtClock(SUN.set)} · dark ${fmtClock(SUN.dark)}`;
+  el.addEventListener("input", e => { state.clock = +e.target.value; sync(); }); }
+document.getElementById("time").addEventListener("pointerup", e => e.target.blur());      // the slider hands the keyboard back
+
+// ---- walking: a map of every spot a person can stand, stairs included
+const walk = { x:0, y:0, z:0, eye:0, yaw:0, pitch:0, path:null, keys:new Set(), vx:0, vy:0, map:null, data:null, level:"" }, EYE = 1.6, STEP = .4;
+// Scrolling in flies straight toward what is under the cursor, with no limit, so the shed, the drive and the stone path can be reached
+// (Mike 12-15). It stops 1.2 m above the ground or floor below. Scrolling out is still the orbit's own.
+const groundUnder = (x, z, y) => { const m = walk.map, d = walk.data; if (!m) return -99; const i = Math.round((x - m.x0) / m.step), j = Math.round((-z - m.y0) / m.step);
+  if (i < 0 || j < 0 || i >= m.nx || j >= m.ny) return -99; let g = -99; for (let l = 0; l < m.layers; l++) { const v = d[(j * m.nx + i) * m.layers + l]; if (v > -32000 && v / 1000 < y) g = Math.max(g, v / 1000); } return g; };
+canvas.parentElement.addEventListener("wheel", e => {
+  if (state.walk || !controls.enabled || !e.deltaY) return;
+  e.preventDefault(); e.stopImmediatePropagation(); trip = null;
+  const r = canvas.getBoundingClientRect(), dir = camera.getWorldDirection(new THREE.Vector3());      // straight the way the camera faces, not toward the cursor, so forward never dips down (Mike 12-17)
+  const inward = e.deltaY < 0, d = camera.position.distanceTo(HOUSE_C), step = Math.min(4, Math.max(.25, d * .045)) * Math.min(1.5, Math.max(.3, Math.abs(e.deltaY) / 100)) * (inward ? 1 : -1);      // out is the exact mirror of in, straight back the way you came (Mike 12-17)      // gentle: about a third of the first version (Mike 12-15)
+  const p = camera.position.clone().addScaledVector(dir, step); if (p.y < groundUnder(p.x, p.z, camera.position.y) + 1.2) return;
+  camera.position.copy(p); controls.target.addScaledVector(dir, step);
+  const vd = controls.target.clone().sub(camera.position), nd = inward ? Math.max(3, vd.length() * .85) : Math.min(150, vd.length() / .85); controls.target.copy(camera.position).addScaledVector(vd.normalize(), nd);      // the turning point comes in too, so a drag up close turns the view instead of swinging the camera round a far point (Mike 12-15)
+  controls.update(); need();
+}, { capture:true, passive:false });
+// Dragging up and down was far too slow (Mike 12-18): tilt goes 2.5 times as fast, side to side stays as it was.
+const TILT = 2.5; { const up = controls._rotateUp; controls._rotateUp = a => up.call(controls, a * TILT); }
+// Flying: once a drag has taken the camera as low as it goes, dragging on up tips the view itself, all the way to straight overhead
+// (Mike 12-18). Coming back down to level hands the drag to the orbit again.
+{ let last = null, lookUp = false, far = 0, level = 0; const dir = new THREE.Vector3(), sph = new THREE.Spherical(), mine = new THREE.Vector3(), speed = controls.rotateSpeed;
+  const done = () => { lookUp = false; controls.rotateSpeed = speed; };
+  canvas.addEventListener("pointerdown", e => { if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey) last = [e.clientX, e.clientY]; });
+  addEventListener("pointermove", e => {
+    if (!last || state.walk || tour.on || !controls.enabled) return;
+    const dx = e.clientX - last[0], dy = e.clientY - last[1], c = camera.position; last = [e.clientX, e.clientY];
+    if (lookUp && controls.target.distanceTo(mine) > .05) done();      // a button or the wheel moved the view somewhere else
+    camera.getWorldDirection(dir); sph.setFromVector3(dir);
+    if (!lookUp) {
+      if (dy >= 0 || (controls.getPolarAngle() < controls.maxPolarAngle - .02 && c.y > (c.z > 8 ? .2 : -2.2) + .3)) return;
+      lookUp = true; level = sph.phi; far = c.distanceTo(controls.target);
+      controls.enableDamping = false; controls.update(); controls.enableDamping = true; controls.rotateSpeed = 0;      // the orbit keeps following the mouse but turns nothing, so nothing jumps when it takes over again
+    }
+    const k = 2 * Math.PI * speed / canvas.clientHeight;
+    sph.theta -= dx * k; sph.phi = Math.max(.06, Math.min(level, sph.phi + dy * k * TILT));
+    const back = dy > 0 && sph.phi >= level - 1e-3, reach = back ? far : Math.min(8, far);
+    controls.target.copy(c).add(dir.setFromSpherical(sph).multiplyScalar(reach)); mine.copy(controls.target);
+    camera.lookAt(controls.target); trip = null; need();
+    if (back) done();      // level again: the same drag carries on as an ordinary orbit
+  }, true);
+  for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, () => { last = null; }, true); }
+const SPOT = { whole:P.wholeSpot, ...Object.fromEntries(P.levels.map(l => [l.id, l.spot])) };      // x, y, floor height, facing
+const cellOf = (x, y) => [Math.floor((x - walk.map.x0) / walk.map.step), Math.floor((y - walk.map.y0) / walk.map.step)];
+function floors(i, j) { const m = walk.map, out = []; if (i < 0 || j < 0 || i >= m.nx || j >= m.ny) return out; for (let l = 0, k = (j * m.nx + i) * m.layers; l < m.layers; l++) if (walk.data[k + l] > -32768) out.push(walk.data[k + l] / 1000); return out; }
+function stand(x, y, z) { let best = null; for (const f of floors(...cellOf(x, y))) if (Math.abs(f - z) <= STEP && (best === null || Math.abs(f - z) < Math.abs(best - z))) best = f; return best; }
+function nearest(x, y, z, below) { const [ci, cj] = cellOf(x, y); let best = null, bd = 1e9; for (let r = 0; r < 25 && !(best && r > 2 + bd); r++) for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) { if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r) continue;
+  for (const f of floors(i, j)) { if (below && f > z + .3) continue; const d = Math.hypot(i - ci, j - cj) + Math.abs(f - z) * (below ? 2 : 8); if (d < bd) { bd = d; best = [i, j, f]; } } } return best; }
+const mid = (i, j) => [walk.map.x0 + (i + .5) * walk.map.step, walk.map.y0 + (j + .5) * walk.map.step];
+function goTo(level) { const s = SPOT[level], n = nearest(s[0], s[1], s[2]); if (!n) return; const [x, y] = mid(n[0], n[1]); Object.assign(walk, { x, y, z:n[2], eye:n[2], yaw:s[3], pitch:level === "main" ? .1 : 0, path:null, vx:0, vy:0 }); ring.visible = false; need(); }
+function setWalk(on) {
+  if (on && !walk.map) return; if (on === state.walk) return; if (!on) landedInside = false; if (on) setExplode(false); state.walk = on; trip = null; walk.keys.clear(); walk.path = null; ring.visible = false; controls.enabled = !on; walk.vx = walk.vy = 0; if (!on && document.pointerLockElement) document.exitPointerLock();
+  document.body.classList.toggle("walking", on); document.getElementById("walkBtn").setAttribute("aria-pressed", on); document.getElementById("flyBtn").setAttribute("aria-pressed", !on);
+  document.getElementById("cap").textContent = on ? "Go to" : "Look inside"; document.querySelector('[data-level="whole"]').textContent = on ? "Front door" : "Whole house";
+  for (const b of document.querySelectorAll("#levels .level")) b.textContent = on ? "Go there" : P.levels.find(l => l.id === b.dataset.level).button || "Look inside";
+  const from = state.level; Object.assign(state, { level:"whole", roof:true, back:true }); camera.fov = on ? 62 : 34; nearFade.value = on ? 1.5 : 0; press = null; renderer.domElement.focus?.();
+  if (on) goTo(from); else { camera.position.set(...HOME.pos); controls.target.set(...HOME.target); camera.rotation.set(0, 0, 0); }
+  walk.level = ""; camera.updateProjectionMatrix(); sync(); setNow(on ? "Walk inside" : "Fly around");      // the box names the button just pressed (Mike 12-18)
+}
+document.getElementById("walkBtn").addEventListener("click", () => setWalk(true)); document.getElementById("flyBtn").addEventListener("click", () => setWalk(false));
+document.getElementById("helpBtn").addEventListener("click", e => { const h = document.getElementById("help"); h.hidden = !h.hidden; e.currentTarget.setAttribute("aria-pressed", !h.hidden); });
+const ring = new THREE.Mesh(new THREE.RingGeometry(.16, .22, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color:0xfdc82f, transparent:true, opacity:.9, depthWrite:false })); ring.visible = false; ring.renderOrder = 4; scene.add(ring);
+function pathTo(i1, j1, f1) {      // shortest way there over the map, round walls and up stairs
+  const m = walk.map, [i0, j0] = cellOf(walk.x, walk.y), key = (i, j, l) => (j * m.nx + i) * m.layers + l, lay = (i, j, f) => { const k = key(i, j, 0); for (let l = 0; l < m.layers; l++) if (Math.abs(walk.data[k + l] / 1000 - f) < .002) return l; return -1; };
+  const z0 = stand(walk.x, walk.y, walk.z); if (z0 === null) return null; const start = key(i0, j0, lay(i0, j0, z0)), goal = key(i1, j1, lay(i1, j1, f1)), prev = new Int32Array(m.nx * m.ny * m.layers).fill(-1), q = [start]; prev[start] = start;
+  for (let h = 0; h < q.length && prev[goal] < 0; h++) { const k = q[h], c = Math.floor(k / m.layers), i = c % m.nx, j = (c - i) / m.nx, f = walk.data[k] / 1000;
+    for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { if (a < 0 || b < 0 || a >= m.nx || b >= m.ny) continue; const base = key(a, b, 0); for (let l = 0; l < m.layers; l++) if (walk.data[base + l] > -32768 && prev[base + l] < 0 && Math.abs(walk.data[base + l] / 1000 - f) <= STEP) { prev[base + l] = k; q.push(base + l); } } }
+  if (prev[goal] < 0) return null; const out = []; for (let k = goal; k !== start; k = prev[k]) { const c = Math.floor(k / m.layers), i = c % m.nx; out.push([...mid(i, (c - i) / m.nx), walk.data[k] / 1000]); } return out.reverse();
+}
+function clear(x0, y0, z0, x1, y1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / .06); let z = z0; for (let k = 1; k <= n; k++) { z = stand(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, z); if (z === null) return null; } return z; }
+function slide(dx, dy) {      // straight on if you can; if something is in the way, step toward the nearest side that is clear; else follow the wall
+  const l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, z0 = stand(walk.x + dx, walk.y + dy, walk.z); if (z0 !== null) { walk.x += dx; walk.y += dy; walk.z = z0; return true; }
+  for (const a of [.25, -.25, .5, -.5, .8, -.8]) { const c = Math.cos(a), n = Math.sin(a), x = ux * c - uy * n, y = ux * n + uy * c; if (clear(walk.x, walk.y, walk.z, walk.x + x * .22, walk.y + y * .22) === null) continue; const z = stand(walk.x + x * l, walk.y + y * l, walk.z); if (z === null) continue; walk.x += x * l; walk.y += y * l; walk.z = z; return true; }      // brushing a wall: bend along it
+  let best = null, reach = 9; for (const t of [0, .45]) for (const s of [1, -1]) { const sx = -uy * s * Math.cos(t) - ux * Math.sin(t), sy = ux * s * Math.cos(t) - uy * Math.sin(t); let z = walk.z; for (let o = .05; o < .62; o += .05) { const x = walk.x + sx * o, y = walk.y + sy * o; z = stand(x, y, z); if (z === null) break; if (o < reach && clear(x, y, z, x + ux * .3, y + uy * .3) !== null) { best = [sx, sy]; reach = o; break; } } }
+  if (best) { const x = walk.x + best[0] * l, y = walk.y + best[1] * l, z = stand(x, y, walk.z); if (z !== null) { walk.x = x; walk.y = y; walk.z = z; return true; } }
+  for (const a of [1.1, -1.1, 1.4, -1.4]) { const c = Math.cos(a), n = Math.sin(a), x = ux * c - uy * n, y = ux * n + uy * c; if (clear(walk.x, walk.y, walk.z, walk.x + x * .3, walk.y + y * .3) === null) continue; const z = stand(walk.x + x * l, walk.y + y * l, walk.z); if (z === null) continue; walk.x += x * l; walk.y += y * l; walk.z = z; return true; }
+  return tryStep(dx, dy);
+}
+function tryStep(dx, dy) { for (const [a, b] of [[dx, dy], [dx, 0], [0, dy]]) { if (!a && !b) continue; const z = stand(walk.x + a, walk.y + b, walk.z); if (z !== null) { walk.x += a; walk.y += b; walk.z = z; return true; } } return false; }
+function walkFrame(dt) {
+  const K = walk.keys, fast = K.has("shift") ? 2.2 : 1, f = (K.has("w") || K.has("arrowup") ? 1 : 0) - (K.has("s") || K.has("arrowdown") ? 1 : 0), r = (K.has("d") ? 1 : 0) - (K.has("a") ? 1 : 0), t = (K.has("arrowleft") ? 1 : 0) - (K.has("arrowright") ? 1 : 0);
+  walk.yaw += t * 1.7 * dt; const tilt = (K.has("r") ? 1 : 0) - (K.has("f") ? 1 : 0); look(tilt * 1.3 * dt); const roomy = walk.x < -5.9 || walk.x > 6.2 || walk.y < -4.75 || walk.y > 5.6; let left = (roomy ? 3.4 : 2.2) * fast * dt, vx = 0, vy = 0;
+  if (f || r) { walk.path = null; ring.visible = false; const l = Math.hypot(f, r), s = Math.sin(walk.yaw), c = Math.cos(walk.yaw); vx = (-s * f + c * r) / l; vy = (c * f + s * r) / l; }
+  const ease = calm ? 1 : 1 - Math.exp(-dt * 10); walk.vx += (vx - walk.vx) * ease; walk.vy += (vy - walk.vy) * ease; if (walk.path || Math.hypot(walk.vx, walk.vy) < .03 && !(f || r)) walk.vx = walk.vy = 0;
+  vx = walk.vx; vy = walk.vy;
+  while (left > 1e-4) { const d = Math.min(.05, left); left -= d;
+    if (walk.path) { while (walk.path.length > 1 && Math.hypot(walk.path[0][0] - walk.x, walk.path[0][1] - walk.y) < .06) walk.path.shift();
+      let n = Math.min(walk.path.length - 1, 14); while (n > 0) { const e = clear(walk.x, walk.y, walk.z, walk.path[n][0], walk.path[n][1]); if (e !== null && Math.abs(e - walk.path[n][2]) < .02) break; n--; } if (n > 0) walk.path.splice(0, n);
+      const p = walk.path[0], dx = p[0] - walk.x, dy = p[1] - walk.y, l = Math.hypot(dx, dy); if (l <= d) { walk.x = p[0]; walk.y = p[1]; walk.z = p[2]; walk.path.shift(); if (!walk.path.length) { walk.path = null; ring.visible = false; } } else if (!tryStep(dx / l * d, dy / l * d)) { walk.path = null; ring.visible = false; } if (!walk.path) break; }
+    else if (vx || vy) { if (!slide(vx * d, vy * d)) break; } else break; }
+  walk.eye += (walk.z - walk.eye) * (calm ? 1 : Math.min(1, dt * 11)); if (Math.abs(walk.z - walk.eye) < .002) walk.eye = walk.z;
+  camera.rotation.order = "YXZ"; camera.position.set(walk.x, walk.eye + EYE, -walk.y); camera.rotation.set(walk.pitch, walk.yaw, 0);
+  const inside = walk.x > -5.9 && walk.x < 6.2 && walk.y > -4.75 && walk.y < 5.6, lv = walk.x > 8 && walk.y < -8.5 ? "pavilion" : !inside ? walk.y < -4.7 && walk.x < 5 ? "whole" : "" : walk.z > 1.6 ? "up" : walk.z < -1.4 ? "lower" : "main";
+  if (lv !== walk.level) { walk.level = lv; for (const b of document.querySelectorAll(".level")) b.setAttribute("aria-pressed", b.dataset.level === lv); }
+  if (walk.path || f || r || walk.vx || walk.vy || t || tilt || walk.eye !== walk.z) need();
+}
+let press = null;
+const look = d => { walk.pitch = Math.max(-1.55, Math.min(1.55, walk.pitch + d)); };
+const drop = () => { press = null; walk.keys.clear(); };      // nothing stays held down when the window or the mouse lets go
+canvas.addEventListener("pointerdown", e => { if (!state.walk || locked()) return; if (e.pointerType === "mouse") { grab(); return; } press = { x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, far:0 }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", e => { if (!state.walk || !press) return; if (!e.buttons) { press = null; return; } const k = camera.fov / canvas.clientHeight * Math.PI / 180 * .62; walk.yaw += (e.clientX - press.lx) * k; look((e.clientY - press.ly) * Math.max(k, 1.65 / canvas.clientHeight));      /* half as touchy (Mike 12-15) */ press.lx = e.clientX; press.ly = e.clientY; press.far = Math.max(press.far, Math.hypot(e.clientX - press.x, e.clientY - press.y)); need(); });
+const locked = () => document.pointerLockElement === canvas;
+const grab = () => { if (!state.walk || locked()) return; try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} };
+document.getElementById("walkBtn").addEventListener("click", grab);
+addEventListener("mousemove", e => { if (!state.walk || !locked()) return; walk.yaw -= e.movementX * .0022; look(-e.movementY * .0022); need(); });
+document.addEventListener("pointerlockchange", () => { if (!locked()) drop(); });
+canvas.addEventListener("pointercancel", drop); canvas.addEventListener("contextmenu", e => e.preventDefault()); document.addEventListener("visibilitychange", drop);
+canvas.addEventListener("pointerup", e => { const p = press; press = null; if (!state.walk || !p || p.far > 5) return; walkTo(e.clientX, e.clientY); });
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const aim = (cx, cy) => { const held = rest(); const b = canvas.getBoundingClientRect(); ndc.set((cx - b.left) / b.width * 2 - 1, 1 - (cy - b.top) / b.height * 2); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); if (held) { camera.position.copy(held); camera.updateMatrixWorld(); } };
+const solids = () => Object.values(node).filter(o => o.visible && atlasOf(o.name) && !o.name.startsWith("veg") && o.name !== "grass");
+function go(path) { if (!path || !path.length) return false; walk.path = path; const e = path[path.length - 1]; ring.position.set(e[0], e[2] + .03, -e[1]); ring.visible = true; need(); return true; }
+function walkTo(cx, cy) { aim(cx, cy); const hit = ray.intersectObjects(solids(), false)[0];
+  if (hit && hit.distance < 40) { const p = hit.point, up = hit.face && hit.face.normal.y > .6; if (!up) p.add(camera.position.clone().sub(p).setY(0).setLength(.4));      // a click on a wall or a chair means the floor in front of it
+    const n = nearest(p.x, -p.z, p.y, !up); if (n && go(pathTo(...n))) return; }
+  const v = ray.ray.direction, l = Math.hypot(v.x, v.z) || 1; let x = walk.x, y = walk.y, z = walk.z; const path = [];
+  for (let k = 0; k < 40; k++) { const a = x + v.x / l * .1, b = y - v.z / l * .1, f = stand(a, b, z); if (f === null) break; x = a; y = b; z = f; path.push([x, y, z]); } go(path); }
+canvas.addEventListener("dblclick", e => { if (state.walk) return; aim(e.clientX, e.clientY); const hit = ray.intersectObjects(solids(), false).find(h => h.point.y <= cutY.value); if (!hit) return;
+  const d = camera.position.distanceTo(hit.point), to = Math.max(1.6, Math.min(d * .35, 9)), v = camera.position.clone().sub(hit.point).setLength(to).add(hit.point); fly(v.toArray(), hit.point.toArray()); });
+canvas.addEventListener("wheel", e => { if (!state.walk) return; e.preventDefault(); const d = -Math.sign(e.deltaY) * .05; walk.path = null; ring.visible = false; for (let k = 0; k < 7; k++) if (!slide(-Math.sin(walk.yaw) * d, Math.cos(walk.yaw) * d)) break; need(); }, { passive:false });
+const keyAt = {}, MOVE = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift", "r", "f"]);
+addEventListener("keydown", e => { if (!state.walk || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (e.target.matches?.("input") && k.startsWith("arrow")) return; if (k === "escape") { setWalk(false); return; } if (!MOVE.has(k)) return; if (k !== "shift") e.preventDefault(); if (!walk.keys.size) frame.last = performance.now(); if (!walk.keys.has(k)) keyAt[k] = performance.now(); walk.keys.add(k); need(); });
+addEventListener("keyup", e => { const k = e.key.toLowerCase(), at = keyAt[k]; setTimeout(() => { if (keyAt[k] === at) walk.keys.delete(k); }, Math.max(0, 160 - (performance.now() - (at || 0)))); });      // a quick tap is still one small step
+addEventListener("blur", drop);
+
+// Recording steps the clock a fixed 1/30 s per frame and renders the sound offline, so a video of the tour comes out frame-perfect.
+let rec = null;
+function clock() { return rec ? rec.now : performance.now(); }
+// ---- walls that burst out and build back in: each wall is cut into board-sized pieces the first time it moves
+function chunks(o, cw, ch) {
+  const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index, cells = new Map(), n = I ? I.count / 3 : P.count / 3, at = (t, k) => I ? I.getX(t * 3 + k) : t * 3 + k;
+  for (let t = 0; t < n; t++) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { const i = at(t, k); x += P.getX(i); y += P.getY(i); z += P.getZ(i); }
+    const key = Math.floor(x / 3 / cw) + "," + Math.floor(y / 3 / ch) + "," + Math.floor(z / 3 / 1.5); (cells.get(key) || cells.set(key, []).get(key)).push(t); }
+  const out = [];
+  for (const list of cells.values()) {
+    const m = list.length * 3, pos = new Float32Array(m * 3), nor = new Float32Array(m * 3), uv = U && new Float32Array(m * 2), c = new THREE.Vector3(); let j = 0;
+    for (const t of list) for (let k = 0; k < 3; k++, j++) { const i = at(t, k);
+      pos[j * 3] = P.getX(i); pos[j * 3 + 1] = P.getY(i); pos[j * 3 + 2] = P.getZ(i); nor[j * 3] = N.getX(i); nor[j * 3 + 1] = N.getY(i); nor[j * 3 + 2] = N.getZ(i);
+      if (uv) { uv[j * 2] = U.getX(i); uv[j * 2 + 1] = U.getY(i); } c.x += pos[j * 3]; c.y += pos[j * 3 + 1]; c.z += pos[j * 3 + 2]; }
+    c.divideScalar(m); for (let k = 0; k < m; k++) { pos[k * 3] -= c.x; pos[k * 3 + 1] -= c.y; pos[k * 3 + 2] -= c.z; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); if (uv) geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    const p = new THREE.Mesh(geo, o.material); p.renderOrder = o.renderOrder; p.position.copy(c); p.userData.home = c.clone(); p.visible = false; p.frustumCulled = false; o.parent.add(p); out.push(p);
+  }
+  return out;
+}
+function makeBurst(parts, hide, centre, push) {
+  let pieces = null, run = null;
+  const shown = on => { for (const k of hide) if (node[k]) node[k].visible = on; };
+  const pose = t => { for (const p of pieces) { const d = p.userData, k = Math.min(1, Math.max(0, (t * 1.05 - d.delay) / .7)), e = 1 - Math.pow(1 - k, 3);      // fast out, easing off
+    p.visible = k < 1; p.position.copy(d.home).addScaledVector(d.out, e); p.quaternion.setFromAxisAngle(d.axis, d.spin * e); p.scale.setScalar(Math.max(.001, 1 - Math.max(0, k - .45) / .55)); } };
+  return {
+    get running() { return !!run; },
+    hideSources() { shown(false); },
+    pieces() {
+      if (!pieces) { pieces = parts.flatMap(([n, cw, ch]) => node[n] ? chunks(node[n], cw, ch) : []);
+        for (const p of pieces) { const d = p.userData; d.out = push(d.home); d.delay = Math.min(1, d.home.distanceTo(centre) / 9) * .25 + Math.random() * .08;
+          d.axis = new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); d.spin = (Math.random() - .5) * 2.5; } }
+      return pieces;
+    },
+    play(dir, secs, done) { this.pieces(); shown(false); run = { dir, t0:clock(), ms:calm ? 1 : secs * 1000, done }; pose(dir === "out" ? 0 : 1); need(); },
+    step(now) { if (!run) return; const k = Math.min(1, (now - run.t0) / run.ms); pose(run.dir === "out" ? k : 1 - k); need(); if (k < 1) return;
+      for (const p of pieces) p.visible = false; const d = run.done; run = null; if (d) d(); },
+    finish() { if (run) { run.t0 = -1e9; this.step(clock()); } },
+    pans(n) {      // where a few boards cross the screen, so the fly-by sounds follow them
+      const out = [], v = new THREE.Vector3(); for (let i = 0; i < n; i++) { const d = pieces[Math.floor(Math.random() * pieces.length)].userData; v.copy(d.home).addScaledVector(d.out, .65).project(camera); out.push(v.x * .9); } return out;
+    },
+  };
+}
+const BURST = {
+  back: makeBurst([["back", .7, .28], ["rooms_back", .9, .6], ["back_glass", .9, .6], ["site_porch", 1.2, 1.2]],
+    ["back", "rooms_back", "back_glass", "back_glass_porch", "glow_back", "site_porch", "veg_porch", "veg_porch_cards", "door_lake", "door_glass"],
+    new THREE.Vector3(0, 1.5, -6.5), h => new THREE.Vector3(h.x * .35 + (Math.random() - .5) * 1.5, (h.y - 1.5) * .35 + (Math.random() - .2) * 1.5, -(5 + Math.random() * 5))),
+  roof: makeBurst([["roof", 1, .5], ["rooms_roof", 1, .6]], ["roof", "rooms_roof", "glow_roof"],
+    new THREE.Vector3(.1, 5, .7), h => new THREE.Vector3((h.x - .1) * .5 + (Math.random() - .5) * 2, 5 + Math.random() * 6, (h.z - .7) * .5 + (Math.random() - .5) * 2)),
+};
+function wall(k, on, secs = 1.8, quiet = false) {      // k: "back" or "roof"; on: build it back in
+  const b = BURST[k]; b.finish(); if (state[k] === on) return;      // a new move lands the one in flight first
+  if (on) { if (k === "roof") { state.level = "whole"; cutY.value = cutPlane.constant = 99; }
+    b.play("in", secs, () => { state[k] = true; sync(); }); if (!quiet) cue.rebuild(secs); }
+  else { b.play("out", secs, () => { state[k] = false; if (k === "roof" && state.level !== "pavilion") state.level = "up"; sync(); }); if (!quiet) cue.hit(b.pans(7)); }
+  document.getElementById(k).setAttribute("aria-pressed", on);
+}
+// Floors slice away or come back by sliding the cut, rather than jumping.
+let cutTw = null, shake = null;
+function cutTween(from, to, secs, level) { cutTw = { from, to, t0:clock(), ms:calm ? 1 : secs * 1000, level }; need(); }
+// the front door swings in on its left hinge (the model holds it closed, in place)
+let doorTw = null;
+// The listing's front door (honey-stained, glass upper half, beadboard lower panel), built from the Blender model's measurements;
+// the web model only carried its glass, so the doorway used to read as open.
+var doorLeaf = null;
+const doorWood = new THREE.MeshBasicMaterial({ color:0x9a5a26, clippingPlanes:[cutPlane, lowPlane] }), doorDark = new THREE.MeshBasicMaterial({ color:0x4a2a12, clippingPlanes:[cutPlane, lowPlane] }), doorIron = new THREE.MeshBasicMaterial({ color:0x1a1714, clippingPlanes:[cutPlane, lowPlane] });
+function buildFrontDoor() {
+  const hx = -3.42, hy = -4.695, g = new THREE.Group(); g.position.set(hx, 0, -hy);
+  const box = (m, x0, y0, z0, x1, y1, z1) => { const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0), m); b.position.set((x0 + x1) / 2 - hx, (z0 + z1) / 2, -((y0 + y1) / 2) + hy); g.add(b); };
+  for (const [a, c, d, e] of [[-3.42, -3.30, 0, 2.04], [-2.54, -2.42, 0, 2.04], [-3.30, -2.54, 1.94, 2.04], [-3.30, -2.54, 0, .2], [-3.30, -2.54, .9, 1.02]]) box(doorWood, a, -4.73, d, c, -4.66, e);
+  box(doorWood, -3.30, -4.71, .2, -2.54, -4.68, .9);
+  for (let k = 1; k < 9; k++) { const x = -3.30 + k * .76 / 9; box(doorDark, x - .004, -4.714, .24, x + .004, -4.676, .86); }      // beadboard grooves
+  box(doorWood, -2.93, -4.715, 1.02, -2.91, -4.675, 1.94); box(doorWood, -3.30, -4.715, 1.47, -2.54, -4.675, 1.49);      // glass muntins
+  box(doorIron, -2.59, -4.80, .92, -2.55, -4.73, 1.15); box(doorIron, -2.59, -4.66, .92, -2.55, -4.60, 1.15);      // handles, both sides
+  const glassPane = node.door_front001; (glassPane?.parent || scene).add(g); g.updateMatrixWorld(true);
+  if (glassPane) g.attach(glassPane);      // the glass swings with its door
+  doorLeaf = g; tintDoor();
+}
+function tintDoor() { if (!doorLeaf) return; const n = litNight, k = mix(.85, .5, n); doorWood.color.setRGB(.6 * k, .36 * k, .17 * k); doorDark.color.setRGB(.25 * k, .14 * k, .06 * k); }      // honey by day, lantern-warm at night
+function frontDoor() { return doorLeaf; }
+function setDoor(a) { if (!doorLeaf) return; doorLeaf.rotation.y = a; doorLeaf.userData.open = a; need(); }
+function swingDoor(to, secs) { doorTw = { from:frontDoor()?.userData.open || 0, to, t0:clock(), ms:calm ? 1 : secs * 1000 }; }
+function stepFx(now) {
+  if (doorTw) { const k = Math.min(1, (now - doorTw.t0) / doorTw.ms); setDoor(mix(doorTw.from, doorTw.to, ss(0, 1, k))); if (k === 1) doorTw = null; }
+  for (const b of Object.values(BURST)) b.step(now);
+  if (cutTw) { const k = Math.min(1, (now - cutTw.t0) / cutTw.ms); cutY.value = cutPlane.constant = mix(cutTw.from, cutTw.to, ss(0, 1, k)); applyLight(); need();
+    if (k === 1) { const l = cutTw.level; cutTw = null; state.level = l; sync(); } }
+}
+
+// ---- sound: layered cues, built like a sound designer would (stretch, hit, fly-bys; then the same played backwards to build it again)
+const SFX_NAMES = ["creak", "stretch", "snap", "smash", "boom", "debris", "flyby", "flyby2", "flypan", "whoosh-soft", "whoosh-deep", "whoosh-sustain", "whoosh-rise", "knocks", "knock", "frogs"];
+const audio = { ctx:null, master:null, amb:null, ambSrc:null, buf:{}, rev:{}, on:true };
+function unlockAudio() {
+  if (audio.ctx) { if (audio.ctx.state === "suspended") audio.ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const ctx = audio.ctx = new AC(); audio.master = ctx.createGain(); audio.master.gain.value = audio.on ? 1 : 0; audio.master.connect(ctx.destination);
+  audio.amb = ctx.createGain(); audio.amb.gain.value = 0; audio.amb.connect(audio.master);
+  for (const n of SFX_NAMES) fetch(`assets/sfx/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(b => { audio.buf[n] = b; }).catch(() => {});
+}
+addEventListener("pointerdown", unlockAudio); addEventListener("keydown", unlockAudio);
+function aNow() { return rec ? (rec.now - rec.start) / 1000 : audio.ctx.currentTime; }
+function reversed(n, secs) {
+  const key = n + secs; if (audio.rev[key]) return audio.rev[key]; const b = audio.buf[n]; if (!b) return null;
+  const len = Math.min(b.length, Math.round(secs * b.sampleRate)), r = audio.ctx.createBuffer(b.numberOfChannels, len, b.sampleRate);
+  for (let c = 0; c < b.numberOfChannels; c++) { const s = b.getChannelData(c), d = r.getChannelData(c); for (let i = 0; i < len; i++) d[i] = s[len - 1 - i]; }
+  return audio.rev[key] = r;
+}
+let burstLevel = 1; const BURST_VOL = .55;      // the wall and roof burst and rebuild, turned down (Mike 12-18); 1 is the old level
+function sfx(n, o = {}) {
+  const ctx = audio.ctx, b = o.buffer || audio.buf[n]; if (!ctx || !b) return;
+  const rate = o.rate || 1, src = ctx.createBufferSource(), g = ctx.createGain(), t = aNow() + (o.at || 0), part = Math.min(o.dur || b.duration, b.duration), len = part / rate, gain = (o.gain ?? 1) * burstLevel;
+  src.buffer = b; src.playbackRate.value = rate;
+  g.gain.setValueAtTime(o.fadeIn ? 0 : gain, t); if (o.fadeIn) g.gain.linearRampToValueAtTime(gain, t + o.fadeIn);
+  if (o.fadeOut) { g.gain.setValueAtTime(gain, t + Math.max(o.fadeIn || 0, len - o.fadeOut)); g.gain.linearRampToValueAtTime(0, t + len); }
+  let out = g; if (o.pan && ctx.createStereoPanner) { out = ctx.createStereoPanner(); out.pan.value = Math.max(-1, Math.min(1, o.pan)); g.connect(out); }
+  src.connect(g); out.connect(audio.master); src.start(t, 0, part);
+}
+const cue = {
+  strain() { sfx("creak", { dur:2.1, fadeIn:.9, fadeOut:.4, gain:1.5 }); sfx("stretch", { at:.3, dur:1.7, fadeOut:.4 }); },
+  hit(pans) {
+    burstLevel = BURST_VOL;
+    sfx("snap", { dur:.7, fadeOut:.2, gain:1.1 }); sfx("smash", { at:.02, gain:.9 }); sfx("boom", { dur:4, fadeOut:2.5 }); sfx("debris", { at:.05, gain:.6 });
+    const fly = ["flyby", "flyby2", "flypan"];
+    pans.forEach((p, i) => { const f = fly[i % 3]; sfx(f, { at:.08 + i * .11 + Math.random() * .06, dur:f === "flyby" ? 2.2 : 0, fadeOut:f === "flyby" ? .5 : 0, rate:.85 + Math.random() * .45, gain:.3 + Math.random() * .3, pan:p }); });
+    burstLevel = 1;
+  },
+  rebuild(end) {      // swells in and locks shut at the end
+    burstLevel = BURST_VOL;
+    const parts = [["flyby", 2, .8, .6], ["boom", 2.5, .7, 1.2], ["smash", 2, .8, 0], ["debris", 2, .6, 0]];
+    for (const [n, secs, gain, fadeIn] of parts) { const r = reversed(n, secs); if (r) sfx("", { buffer:r, at:Math.max(0, end - r.duration), gain, fadeIn, pan:n === "flyby" ? .3 : 0 }); }
+    sfx("knocks", { at:Math.max(0, end - 1.9), dur:1.9, fadeIn:.3, fadeOut:.3, gain:1.3 });
+    sfx("knock", { at:end, gain:1.2 }); sfx("snap", { at:end, dur:.25, fadeOut:.1, gain:.8 }); sfx("boom", { at:end, dur:.7, fadeOut:.5, gain:.7 });
+    burstLevel = 1;
+  },
+  ambience(level, secs = 2) {
+    if (!audio.ctx) return;
+    if (!audio.ambSrc && audio.buf.frogs) { const s = audio.ambSrc = audio.ctx.createBufferSource(); s.buffer = audio.buf.frogs; s.loop = true; s.connect(audio.amb); s.start(aNow()); }
+    audio.amb.gain.setTargetAtTime(level, aNow(), secs / 3);
+  },
+};
+
+// ---- the tour: one smooth flight through every shot. Spots are house metres: x across, y toward the lake, height.
+const TOUR = P.tour;
+function track(keys) {      // a smooth curve through timed keys: eases in at the start and out at the end, glides through the middle
+  const n = keys.length, m = keys.map((k, i) => i === 0 || i === n - 1 ? k.v.map(() => 0) : k.v.map((_, j) => (keys[i + 1].v[j] - keys[i - 1].v[j]) / (keys[i + 1].t - keys[i - 1].t)));
+  return T => {
+    if (T <= keys[0].t) return keys[0].v; if (T >= keys[n - 1].t) return keys[n - 1].v;
+    let i = 0; while (keys[i + 1].t < T) i++;
+    const a = keys[i], b = keys[i + 1], h = b.t - a.t, s = (T - a.t) / h, s2 = s * s, s3 = s2 * s;
+    return a.v.map((x, j) => (2 * s3 - 3 * s2 + 1) * x + (s3 - 2 * s2 + s) * h * m[i][j] + (-2 * s3 + 3 * s2) * b.v[j] + (s3 - s2) * h * m[i + 1][j]);
+  };
+}
+function compileTour() {
+  const runs = [], events = []; let run = [], T = 0;
+  const key = (t, p, q, fov, tod) => ({ t, v:[...HB(...p), ...HB(...q), fov, tod] });
+  TOUR.forEach((s, i) => {
+    const [, p0, q0, f0] = s.keys[0];
+    if (i > 0 && s.move === "dip") { events.push({ at:T, fn:"dip" }); runs.push(run); run = []; T += .45; }
+    else if (i > 0) {      // fly over in an arc that swings out and up, away from the house
+      const a = run[run.length - 1].v, b = key(0, p0, q0, f0, s.time[0]).v, dist = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), D = Math.min(3.2, Math.max(1.4, dist / 12)), arc = s.arc ?? 1;
+      const mid = a.map((x, j) => (x + b[j]) / 2), ox = mid[0], oz = mid[2], ol = Math.hypot(ox, oz) || 1;
+      mid[0] += ox / ol * dist * .2 * arc; mid[2] += oz / ol * dist * .2 * arc; mid[1] += dist * .3 * arc;
+      run.push({ t:T + D / 2, v:mid }); events.push({ at:T, fn:"whoosh", kind:s.whoosh || (D < 2 ? "whoosh-soft" : "whoosh-deep") }); T += D;
+    }
+    events.push({ at:T, fn:"shot", i });
+    for (const [u, p, q, fov] of s.keys) run.push(key(T + u * s.dur, p, q, fov, s.time[0] + (s.time[1] - s.time[0]) * u));
+    for (const [at, fn] of s.fx || []) events.push({ at:T + at, fn });
+    T += s.dur;
+  });
+  runs.push(run); events.sort((a, b) => a.at - b.at);
+  return { runs:runs.map(r => ({ start:r[0].t, at:track(r) })), events, total:T };
+}
+const tour = { on:false };
+const FX = {
+  doorOpen() { swingDoor(1.55, 1.6); sfx("knock", { gain:.25, rate:1.4 }); sfx("creak", { at:.1, dur:1.8, gain:.4, rate:1.25, fadeOut:.6 }); },
+  strainBack(now) { shake = { t0:now, ms:1600, amp:.05 }; cue.strain(); },
+  burstBack() { wall("back", false, 2); },
+  cutMain() { cutTween(10, CUT.main, 1.4, "main"); sfx("whoosh-soft", { gain:.6 }); },
+  cutLower() { cutTween(CUT.main, CUT.lower, 1.6, "lower"); sfx("whoosh-deep", { gain:.6 }); },
+  cutUp() { cutTween(CUT.lower, 10, 1.4, "whole"); sfx("whoosh-rise", { gain:.5 }); },
+  strainRoof(now) { shake = { t0:now, ms:1100, amp:.04 }; cue.strain(); },
+  burstRoof() { wall("roof", false, 2); },
+  rebuildAll() { wall("back", true, 2, true); wall("roof", true, 2, true); cue.rebuild(2); },
+  pullAway() { sfx("whoosh-deep", { rate:.55, gain:.9 }); sfx("whoosh-rise", { at:.4, rate:.7, gain:.4 }); },
+};
+const dipEl = document.getElementById("dip"), titleEl = document.getElementById("tourTitle"),  timeEl = document.getElementById("time");
+function fire(ev, now) {
+  if (ev.fn === "shot") { const s = TOUR[ev.i]; shotEls[ev.i]?.scrollIntoView({ inline:"center", block:"nearest", behavior:"smooth" }); titleEl.innerHTML = `${s.title}<small>Shot ${ev.i + 1} of ${TOUR.length}</small>`; shotEls.forEach((b, k) => b.setAttribute("aria-current", k === ev.i)); setNow(s.title); state.doorsOpen = !!s.doors; for (const k in state.lights) state.lights[k] = true; sync(); cue.ambience(s.amb ?? (s.doors ? .03 : .12)); }
+  else if (ev.fn === "dip") { tour.dip = ev.at; sfx("flypan", { gain:.5 }); }
+  else if (ev.fn === "whoosh") sfx(ev.kind, { gain:.8 });
+  else if (ev.fn.startsWith("sfx:")) sfx(ev.fn.slice(4), { gain:.8 });
+  else FX[ev.fn](now);
+}
+function tourFrame(now) {
+  if (!tour.on) return false;
+  if (now - tour.last > 250) tour.t0 += now - tour.last - 16; tour.last = now;      // the tour waits while the page is not being drawn (another tab, a minimised window)
+  const T = (now - tour.t0) / 1000, P = tour.plan;
+  while (tour.next < P.events.length && P.events[tour.next].at <= T) fire(P.events[tour.next++], now);
+  let r = P.runs[0]; for (const x of P.runs) if (x.start <= T) r = x;
+  const v = r.at(T);
+  camera.position.set(v[0], v[1], v[2]); controls.target.set(v[3], v[4], v[5]);
+  if (shake) { const k = (now - shake.t0) / shake.ms; if (k >= 1) shake = null; else { const a = shake.amp * k; camera.position.x += (Math.random() - .5) * a; camera.position.y += (Math.random() - .5) * a; } }
+  camera.lookAt(controls.target);
+  if (Math.abs(camera.fov - v[6]) > .01) { camera.fov = v[6]; camera.updateProjectionMatrix(); }
+  // the tour keeps whatever time of day is on screen (Mike 12-18)
+  const dk = tour.dip == null ? 9 : T - tour.dip; dipEl.style.opacity = dk < .45 ? dk / .45 : dk < .95 ? 1 - (dk - .45) / .5 : 0;
+  shotEls.forEach((b, i) => { const a = tour.starts[i], e = tour.starts[i + 1] ?? P.total; b.firstChild.style.width = Math.max(0, Math.min(1, (T - a) / (e - a))) * 100 + "%"; });
+  if (T >= P.total + .4) { stopTour(); return false; }
+  need(); return true;
+}
+async function startTour() {
+  if (tour.on || !node.back) return; const btn = document.getElementById("tourBtn");
+  if (state.walk) setWalk(false);
+  unlockAudio();
+  if (!SFX_NAMES.every(n => audio.buf[n])) { btn.lastChild.textContent = "Loading sound"; await new Promise(r => { const t0 = performance.now(), t = setInterval(() => { if (SFX_NAMES.every(n => audio.buf[n]) || performance.now() - t0 > 4000) { clearInterval(t); r(); } }, 100); }); btn.lastChild.textContent = "Play tour"; }
+  for (const b of Object.values(BURST)) { b.finish(); b.pieces(); }
+  cutTw = null; shake = null; trip = null; doorTw = null; setDoor(0);
+  Object.assign(state, { level:"whole", back:true, roof:true, trees:true, doorsOpen:false }); for (const k in state.lights) state.lights[k] = true; sync();
+  tour.plan ||= compileTour(); Object.assign(tour, { on:true, t0:clock(), last:clock(), next:0, dip:null });
+  tour.starts = tour.plan.events.filter(e => e.fn === "shot").map(e => e.at); setExplode(false);
+  controls.enabled = false;
+  document.body.classList.add("touring"); document.getElementById("tourStop").focus(); need();
+}
+function stopTour() {
+  if (!tour.on) return; tour.on = false; shake = null; dipEl.style.opacity = 0;
+  for (const b of Object.values(BURST)) b.finish(); if (cutTw) { cutTw.t0 = -1e9; stepFx(clock()); }
+  state.doorsOpen = false; doorTw = null; setDoor(0); controls.enabled = true; controls.update(); sync(); cue.ambience(0, 1.5);
+  for (const b of shotEls) { b.firstChild.style.width = 0; b.setAttribute("aria-current", false); }
+  document.body.classList.remove("touring"); document.getElementById("tourBtn").focus(); need();
+}
+// Record the whole tour: every frame goes to save(blob, index), then the sound as a WAV to save(blob, "sound").
+async function recordTour(save, fps = 30, width = 1280) {
+  unlockAudio(); while (!SFX_NAMES.every(n => audio.buf[n])) await new Promise(r => setTimeout(r, 100));
+  const live = { ctx:audio.ctx, master:audio.master, amb:audio.amb, ambSrc:audio.ambSrc, on:audio.on }, plan = tour.plan ||= compileTour();
+  const off = new OfflineAudioContext(2, Math.ceil((plan.total + 3) * 44100), 44100);
+  Object.assign(audio, { ctx:off, master:off.createGain(), amb:off.createGain(), ambSrc:null, on:true }); audio.master.connect(off.destination); audio.amb.gain.value = 0; audio.amb.connect(audio.master);
+  rec = { now:performance.now() }; rec.start = rec.now;
+  const ratio = renderer.getPixelRatio(), height = Math.round(width * 9 / 16); renderer.setPixelRatio(1); renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix();      // always a 16:9 frame, whatever the window
+  await startTour(); let i = 0;
+  const still = document.createElement("canvas"), g2 = still.getContext("2d"); still.width = width; still.height = height;
+  while (tour.on) { rec.now += 1000 / fps; raf = 0; frame(); cancelAnimationFrame(raf); raf = 0;      // draw the frame here and copy it straight away, so a hidden window cannot stall the recording
+    g2.drawImage(canvas, 0, 0, still.width, still.height);
+    await save(await new Promise(r => still.toBlob(r, "image/jpeg", .9)), i++); }
+  const buf = await off.startRendering(); rec = null; Object.assign(audio, live); renderer.setPixelRatio(ratio); need();
+  await save(wav(buf), "sound"); return i;
+}
+function wav(b) {
+  const n = b.length, ch = b.numberOfChannels, out = new DataView(new ArrayBuffer(44 + n * ch * 2)), w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); out.setUint32(4, 36 + n * ch * 2, true); w(8, "WAVEfmt "); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, ch, true);
+  out.setUint32(24, b.sampleRate, true); out.setUint32(28, b.sampleRate * ch * 2, true); out.setUint16(32, ch * 2, true); out.setUint16(34, 16, true); w(36, "data"); out.setUint32(40, n * ch * 2, true);
+  const data = [...Array(ch)].map((_, c) => b.getChannelData(c));
+  for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < ch; c++, o += 2) out.setInt16(o, Math.max(-1, Math.min(1, data[c][i])) * 32767, true);
+  return new Blob([out], { type:"audio/wav" });
+}
+document.getElementById("tourBtn").addEventListener("click", startTour);
+document.getElementById("tourStop").addEventListener("click", stopTour);
+document.getElementById("tourSound").addEventListener("click", e => { audio.on = !audio.on; if (audio.master) audio.master.gain.value = audio.on ? 1 : 0; e.currentTarget.setAttribute("aria-pressed", audio.on); e.currentTarget.textContent = audio.on ? "Sound on" : "Sound off"; });
+addEventListener("keydown", e => { if (tour.on && e.key === "Escape") stopTour(); });
+canvas.addEventListener("pointerdown", () => { if (tour.on) stopTour(); });      // grab the house and the tour hands it over
+canvas.addEventListener("wheel", () => { if (tour.on) stopTour(); }, { passive:true });
+
+// ---- views: every tour shot is also a button; walls burst or build to match
+const shotEls = TOUR.map((t, i) => { const b = el("button", "", `<i></i><b>${i + 1}. ${t.title}</b>${t.note ? `<small>${t.note}</small>` : ""}<em>${t.dur}s</em>`); b.setAttribute("aria-label", `Shot ${i + 1}: ${t.title}`);
+  b.addEventListener("click", () => { goView(i); setNow(t.title); titleEl.innerHTML = `${t.title}<small>Shot ${i + 1} of ${TOUR.length}</small>`; shotEls.forEach((x, k) => x.setAttribute("aria-current", k === i)); }); $("shots").append(b); return b; });
+{ const row = $("shots"), prev = $("shotPrev"), next = $("shotNext");      // the arrows move the strip by about a screenful
+  const ends = () => { prev.disabled = row.scrollLeft < 2; next.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 2; };
+  for (const [b, d] of [[prev, -1], [next, 1]]) b.addEventListener("click", () => row.scrollBy({ left:d * Math.max(180, row.clientWidth - 180), behavior:"smooth" }));
+  row.addEventListener("scroll", ends, { passive:true }); new ResizeObserver(ends).observe(row); ends(); }
+titleEl.innerHTML = `${TOUR.length} views<small>Click a bar to go there</small>`;
+function goView(i, shot) {
+  unlockAudio(); drift = null; if (tour.on) stopTour(); if (state.walk) setWalk(false);
+  const s = shot || TOUR[i], [, p, q, fov] = s.keys[s.keys.length - 1], v = { back:true, roof:true, level:"whole", ...s.view };
+  for (const k in state.lights) state.lights[k] = true;
+  const moving = state.back !== v.back || state.roof !== v.roof;
+  if (state.roof !== v.roof) wall("roof", v.roof); if (state.back !== v.back) wall("back", v.back);
+  const setLevel = () => { if (!BURST.roof.running && !BURST.back.running) { state.level = v.level; sync(); } };
+  if (moving) setTimeout(setLevel, 1900); else setLevel();
+  const put = () => { camera.fov = fov; camera.updateProjectionMatrix(); };
+  if (s.doors) { dipEl.style.transition = "opacity .35s"; dipEl.style.opacity = 1;
+    setTimeout(() => { camera.position.set(...HB(...p)); controls.target.set(...HB(...q)); put(); controls.update(); dipEl.style.opacity = 0; setTimeout(() => { dipEl.style.transition = ""; }, 400); need(); }, 360); }
+  else { put(); fly(HB(...p), HB(...q)); sfx("whoosh-soft", { gain:.6 }); }
+  sync(); landedInside = !!s.doors;
+}
+
+// ---- moments: still framings with one super slow move; house metres [x, y, z], move = in | out | slide | rise, d = metres
+const MOMENTS = P.moments;
+let drift = null; const DRIFT_MS = 22000;
+function goMoment(m) {
+  const P = new THREE.Vector3(...m.p), Q = new THREE.Vector3(...m.q), fwd = Q.clone().sub(P).setZ(0).normalize(), side = new THREE.Vector3(fwd.y, -fwd.x, 0), up = new THREE.Vector3(0, 0, 1);
+  let a = [P.clone(), Q.clone()], b = [P.clone(), Q.clone()];
+  if (m.move === "in") b = [P.clone().addScaledVector(fwd, m.d), Q.clone()];
+  if (m.move === "out") a = [P.clone().addScaledVector(fwd, m.d), Q.clone()];
+  if (m.move === "slide") { a = [P.clone().addScaledVector(side, -m.d / 2), Q.clone().addScaledVector(side, -m.d / 2)]; b = [P.clone().addScaledVector(side, m.d / 2), Q.clone().addScaledVector(side, m.d / 2)]; }
+  if (m.move === "rise") a = [P.clone().addScaledVector(up, -m.d), Q.clone().addScaledVector(up, -m.d * .5)];
+  goView(-1, { time:[.66, .66], doors:!!m.inside, keys:[[0, a[0].toArray(), a[1].toArray(), m.fov]] });
+  drift = { t0:clock() + (m.inside ? 450 : 1400), ms:DRIFT_MS, p0:new THREE.Vector3(...HB(...a[0].toArray())), p1:new THREE.Vector3(...HB(...b[0].toArray())), q0:new THREE.Vector3(...HB(...a[1].toArray())), q1:new THREE.Vector3(...HB(...b[1].toArray())) };
+  need();
+}
+MOMENTS.forEach((m, i) => { const b = el("button", "", `<span>${i + 1}</span>${m.title}`); b.dataset.moment = m.title; b.addEventListener("click", () => { goMoment(m); setNow(m.title, m.note || ""); }); $("moments").append(b); });
+$("levels").addEventListener("click", e => { const b = e.target.closest(".room"); if (!b) return; const r = b.room;
+  if (r.moment) goMoment(MOMENTS.find(m => m.title === r.moment)); else if (r.view) goView(TOUR.findIndex(t => t.title === r.view)); setNow(r.name, r.note || r.level); });
+$("quick").addEventListener("click", e => { const k = e.target.closest("[data-cam]")?.dataset.cam; if (!k) return; drift = null; if (tour.on) stopTour(); const [p, q] = P.cameras[k]; fly(HB(...p), HB(...q)); setNow(e.target.textContent); });
+
+// ---- listing: Zillow 3D tour and the MLS details, as tabs beside the model
+const L = P.listing, esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+function showTab(k) {
+  const tabs = { model:["tabModel", "modelPane"], tour:["tabTour", "tourPane"], photos:["tabPhotos", "photosPane"], videos:["tabVideos", "videosPane"], list:["tabList", "listPane"] };
+  for (const [n, [t, p]] of Object.entries(tabs)) { $(t).setAttribute("aria-selected", n === k); $(p).hidden = n !== k; }
+  document.querySelector(".tools").hidden = k !== "model";
+  if (k === "tour" && !$("tourPane").firstChild) { const f = el("iframe"); f.src = L.tourUrl; f.title = "Zillow 3D tour"; f.allow = "fullscreen; xr-spatial-tracking"; f.allowFullscreen = true; $("tourPane").append(el("div", "tourbar2", `<span>The listing's 3D tour and floor plan, from Zillow.</span><a href="${esc(L.tourUrl)}" target="_blank" rel="noopener">Open full size ↗</a>`), f); }
+  if (k !== "videos") stopVideos();
+  if (k !== "model" && tour.on) stopTour();
+  if (k === "model") need();
+}
+if (L) {
+  if (L.tourUrl) $("tabTour").hidden = false;
+  $("tabList").hidden = false;
+  if (L.url) { $("listingLink").href = L.url; $("listingLink").hidden = false; }
+  const asOf = L.asOf ? new Date(L.asOf + "T12:00").toLocaleDateString("en-US", { month:"long", day:"numeric", year:"numeric" }) : "";
+  const rooms = Object.entries(L.rooms || {}).map(([lv, rs]) => `<dt>${esc(lv)}</dt><dd>${rs.map(esc).join(", ")}</dd>`).join("");
+  $("listPane").innerHTML = `<div class="top"><p class="price">${esc(L.price || "")}</p><span class="addr">${esc(L.address || P.name)}</span><span class="status">${esc(L.status || "")}${L.mls ? " · MLS #" + esc(L.mls) : ""}</span></div>
+    ${L.summary ? `<p class="sum">${esc(L.summary)}</p>` : ""}
+    <div class="grid">${(L.groups || []).map(g => `<section><h3>${esc(g.title)}</h3><ul>${g.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></section>`).join("")}
+    ${rooms ? `<section><h3>Rooms by level</h3><dl>${rooms}</dl></section>` : ""}</div>
+    <p class="credit">${esc(L.credit || "")} Details from ${esc(L.source || "the listing")}${asOf ? " on " + asOf : ""}; check the listing for the latest.${L.url ? ` <a href="${esc(L.url)}" target="_blank" rel="noopener">Full listing ↗</a>` : ""}</p>`;
+}
+$("tabModel").addEventListener("click", () => showTab("model")); $("tabPhotos").addEventListener("click", () => showTab("photos")); $("tabTour").addEventListener("click", () => showTab("tour")); $("tabList").addEventListener("click", () => showTab("list"));
+for (const c of [".rooms", ".side", ".foot"]) document.querySelector(c).addEventListener("click", e => { if (e.target.closest("button") && $("modelPane").hidden) showTab("model"); }, { capture:true });
+
+// ---- videos: wide ones play from YouTube, tall ones from the videos folder; one plays at a time, none on its own
+function stopVideos(keep) {
+  for (const v of $("videosPane").querySelectorAll("video")) if (v !== keep) v.pause();
+  for (const f of $("videosPane").querySelectorAll("iframe")) if (f !== keep) f.replaceWith(f.poster);
+}
+if ((P.videos || []).length) {
+  $("tabVideos").hidden = false; $("tabVideos").addEventListener("click", () => showTab("videos"));
+  for (const [shape, label] of [["wide", "Horizontal"], ["tall", "Vertical"]]) {
+    const list = P.videos.filter(x => x.shape === shape); if (!list.length) continue;
+    const sct = el("section", shape, `<h3>${label} <span>${list.length}</span></h3><div class="g"></div>`);
+    for (const x of list) {
+      const fig = el("figure"), cap = el("figcaption", "", esc(x.title));
+      if (x.youtube) {
+        const b = el("button", "yt", `<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(x.youtube)}/hqdefault.jpg"><i aria-hidden="true">▶</i>`); b.setAttribute("aria-label", "Play " + x.title);
+        b.addEventListener("click", () => { stopVideos(); const f = el("iframe"); f.src = `https://www.youtube-nocookie.com/embed/${x.youtube}?autoplay=1&rel=0`; f.title = x.title; f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; f.allowFullscreen = true; f.poster = b; b.replaceWith(f); });
+        fig.append(b, cap);
+      } else {
+        const v = el("video"); v.controls = true; v.preload = "none"; v.playsInline = true; v.poster = x.file.replace(".mp4", ".jpg"); v.src = x.file;
+        v.addEventListener("play", () => stopVideos(v)); fig.append(v, cap);
+      }
+      sct.querySelector(".g").append(fig);
+    }
+    $("videosPane").append(sct);
+  }
+}
+
+// ---- photos, sorted by place; a room in the list shows its own photos beside the model
+const PH = P.photos || [], places = [...new Set(PH.map(x => x.place))], phSrc = (x, small) => `photos/${small ? "t/" : ""}${x.file}`;
+const phName = x => { const same = PH.filter(y => y.place === x.place); return same.length > 1 ? `${x.place} · ${same.indexOf(x) + 1} of ${same.length}` : x.place; };
+if (PH.length) {
+  $("tabPhotos").hidden = false;
+  const chips = el("div", "chips pills"), show = pl => { for (const b of chips.children) b.setAttribute("aria-pressed", b.dataset.place === pl); for (const sct of $("photosPane").querySelectorAll("section")) sct.hidden = pl !== "" && sct.dataset.place !== pl; $("photosPane").scrollTop = 0; };
+  for (const pl of ["", ...places]) { const b = el("button", "pill", `${pl || "All"} <small>${pl ? PH.filter(x => x.place === pl).length : PH.length}</small>`); b.dataset.place = pl; b.setAttribute("aria-pressed", pl === ""); b.addEventListener("click", () => show(pl)); chips.append(b); }
+  $("photosPane").append(chips);
+  for (const pl of places) { const sct = el("section", "", `<h3>${esc(pl)}<span>${PH.filter(x => x.place === pl).length}</span></h3>`), g = el("div", "thumbs"); sct.dataset.place = pl;
+    for (const x of PH.filter(y => y.place === pl)) { const b = el("button", "", `<img src="${phSrc(x, 1)}" alt="${esc(phName(x))}" loading="lazy" decoding="async" width="480" height="320">`); b.addEventListener("click", () => openPhoto(PH.indexOf(x))); g.append(b); }
+    sct.append(g); $("photosPane").append(sct); }
+}
+// ---- Photos panel: tap a photo, the camera goes to that spot and the real photo shows in a card over the model (Mike 12-16)
+const SPOTS = P.photoSpots || {};
+function placeGo(pl) {
+  let r = null; for (const l of P.levels) for (const x of l.rooms || []) if (!r && x.photos === pl) r = x;
+  const k = r ? (r.moment ? "moment:" + r.moment : r.view ? "view:" + r.view : "") : SPOTS[pl] || "", [kind, ...rest] = k.split(":"), name = rest.join(":");
+  if (kind === "moment") { const m = MOMENTS.find(m => m.title === name); if (m) goMoment(m); }
+  else if (kind === "view") { const i = TOUR.findIndex(t => t.title === name); if (i >= 0) goView(i); }
+  else if (kind === "camera" && P.cameras[name]) { drift = null; if (tour.on) stopTour(); if (state.walk) setWalk(false); const [p, q] = P.cameras[name]; fly(HB(...p), HB(...q)); }
+  setNow(r ? r.name : pl);
+}
+let pcAt = -1; const phBtns = [];
+function showPhotoCard(i) {
+  pcAt = (i + PH.length) % PH.length; const x = PH[pcAt];
+  let c = $("pcard"); if (!c) { c = el("div", "pcard"); c.id = "pcard"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Photo");
+    c.innerHTML = `<img id="pcImg" alt=""><div class="row"><div><div class="t" id="pcT"></div><div class="d">The real photo, from about where the 3D camera is now</div></div><div class="btns"><button class="pill" id="pcPrev" aria-label="Previous photo">‹</button><button class="pill" id="pcNext" aria-label="Next photo">›</button><button class="pill" id="pcFull">Full size</button><button class="pill" id="pcClose" aria-label="Close photo">✕</button></div></div>`;
+    $("modelPane").append(c);
+    $("pcPrev").addEventListener("click", () => goPhoto(pcAt - 1)); $("pcNext").addEventListener("click", () => goPhoto(pcAt + 1));
+    $("pcFull").addEventListener("click", () => openPhoto(pcAt)); $("pcImg").addEventListener("click", () => openPhoto(pcAt));
+    $("pcClose").addEventListener("click", closePhotoCard); }
+  c.hidden = false; $("pcImg").src = phSrc(x); $("pcImg").alt = phName(x); $("pcT").textContent = `${phName(x)} · photo ${pcAt + 1} of ${PH.length}`;
+  phBtns.forEach((b, k) => b.setAttribute("aria-current", k === pcAt));
+}
+function closePhotoCard() { if ($("pcard")) $("pcard").hidden = true; phBtns.forEach(b => b.setAttribute("aria-current", false)); pcAt = -1; }
+const CAMS = P.photoCams || {};
+function photoCam(c) { const hs = ([x, y, z]) => [x, -z, y];      // viewer metres back to house metres, for goView
+  goView(-1, { time:[state.time, state.time], doors:!!c[3], keys:[[0, hs(c[0]), hs(c[1]), c[2]]] }); }
+function goPhoto(i) { const prev = PH[pcAt]?.place; showPhotoCard(i); const x = PH[pcAt], c = CAMS[x.file]; if (c) { photoCam(c); setNow(x.place); } else if (x.place !== prev) placeGo(x.place); phBtns[pcAt]?.scrollIntoView({ block:"nearest", behavior:"smooth" }); }
+if (PH.length) { $("phs").hidden = false; $("phCount").textContent = PH.length;
+  for (const pl of places) { $("sidePhotos").append(el("h4", "", esc(pl))); const g = el("div", "g");
+    for (const x of PH.filter(y => y.place === pl)) { const b = el("button", "", `<img src="${phSrc(x, 1)}" alt="${esc(phName(x))}" loading="lazy" decoding="async">`); b.addEventListener("click", () => goPhoto(PH.indexOf(x))); phBtns[PH.indexOf(x)] = b; g.append(b); }
+    $("sidePhotos").append(g); } }
+addEventListener("keydown", e => { if (e.key === "Escape" && pcAt >= 0 && $("lb").hidden) closePhotoCard(); });
+let lbAt = -1;
+function openPhoto(i) { lbAt = (i + PH.length) % PH.length; const x = PH[lbAt]; if (!$("lbImg")) { const im = el("img"); im.id = "lbImg"; $("lb").prepend(im); } $("lbImg").src = phSrc(x); $("lbImg").alt = phName(x); $("lbCap").innerHTML = `${esc(x.place)} <small>${esc(phName(x).replace(x.place, "").replace(" · ", ""))}</small>`;
+  if ($("lb").hidden) { $("lb").hidden = false; document.body.classList.add("lb-open"); $("lbClose").focus(); }
+  for (const k of [lbAt + 1, lbAt - 1]) new Image().src = phSrc(PH[(k + PH.length) % PH.length]); }
+function closePhoto() { $("lb").hidden = true; document.body.classList.remove("lb-open"); $("lbImg")?.remove(); }
+$("lbPrev").addEventListener("click", () => openPhoto(lbAt - 1)); $("lbNext").addEventListener("click", () => openPhoto(lbAt + 1)); $("lbClose").addEventListener("click", closePhoto);
+$("lb").addEventListener("click", e => { if (e.target.id === "lb" || e.target.id === "lbImg") closePhoto(); });
+addEventListener("keydown", e => { if ($("lb").hidden) return; e.stopImmediatePropagation(); e.stopPropagation();
+  if (e.key === "Escape") closePhoto(); else if (e.key === "ArrowLeft") openPhoto(lbAt - 1); else if (e.key === "ArrowRight") openPhoto(lbAt + 1); }, { capture:true });
+const roomPlace = t => { for (const l of P.levels) for (const r of l.rooms || []) if (r.name === t && r.photos) return r.photos; return places.includes(t) ? t : null; };
+function roomPhotos(title) { $("roomPhotos").hidden = true; return; const pl = roomPlace(title), list = pl ? PH.filter(x => x.place === pl) : [], box = $("roomPhotos"); box.hidden = !list.length;
+  box.replaceChildren(...list.slice(0, 4).map(x => { const b = el("button", "", `<img src="${phSrc(x, 1)}" alt="${esc(phName(x))}" loading="lazy">`); b.addEventListener("click", () => openPhoto(PH.indexOf(x))); return b; })); }
+
+// ---- Explode: the floors lift apart, each drawn on its own between two cuts
+const ex = { k:0, from:0, to:0, t0:0 }, GAP = P.explodeGap ?? 3.2;
+const BANDS = (() => { const c = [...new Set(P.levels.map(l => l.cut).filter(v => v != null && v < 50))].sort((a, b) => a - b), e = [P.explodeFloor ?? -99, ...c, 99]; return e.slice(1).map((hi, i) => [e[i], hi, i]); })();
+function setExplode(on) {
+  if (on && state.walk) return; if (!!ex.to === on) return;
+  for (const b of Object.values(BURST)) b.finish();
+  if (on) { state.level = "whole"; sync(); const c = P.cameras.explode; if (c) fly(HB(...c[0]), HB(...c[1])); setNow(P.sides.exploded || "Exploded view", P.levels.filter(l => l.cut != null).map(l => l.label).join(" · ")); }
+  Object.assign(ex, { from:ex.k, to:+on, t0:clock() }); $("explodeBtn").setAttribute("aria-pressed", on); need();
+}
+$("explodeBtn").addEventListener("click", () => setExplode(!ex.to));
+$("swayBtn").addEventListener("click", () => { const on = wind.strength.value === 0; wind.strength.value = on ? .45 : 0; $("swayBtn").setAttribute("aria-pressed", on); need(); });      // off when you arrive (Mike 12-15), on when you ask
+const isHouse = o => o.material === glass || o.material?.uniforms?.cutY === cutY || o.material === doorWood || o.material === doorDark || o.material === doorIron;
+function renderExploded(k) {
+  // The land, lake and trees are drawn first, where they are; then only the house, floor by floor, lifted above its own lot (Mike 12-18).
+  const house = [], lot = [], porch = ["site_porch", "veg_porch", "veg_porch_cards"].map(n => node[n]);
+  root.traverse(o => { if (o.isMesh && o.visible && (isHouse(o) || porch.includes(o))) { o.visible = false; if (!porch.includes(o)) house.push(o); else lot.push(o); } });
+  for (const h of halos) if (h.visible) { h.visible = false; lot.push(h); }
+  renderer.render(scene, camera);
+  scene.traverse(o => { if ((o.isMesh || o.isSprite || o.isPoints || o.isLine) && o.visible) { o.visible = false; lot.push(o); } });
+  for (const o of house) o.visible = true;
+  const c0 = cutY.value, ac = renderer.autoClear, bg = scene.background;
+  renderer.autoClear = false; scene.background = null;      // a colour background would wipe what is already drawn
+  for (const [lo, hi, i] of BANDS) {
+    const y = i * GAP * k; root.position.y = y; root.updateMatrixWorld(true);
+    cutY.value = Math.min(hi, c0) + y; cutPlane.constant = cutY.value; lowY.value = lo + y; lowPlane.constant = -lowY.value;
+    renderer.render(scene, camera);
+  }
+  renderer.autoClear = ac; scene.background = bg; root.position.y = 0; root.updateMatrixWorld(true); cutY.value = cutPlane.constant = c0; lowY.value = -99; lowPlane.constant = 99;
+  for (const o of lot) o.visible = true;
+}
+// which side of the house the camera is on
+let sideWas = "";
+function sideTag() {
+  const S = P.sides || {}, d = camera.position.clone().sub(controls.target), a = Math.atan2(d.x, d.z) * 180 / Math.PI;
+  const c = camera.position, inside = c.x > -5.8 && c.x < 6.1 && c.z > -5.5 && c.z < 4.7 && c.y < 6;
+  const t = state.walk || (inside && !ex.to) ? S.inside : ex.to ? S.exploded : d.y > 2.5 * Math.hypot(d.x, d.z) ? S.top : Math.abs(a) < 45 ? S.front : Math.abs(a) > 135 ? S.back : a > 0 ? S.right : S.left;
+  if (t !== sideWas) { sideWas = t; $("side").textContent = t || ""; $("side").hidden = !t; }
+}
+// W A S D in Fly around (Mike 12-18): slide level across the site, camera and turning point together. The mouse works as before.
+const flyKeys = new Set(), flyAt = {};
+addEventListener("keydown", e => { const k = e.key.toLowerCase(); if (k === "shift" && flyKeys.size) flyKeys.add(k); if (!["w", "a", "s", "d", "arrowup", "arrowdown"].includes(k) || state.walk || tour.on || !controls.enabled || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.("input, select") || document.body.classList.contains("lb-open")) return; e.preventDefault(); if (!flyKeys.size) frame.last = performance.now(); if (e.shiftKey) flyKeys.add("shift"); flyKeys.add(k); trip = null; need(); });
+addEventListener("keydown", e => { flyAt[e.key.toLowerCase()] = performance.now(); });
+addEventListener("keyup", e => { const k = e.key.toLowerCase(), at = flyAt[k]; setTimeout(() => { if (flyAt[k] === at) flyKeys.delete(k); }, Math.max(0, 160 - (performance.now() - (at || 0)))); });      // a quick tap is still one small step
+addEventListener("blur", () => flyKeys.clear());
+function flyFrame(dt) {
+  if (!flyKeys.size) return;
+  const T = controls.target, fwd = (flyKeys.has("w") ? 1 : 0) - (flyKeys.has("s") ? 1 : 0), side = (flyKeys.has("d") ? 1 : 0) - (flyKeys.has("a") ? 1 : 0);
+  const up = (flyKeys.has("arrowup") ? 1 : 0) - (flyKeys.has("arrowdown") ? 1 : 0);
+  if (!fwd && !side && !up) { need(); return; }
+  camera.updateMatrix();
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0).setY(0).normalize(), ahead = new THREE.Vector3(right.z, 0, -right.x);      // level, even when looking steeply down
+  const speed = Math.max(2, Math.min(14, camera.position.distanceTo(T) * .6)) * (flyKeys.has("shift") ? 2.2 : 1);      // slower up close, quicker from far out
+  const move = ahead.multiplyScalar(fwd).addScaledVector(right, side).normalize().multiplyScalar(speed * dt);
+  move.x = Math.max(-64, Math.min(26, T.x + move.x)) - T.x; move.z = Math.max(-60, Math.min(52, T.z + move.z)) - T.z;      // stop at the edge of the site instead of swinging round
+  const low = camera.position.z > 8 ? .2 : -2.2; move.y = up * speed * .7 * dt;      // up and down arrows; never below the ground
+  move.y = Math.max(move.y, Math.min(0, low - camera.position.y), Math.min(0, -14 - T.y)); move.y = Math.min(move.y, Math.max(0, 40 - camera.position.y));
+  camera.position.add(move); T.add(move); need();
+}
+const stopDrift = () => { drift = null; };      // any touch hands the camera back
+// After a jump into a room, the first drag, scroll or key turns into walking from that exact spot:
+// orbiting a point a few metres off swings the camera through walls and posts.
+let landedInside = false;
+function walkHere() {
+  landedInside = false; if (!walk.map || state.walk || tour.on) return;
+  const c = camera.position.clone(), d = controls.target.clone().sub(c), fov = camera.fov; let x = c.x, y = -c.z, f = null;
+  for (const g of [0, -.3, .3, -.6]) { f = stand(x, y, c.y - EYE + g); if (f !== null) break; }
+  if (f === null) { const n = nearest(x, y, c.y - EYE); if (!n) return; [x, y] = mid(n[0], n[1]); f = n[2]; }
+  setWalk(true);
+  Object.assign(walk, { x, y, z:f, eye:f, yaw:Math.atan2(-d.x, -d.z), pitch:Math.max(-1.2, Math.min(1.2, Math.atan2(d.y, Math.hypot(d.x, d.z)))), path:null });
+  camera.fov = fov; camera.updateProjectionMatrix(); need();
+}
+const takeOver = e => { if (landedInside && !trip && !document.body.classList.contains("lb-open") && !(e.type === "keydown" && e.target.matches?.("input, select, button"))) walkHere(); };
+for (const t of ["pointerdown", "wheel"]) canvas.addEventListener(t, takeOver, { capture:true, passive:true });
+addEventListener("keydown", takeOver, { capture:true });
+canvas.addEventListener("pointerdown", stopDrift); canvas.addEventListener("wheel", stopDrift, { passive:true }); addEventListener("keydown", stopDrift);
+
+let raf = 0, root = null;
+function need() { if (!raf) raf = requestAnimationFrame(frame); }
+// The baked Blender trees give way to live ones (trees.js) grown at the same spots and heights. Being part of the model,
+// they still step aside for the camera, follow the Trees switch and stay out of Explode.
+const TREE_KIND = ["oak", "oak", "pine", "understory", "understory", "understory", "understory", "understory"];
+function plantTrees(model) {
+  const box = new THREE.Box3();
+  trees.forEach((t, i) => {
+    if (!t) return; box.makeEmpty(); for (const o of t.nodes) { box.expandByObject(o); o.visible = false; o.removeFromParent(); }
+    const g = growTree(TREE_KIND[i] || "understory", 101 + i * 17, box.max.y - box.min.y);
+    g.position.set(t.x, box.min.y, t.z); g.rotation.y = i * 2.4; g.traverse(o => { o.castShadow = o.receiveShadow = false; });
+    model.add(g); t.nodes = [g];
+  });
+}
+// The gravel strip along the drive: find the flat blue-grey concrete in the site model, draw it from above,
+// and keep a band about 1.2 m wide around its edges (the concrete itself is cut back out).
+async function paintShoulder(site) {      // a DXT map can't be read back into a canvas, so this reads the site JPG
+  if (!site) return;
+  const img = site.material.uniforms.tSun.value.isCompressedTexture ? await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = "assets/site_sun.jpg?v=1797440001"; }) : site.material.uniforms.tSun.value.image, S = 1024, cv = document.createElement("canvas"); cv.width = cv.height = S;
+  const g0 = cv.getContext("2d", { willReadFrequently:true }); g0.drawImage(img, 0, 0, S, S); const px = g0.getImageData(0, 0, S, S).data;
+  const pos = site.geometry.attributes.position, uv = site.geometry.attributes.uv, idx = site.geometry.index, M = site.matrixWorld;
+  const box = new THREE.Box3().setFromObject(site), bx = box.min.x, bz = box.min.z, size = Math.max(box.max.x - bx, box.max.z - bz);
+  detailU.shoulderBox.value.set(bx, bz, size, size);
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3(), drive = [];
+  for (let i = 0; i < idx.count; i += 3) {
+    const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2);
+    A.fromBufferAttribute(pos, a).applyMatrix4(M); B.fromBufferAttribute(pos, b).applyMatrix4(M); C.fromBufferAttribute(pos, c).applyMatrix4(M);
+    N.subVectors(B, A).cross(C.clone().sub(A)); const area = N.length(); if (area < 1e-6 || Math.abs(N.y) / area < .85) continue;
+    const u = (uv.getX(a) + uv.getX(b) + uv.getX(c)) / 3, v = (uv.getY(a) + uv.getY(b) + uv.getY(c)) / 3;
+    const p = (Math.min(S - 1, Math.max(0, v * S | 0)) * S + Math.min(S - 1, Math.max(0, u * S | 0))) * 4, r = px[p], gg = px[p + 1], bb = px[p + 2];
+    if (bb >= r * .97 && bb > 30 && Math.max(r, gg, bb) - Math.min(r, gg, bb) < 40) drive.push([A.x, A.z, B.x, B.z, C.x, C.z, area / 2]);
+  }
+  const k = S / size, to = (x, z) => [(x - bx) * k, (z - bz) * k], g = shoulderCanvas.getContext("2d");
+  const tri = (t, fn) => { g.beginPath(); g.moveTo(...to(t[0], t[1])); g.lineTo(...to(t[2], t[3])); g.lineTo(...to(t[4], t[5])); g.closePath(); fn(); };
+  g.clearRect(0, 0, S, S); g.strokeStyle = g.fillStyle = "#f00";      // red: the gravel shoulder; green (below): the concrete itself g.lineJoin = "round"; g.lineWidth = 2.4 * k; g.filter = "blur(2px)";
+  for (const t of drive) tri(t, () => g.stroke());
+  g.globalCompositeOperation = "destination-out"; g.lineWidth = .1 * k;
+  for (const t of drive) tri(t, () => { g.fill(); g.stroke(); });
+  // In the photos the house-side beds run straight to the concrete: gravel only on the outer, downhill shoulder.
+  let edge = Infinity; for (const t of drive) if (t[6] > 2) for (let j = 0; j < 6; j += 2) if (Math.abs(t[j]) < 9) edge = Math.min(edge, t[j + 1]);      // the big slabs only: the front walk is concrete too
+  if (edge < Infinity) { const [x0, z0] = to(-10, -12), [x1, z1] = to(22, edge + .3); g.filter = "blur(2px)"; g.fillRect(x0, z0, x1 - x0, z1 - z0); }
+  g.globalCompositeOperation = "lighter"; g.filter = "none"; g.fillStyle = g.strokeStyle = "#0f0"; g.lineWidth = .15 * k;
+  for (const t of drive) tri(t, () => { g.fill(); g.stroke(); });
+  g.globalCompositeOperation = "source-over"; shoulderTex.needsUpdate = true; need();
+  return drive.length;
+}
+// The path down to the dock: a flat round silver disc sat in the middle of it. It is taken out, and the same wooden
+// treads carry on across the gap (Mike 12-18). Pieces are picked out of the site model by where they sit.
+function fixDockSteps(site) {
+  if (!site) return;
+  site.updateWorldMatrix(true, false);
+  const g = site.geometry, pos = g.attributes.position, idx = g.index.array, v = new THREE.Vector3(), keep = [], tread = [];
+  const inBox = (t, lo, hi) => [0, 1, 2].every(k => { v.fromBufferAttribute(pos, idx[t + k]).applyMatrix4(site.matrixWorld); return v.x >= lo[0] && v.x <= hi[0] && v.y >= lo[1] && v.y <= hi[1] && v.z >= lo[2] && v.z <= hi[2]; });
+  for (let t = 0; t < idx.length; t += 3) {
+    if (!inBox(t, [-23.4, -12.36, -40.8], [-19.5, -11.97, -37.4])) keep.push(idx[t], idx[t + 1], idx[t + 2]);      // everything but the disc
+    if (inBox(t, [-20.79, -11.76, -36.68], [-19.67, -11.7, -36.08]) || inBox(t, [-20.73, -11.97, -36.45], [-19.56, -11.735, -35.88])) tread.push(idx[t], idx[t + 1], idx[t + 2]);      // the lowest tread of the stairs above
+  }
+  g.setIndex(keep);
+  if (!tread.length) return;
+  const one = new THREE.BufferGeometry(); for (const k in g.attributes) one.setAttribute(k, g.attributes[k]); one.setIndex(tread);
+  const from = new THREE.Vector3(-20.23, -11.73, -36.38), to = new THREE.Vector3(-21.38, -11.93, -40.2);
+  for (let i = 1; i <= 6; i++) { const m = new THREE.Mesh(one, site.material); m.name = "site_steps"; m.position.copy(to).sub(from).multiplyScalar(i / 6); m.frustumCulled = false; site.add(m); }
+  const soil = new THREE.Mesh(new THREE.PlaneGeometry(5, 4.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color:0x1a100a })); soil.position.set(-21.3, -12.75, -39); site.add(soil);      // the disc also hid a hole in the ground: earth under the treads
+}
+// Out of the windows: the woods, the lake and the far shore (surroundings.js), only while the camera is inside the house.
+// Only the ground along the block's edges: the woods outside read their heights from it, so they don't test every triangle of the site.
+function edgeStrip(mesh, box, w) {
+  mesh.updateWorldMatrix(true, false); const g = mesh.geometry, pos = g.attributes.position, idx = g.index, n = idx ? idx.count : pos.count, keep = [], v = new THREE.Vector3();
+  const near = i => { v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld); return v.x - box.min.x < w || box.max.x - v.x < w || v.z - box.min.z < w || box.max.z - v.z < w; };
+  for (let t = 0; t < n; t += 3) { const a = idx ? idx.getX(t) : t, b = idx ? idx.getX(t + 1) : t + 1, c = idx ? idx.getX(t + 2) : t + 2; if (near(a) || near(b) || near(c)) keep.push(a, b, c); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute("position", pos); sg.setIndex(keep);
+  const m = new THREE.Mesh(sg); m.matrixWorld.copy(mesh.matrixWorld); m.matrixAutoUpdate = false; return m;
+}
+var wings = null, surround = null, fires = null, water = null, siteForest = null;
+// Dragging from outside always turns round the house, so it stays in view (Mike 12-15: "i should just be able to look at the house").
+// The turning point glides back to the house over a third of a second as the drag starts; inside the rooms nothing changes.
+canvas.addEventListener("pointerdown", e => { if (e.button !== 0 || state.walk || tour.on || !controls.enabled) return; trip = null; });      // grabbing no longer swings the view back to the house (Mike 12-17: facing the dock, a grab raised it to the back of the house)
+const insideView = () => { const c = camera.position; return (!ex.to && c.x > -5.8 && c.x < 6.1 && c.z > -5.5 && c.z < 4.7 && c.y < 6); };
+// Trees move in the wind: while they are on screen the view redraws about 30 times a second, never faster.
+let windTimer = 0, fireSpots = [];
+const fireView = new THREE.Frustum(), fireM = new THREE.Matrix4(), fireS = new THREE.Sphere();
+const waterOnScreen = () => { fireView.setFromProjectionMatrix(fireM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); return fireView.intersectsBox(water.box); };
+const fireOnScreen = () => { fireView.setFromProjectionMatrix(fireM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));      // only keep redrawing for a fire you can see
+  return fireSpots.some(([p, near]) => camera.position.distanceTo(p) < near && fireView.intersectsSphere(fireS.set(p, 2.5))); };
+const treesMoving = () => state.trees && !calm && wind.strength.value > 0 && !document.hidden && trees.length && !ex.to;
+function frame() {
+  raf = 0;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!rec && (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio()))) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  // full-screen HUD: pull back a little and lift the house so the tour bar does not cover its lower level (not while walking or recording)
+  const hud = !rec && !state.walk && innerWidth > 860, zoom = hud ? .9 : 1, lift = hud ? Math.round(h * .04) : 0, view = camera.view && camera.view.enabled ? camera.view : null;
+  if (camera.zoom !== zoom || (view ? view.offsetY : 0) !== lift || (view && (view.fullWidth !== w || view.fullHeight !== h))) { camera.zoom = zoom; if (lift) camera.setViewOffset(w, h, 0, lift, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+  const now = clock(), dt = Math.min(.2, Math.max(0, (now - (frame.last || now)) / 1000)), step = calm ? 1 : Math.min(1, Math.min(40, now - (frame.last || now)) / 260); frame.last = now;
+  if (houseAim) { const k = Math.min(1, (now - houseAim.t0) / 350), e = k * k * (3 - 2 * k); controls.target.lerpVectors(houseAim.from, HOUSE_C, e); if (k === 1) houseAim = null; need(); }
+  if (trip) { const k = Math.min(1, (now - trip.t0) / trip.ms), e = ss(0, 1, k); camera.position.lerpVectors(trip.p0, trip.p1, e); controls.target.lerpVectors(trip.q0, trip.q1, e); if (k === 1) trip = null; need(); }
+  if (drift && !trip) { if (now >= drift.t0) { const k = Math.min(1, (now - drift.t0) / drift.ms), e = k * k * k * (k * (k * 6 - 15) + 10); camera.position.lerpVectors(drift.p0, drift.p1, e); controls.target.lerpVectors(drift.q0, drift.q1, e); if (k === 1) drift = null; } need(); }
+  let fading = false; const zo = light.zoneOn.value;      // lights fade up and down by floor
+  for (const [c, k] of [["x", "lower"], ["y", "main"], ["z", "up"], ["w", "out"]]) { const to = +state.lights[k], d = to - zo[c]; if (d) { fading = true; zo[c] = Math.abs(d) <= step ? to : zo[c] + Math.sign(d) * step; } }
+  if (fading) { applyLight(); need(); }
+  const touring = tourFrame(now); stepFx(now);
+  if (state.walk) walkFrame(dt);
+  else if (!touring) {      // one branch for both: turning the camera to its target must run every frame (Mike 12-18: jumps showed nothing until you grabbed)
+    flyFrame(dt);
+    const T = controls.target, d = camera.position.distanceTo(T), low = camera.position.z > 8 ? .2 : -2.2, near = d < 9;      // stay above the ground, but inside the rooms look straight up if you like
+    if (T.y <= camera.position.y) T.set(Math.max(-64, Math.min(26, T.x)), Math.max(-14, Math.min(12, T.y)), Math.max(-60, Math.min(52, T.z)));      // whole site (12-15)
+    controls.maxPolarAngle = near ? 3.1 : Math.acos(Math.max(-1, Math.min(1, (Math.min(low, T.y) - T.y) / d))); if (controls.update()) need();
+  }
+  const nr = state.walk ? .05 : Math.max(.05, Math.min(1, camera.position.distanceTo(controls.target) * .03)); if (Math.abs(camera.near - nr) > nr * .1) { camera.near = nr; camera.updateProjectionMatrix(); }
+  // A tree standing between the camera and the house steps aside, so a trunk never blocks the view.
+  const cx = camera.position.x, cz = camera.position.z, dx = (state.walk || tour.on ? controls.target.x : HOUSE_C.x) - cx, dz = (state.walk || tour.on ? controls.target.z : HOUSE_C.z) - cz, len2 = dx * dx + dz * dz || 1;
+  for (const t of trees) {
+    const k = ((t.x - cx) * dx + (t.z - cz) * dz) / len2, off = Math.hypot(t.x - (cx + dx * k), t.z - (cz + dz * k));
+    const show = state.trees && (state.walk || !(k > -0.1 && k < 0.92 && off < 7.5)) && ((!tour.on && state.walk) || Math.hypot(t.x - cx, t.z - cz) > 4.5);      // the tour flies past trees, never through them
+    for (const o of t.nodes) o.visible = show;
+  }
+  siteForest?.userData.stepAside(cx, cz, dx, dz, state.walk, tour.on || !state.walk);      // the whole-site woods follow the same rule (12-14, for the Lake view and the tour)
+  if (ex.k !== ex.to) { const t = Math.min(1, (now - ex.t0) / (calm ? 1 : 1400)); ex.k = mix(ex.from, ex.to, ss(0, 1, t)); if (t === 1) ex.k = ex.to; need(); }
+  sideTag();
+  tickWind(now / 1000); water?.tick(now / 1000); if (siteForest) siteForest.visible = !!state.trees;
+  if (fires) { fires.root.visible = ex.k < .001; fires.tick(now / 1000, wind.strength.value, litNight, cutY.value, lowY.value); }
+  if (surround) { const inn = insideView(); if (inn !== surround.root.visible) { surround.root.visible = inn; if (node.ground) node.ground.visible = !inn; if (wings) wings.root.visible = !inn; camera.far = inn ? 900 : 400; camera.updateProjectionMatrix(); applyLight(); } }
+  probeCheck(); probeU.probeAmt.value = ex.k > .001 ? 0 : 1;
+  const held = rest(); if (ex.k > .001 && root) renderExploded(ex.k); else renderer.render(scene, camera); if (held) camera.position.copy(held);
+  if (!raf && !windTimer && (treesMoving() || (fires?.count && !calm && !document.hidden && !ex.to && fires.root.visible && fireOnScreen()) || (water && !calm && !document.hidden && !ex.to && waterOnScreen()))) windTimer = setTimeout(() => { windTimer = 0; need(); }, 33);
+}
+// Looking up while flying: the camera swings under its target, so it is stopped by the floor below the target and looks up from there.
+function rest() {
+  if (state.walk || tour.on) return null; const T = controls.target, p = camera.position, dy = p.y - T.y; if (dy > -.05 || p.distanceTo(T) >= 9) return null;
+  const indoors = (x, z) => x > -5.8 && x < 6.1 && z > -5.5 && z < 4.7; let k = 1;
+  for (const [floor, on] of [[2.9, (x, z) => indoors(x, z) && z > .5], [0, indoors], [-3, () => true]]) { if (T.y <= floor + .05) continue; const y = Math.min(floor + 1.1, T.y - .12), a = (y - T.y) / dy; if (a < k && on(T.x + (p.x - T.x) * a, T.z + (p.z - T.z) * a)) k = a; }
+  if (k === 1) return null; const was = p.clone(); p.lerpVectors(T, was, k); return was;
+}
+addEventListener("resize", need);
+
+try {
+  const [gltf, mats] = await Promise.all([
+    new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath("./vendor/draco/")).loadAsync("assets/house.glb?v=1797440002"),
+    Promise.all(["shell", "rooms", "inter", "up", "lake", "pav", "site", "veg", "trees", "grass", "ground"].map(async g => [g, await bakedMaterial(g)])).then(Object.fromEntries),
+  ]);
+  mats.porch = mats.site.clone(); mats.porch.uniforms = { ...mats.site.uniforms, cutY:porchCut };
+  mats.fans = mats.lake.clone(); mats.fans.uniforms = { ...mats.lake.uniforms, cutY:noCut };      // ceiling fans stay whole when the ceiling is cut away
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    node[o.name] = o;
+    const a = atlasOf(o.name);
+    o.material = o.name === "site_porch" ? mats.porch : o.name === "low_fans" ? mats.fans : a ? (o.name.includes("_cards") ? mats[a].leaf : mats[a]) : o.name === "glow_pane" ? pane : o.name.startsWith("glow") ? bulb : glass;
+    const tm = o.name.match(/^veg_tall(_cards)?_(\d+)$/);
+    if (tm) { const t = trees[+tm[2]] ||= { nodes:[], x:0, z:0 }; t.nodes.push(o);
+      if (!tm[1] || t.nodes.length === 1) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); t.x = (b.min.x + b.max.x) / 2; t.z = (b.min.z + b.max.z) / 2; } }
+    if (o.material === glass) o.renderOrder = 2;
+  });
+  plantTrees(gltf.scene); paintShoulder(node.site); fixDockSteps(node.site);
+  fetch("assets/site_trees.json").then(r => r.ok ? r.json() : null).then(list => { if (list?.length) { siteForest = growSiteForest(list, { swayNear: 0 }); gltf.scene.add(siteForest); need(); } }).catch(() => {});      // whole-site bake only: the woods beyond the house
+  fires = buildFires(P.fires); gltf.scene.add(fires.root);
+  if (P.water) { water = buildWater(P.water); scene.add(water.root); applyLight(); }      // only models that include the lake (the whole-site bake) carry "water"
+  (P.tints || []).slice(0, 4).forEach((t, i) => { light.fixMin.value[i].fromArray(t.box[0]); light.fixMax.value[i].fromArray(t.box[1]); light.fixMul.value[i].set(...t.multiply, t.saturation ?? 1); });
+  fireSpots = (P.fires || []).flatMap(f => f.kind === "pit" ? [[new THREE.Vector3(...f.at), 35]]
+    : [[new THREE.Vector3(...f.opening[0]).add(new THREE.Vector3(...f.opening[1])).multiplyScalar(.5), 16]]);
+  const fp = (P.fires || []).find(f => f.kind === "fireplace"); if (fp) { light.holeMin.value.fromArray(fp.opening[0]); light.holeMax.value.fromArray(fp.opening[1]); }
+  if (node.site) { const box = new THREE.Box3().setFromObject(node.site); const strip = edgeStrip(node.site, box, 1.5); surround = buildSurroundings(box, strip); scene.add(surround.root); wings = buildWings(box, strip); scene.add(wings.root); }
+  scene.add(gltf.scene); root = gltf.scene; buildFrontDoor(); buildBowls(gltf.scene); buildLoftBath(gltf.scene);
+  if (renderer.compileAsync) await renderer.compileAsync(scene, camera).catch(() => {});      // shaders compile in the background instead of freezing the first frame
+  sync(); document.getElementById("loading").classList.add("done");
+  document.getElementById("walkBtn").disabled = true;
+  (async () => { try { const [m, b] = await Promise.all([fetch("assets/walk.json?v=1797470003").then(r => r.json()), fetch("assets/walk.bin?v=1797470003").then(r => r.arrayBuffer())]); walk.map = m; walk.data = new Int16Array(b); document.getElementById("walkBtn").disabled = false; } catch { document.getElementById("walkBtn").disabled = true; } })();
+
+  tour.plan ||= compileTour(); const len = Math.round(tour.plan.total); $("tourLen").textContent = `${Math.floor(len / 60)}:${String(len % 60).padStart(2, "0")}`;
+  window.__house3d = { THREE, renderer, scene, state, sync, camera, controls, node, walk, setWalk, goTo, walkTo, light, need, slide, tryStep, tour, startTour, stopTour, goView, wall, BURST, TOUR, P, setExplode, audio, recordTour };
+} catch (e) {
+  console.error(e); document.getElementById("loading").textContent = "The house did not load";
+}
+</script>
+<style>
+/* left column (Mike 12-18): directions top left, menu under it, no rooms list, Expand on its own */
+@media (min-width:861px) {
+  .rooms { display:none !important; }
+  .pcard { left:354px !important; } .help { top:120px !important; }
+  body.plain .pcard { left:354px !important; }
+  .hint { position:fixed !important; left:10px !important; top:120px !important; width:332px; box-sizing:border-box; z-index:5 !important; }
+  .hint dt, .hint dd { white-space:normal; }
+  .tools { position:fixed !important; left:10px !important; right:auto !important; top:var(--mt,366px) !important; width:332px; box-sizing:border-box; flex-direction:column; flex-wrap:nowrap !important; align-items:stretch !important; gap:8px !important; padding:0 !important; z-index:5 !important; }
+  .tools .tgrp { position:relative; display:flex !important; flex-wrap:wrap; gap:5px !important; padding:0 8px 8px !important; background-color:rgba(9,6,20,.96) !important; }
+  .tools .tgrp .lab { flex:0 0 calc(100% + 16px); margin:0 -8px 3px !important; clip-path:none !important; padding:6px 12px !important; }
+  .tools .tgrp button, .tools .tgrp select { flex:1 1 auto; font-size:14px !important; padding-left:10px !important; padding-right:10px !important; }
+  .tools .tgrp select { padding-right:26px !important; }
+  .walking .tools .flyonly { display:none !important; }
+  .side .eyebrow.hasx { display:flex; align-items:center; }
+  .side .eyebrow #xp { margin-left:auto; font-size:15px !important; min-height:36px; padding:6px 20px !important; text-transform:none; letter-spacing:0; }
+}
+</style>
+<script>      // left column (Mike 12-18)
+{ const hint = document.querySelector('.hint');
+  const x = [...document.querySelectorAll('.tools button')].find(b => b.textContent.trim() === 'Expand');
+  const side = document.querySelector('.side'), now = [...document.querySelectorAll('.side section')].find(p => /now looking at/i.test(p.textContent));
+  if (x && now) { document.body.append(x); x.id = x.id || 'xp';
+    x.style.cssText = 'position:fixed;z-index:7;font:700 15px Segoe UI,system-ui,sans-serif;padding:11px 22px;color:#fff;background:rgba(9,6,20,.96);border:1.5px solid #e8f4ef;box-shadow:0 0 12px rgba(232,244,239,.6);cursor:pointer;width:auto;height:auto';
+    // on its own, just left of the Now looking at box; top right corner once the panels are hidden
+    const put = () => { const r = side.getBoundingClientRect(), shown = r.width > 0; x.style.top = (shown ? r.top : 110) + 'px'; x.style.left = ((shown ? r.left : innerWidth - 10) - x.offsetWidth - 12) + 'px'; };
+    const ro = new ResizeObserver(put); ro.observe(now); ro.observe(side); ro.observe(x); addEventListener('resize', put); put(); }
+  const fit = () => { const r = hint.getBoundingClientRect(); document.documentElement.style.setProperty('--mt', (r.height ? Math.round(r.bottom + 12) : 120) + 'px'); };      // the guide is hidden in Expand and during the tour
+  new ResizeObserver(fit).observe(hint); addEventListener('resize', fit); fit(); }
+</script>
+</body>
+</html>

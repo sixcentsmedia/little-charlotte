@@ -1,0 +1,4 @@
+Detail textures from Poly Haven (polyhaven.com), CC0 public domain, 1k diffuse maps:
+wood.jpg   = japanese_cedar_planks (1.13 m tile)
+gravel.jpg = gravel_stones (2 m tile)
+mulch.jpg  = forrest_ground_03 (2 m tile)
