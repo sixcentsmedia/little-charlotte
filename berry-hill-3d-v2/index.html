@@ -722,7 +722,7 @@ ${PAINT_GLSL}
     float doorLow = .003;
     #endif
     // main-floor bath door: a real swinging door now (hingeBathDoor), open as in br-1-bath-2; the Close door button shuts it while you are in the bathroom (Mike 12-23)
-    if (vW.x > -3.6 && vW.x < -3.4 && vW.y > doorLow && vW.y < 2.06 && vW.z > 2.02 && vW.z < 2.8) discard;      // half bath door taken out so you can walk in (Mike 12-18)
+    // half bath door: a real swinging door now too (hingeBathDoors); it stands open against the room's front wall (Mike 12-18, 12-23)
     if (cutY < 50. && !gl_FrontFacing) { gl_FragColor = vec4(.17, .14, .12, 1.); return; }      // inside of a cut wall
     #ifdef LEAF
     if (vNear < nearFade * (.75 + .5 * fract(sin(dot(floor(vLeaf * 90.), vec2(12.9, 78.2))) * 43758.5))) discard;      // close leaves clear out of the way
@@ -1388,26 +1388,35 @@ function tallUpperWindows(o) {
   for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (v.z > -5.3 || v.z < -5.75) continue; const d = v.y > 4.1 && v.y < 4.35 ? .4 : v.y > 4.65 && v.y < 4.85 ? .2 : 0; if (d) { v.y -= d; v.applyMatrix4(inv); P.setXYZ(i, v.x, v.y, v.z); } }
   P.needsUpdate = true; o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere();
 }
-// The main-floor bathroom door swings (Mike 12-23). It stands open beside the shower, as in br-1-bath-2. While you are in the bathroom a button shuts it, so the shower is in full view; it opens again when you walk up to it or leave.
-const bathDoor = { t:0, to:0, pivot:null, mesh:null, src:null };
-function hingeBathDoor(inter) {
-  const g = inter.geometry, P = g.attributes.position, I = g.index.array, keep = [], door = [], H = new THREE.Vector3(.34, 0, 1.80);
-  const inBox = i => { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); return x > -.52 && x < .36 && y > -.05 && y < 2.1 && z > 1.70 && z < 1.95; };
+// Two bathroom doors swing (Mike 12-23). Each stands open by default: the main-floor bath door beside the shower, as in br-1-bath-2, the half bath door against that room's front wall.
+// While you are in one of those rooms a button shuts its door (in the main bath that puts the shower in full view); it opens again when you leave, or in the main bath when you walk up to it.
+const swingDoors = [];
+function hingeDoor(inter, box, H, rest, shut, inside, atDoor) {
+  const g = inter.geometry, P = g.attributes.position, I = g.index.array, keep = [], door = [];
+  const inBox = i => { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); return x > box[0] && x < box[1] && y > -.05 && y < 2.1 && z > box[2] && z < box[3]; };
   for (let t = 0; t < I.length; t += 3) (inBox(I[t]) && inBox(I[t + 1]) && inBox(I[t + 2]) ? door : keep).push(I[t], I[t + 1], I[t + 2]);
   if (!door.length) return;
   const dg = new THREE.BufferGeometry(); for (const k in g.attributes) dg.setAttribute(k, g.attributes[k]); dg.setIndex(new THREE.BufferAttribute(new I.constructor(door), 1)); g.setIndex(new THREE.BufferAttribute(new I.constructor(keep), 1));
-  const m = new THREE.Mesh(dg, inter.material), pivot = new THREE.Object3D(); m.name = "inter_bathdoor"; m.frustumCulled = false; m.position.copy(H).negate(); pivot.position.copy(H); pivot.add(m); inter.add(pivot);
-  Object.assign(bathDoor, { pivot, mesh:m, src:inter });
-  $("doorBtn").addEventListener("click", () => { bathDoor.to = bathDoor.to ? 0 : 1; need(); });
+  const m = new THREE.Mesh(dg, inter.material), pivot = new THREE.Object3D(), h = new THREE.Vector3(H[0], 0, H[1]); m.name = "inter_door"; m.frustumCulled = false; m.position.copy(h).negate(); pivot.position.copy(h); pivot.rotation.y = rest; pivot.add(m); inter.add(pivot);
+  swingDoors.push({ t:0, to:0, pivot, mesh:m, src:inter, rest, shut, inside, atDoor });
+}
+function hingeBathDoors(inter, shell) {
+  hingeDoor(inter, [-.52, .36, 1.70, 1.95], [.34, 1.80], 0, Math.PI / 2, p => p.x > -1.4 && p.x < .3 && p.z > .4 && p.z < 3.62, p => p.x > -.15 && p.z > 1.85 && p.z < 2.65);
+  hingeDoor(inter, [-3.64, -3.44, 1.99, 2.83], [-3.60, 2.83], Math.PI / 2, 0, p => p.x > -4.6 && p.x < -3.6 && p.z > 1.15 && p.z < 2.85, () => false);
+  if (shell) { const g = shell.geometry, P = g.attributes.position, I = g.index.array, keep = [], inBox = i => { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); return x > -3.62 && x < -3.46 && y > -.05 && y < 2.1 && z > 2.0 && z < 2.74; };      // the shell's own slab in the half bath doorway (hidden by the shader until now) goes
+    for (let t = 0; t < I.length; t += 3) if (!(inBox(I[t]) && inBox(I[t + 1]) && inBox(I[t + 2]))) keep.push(I[t], I[t + 1], I[t + 2]); g.setIndex(new THREE.BufferAttribute(new I.constructor(keep), 1)); }
+  $("doorBtn").addEventListener("click", () => { const p = camera.position, d = swingDoors.find(d => p.y > -.12 && p.y < 2.7 && d.inside(p)); if (d) { d.to = d.to ? 0 : 1; need(); } });
 }
 function tickBathDoor(dt) {
-  const d = bathDoor; if (!d.pivot) return;
-  const b = $("doorBtn"), p = camera.position, inside = p.x > -1.4 && p.x < .3 && p.z > .4 && p.z < 3.62 && p.y > -.12 && p.y < 2.7, atDoor = inside && p.x > -.15 && p.z > 1.85 && p.z < 2.65;
-  if (d.to && d.t === 1 && (!inside || atDoor)) d.to = 0;
-  if (d.mesh.material !== d.src.material) d.mesh.material = d.src.material;
-  if (b.hidden === inside) b.hidden = !inside;
-  const label = d.to ? "Open door" : "Close door"; if (b.textContent !== label) b.textContent = label;
-  if (d.t !== d.to) { d.t += Math.sign(d.to - d.t) * Math.min(Math.abs(d.to - d.t), dt / .9); const e = d.t * d.t * (3 - 2 * d.t); d.pivot.rotation.y = e * Math.PI / 2; need(); }
+  if (!swingDoors.length) return; const b = $("doorBtn"), p = camera.position, lvl = p.y > -.12 && p.y < 2.7; let here = null;
+  for (const d of swingDoors) {
+    const inside = lvl && d.inside(p); if (inside) here = d;
+    if (d.to && d.t === 1 && (!inside || d.atDoor(p))) d.to = 0;
+    if (d.mesh.material !== d.src.material) d.mesh.material = d.src.material;
+    if (d.t !== d.to) { d.t += Math.sign(d.to - d.t) * Math.min(Math.abs(d.to - d.t), dt / .9); const e = d.t * d.t * (3 - 2 * d.t); d.pivot.rotation.y = d.rest + (d.shut - d.rest) * e; need(); }
+  }
+  if (b.hidden === !!here) b.hidden = !here;
+  if (here) { const label = here.to ? "Open door" : "Close door"; if (b.textContent !== label) b.textContent = label; }
 }
 function liftMap(m, d) { const n = m.layers, S = m.step; for (let j = 0; j < m.ny; j++) for (let i = 0; i < m.nx; i++) { const x = m.x0 + (i + .5) * S; if (x > -5) break; const up = Math.round(driveLift(x, m.y0 + (j + .5) * S) * 1000); if (up) for (let l = 0, k = (j * m.nx + i) * n; l < n; l++) if (d[k + l] > -32768) d[k + l] += up; } }
 function moveBar(m, d) {      // the walking map was measured with the bar in the middle: shift its block over with it, and the grill to its corner
@@ -2386,7 +2395,7 @@ try {
     if (n) { P.needsUpdate = true; g.computeBoundingSphere(); g.computeBoundingBox(); }
   }
   await buildPorch(node).catch(console.warn);
-  if (node.shell) fixEntry(THREE, node.shell, node.roof); if (node.rooms) tuckEntry(THREE, node.rooms); fillHollow(gltf.scene); if (node.up) openLoftRail(node.up); if (node.inter) hingeBathDoor(node.inter); if (node.back) clearTransoms(node.back); for (const n of ["back", "back_glass", "rooms_back"]) if (node[n]) tallUpperWindows(node[n]);      // the front entrance set to the photos: frame moved back, beam, plates, the wall left of the door (entryfix.js, 12-21)
+  if (node.shell) fixEntry(THREE, node.shell, node.roof); if (node.rooms) tuckEntry(THREE, node.rooms); fillHollow(gltf.scene); if (node.up) openLoftRail(node.up); if (node.inter) hingeBathDoors(node.inter, node.shell); if (node.back) clearTransoms(node.back); for (const n of ["back", "back_glass", "rooms_back"]) if (node[n]) tallUpperWindows(node[n]);      // the front entrance set to the photos: frame moved back, beam, plates, the wall left of the door (entryfix.js, 12-21)
   fetch("assets/site_trees.json").then(r => r.ok ? r.json() : null).then(list => { if (list?.length) { const more = MORE_GREEN.map(([x, y, z, h, kind]) => ({ x, y, z:z + hollowLift(x, y), h, kind })); for (const t of list) { if (t.x > -19 && t.x < -15 && t.y > -26 && t.y < -20) t.x += 4; t.z += driveLift(t.x, t.y) + hollowLift(t.x, t.y); } list.push(...more.filter(t => t.h > 3), ...yardWoods(node.site, gltf.scene)); const brush = growSiteForest(more.filter(t => t.h <= 3), { swayNear: 0 }); brush.name = "shore brush"; siteForest = growSiteForest(list, { swayNear: 0 }); const woods = new THREE.Group(); woods.add(brush, siteForest); buildShaders(woods, true).then(() => { gltf.scene.add(brush, siteForest); need(); }); } }).catch(() => {});      // whole-site bake only: the woods beyond the house
   buildRocks().then(r => { painted.rocks = r; gltf.scene.add(r); need(); }).catch(() => {});      // the boulders below the patio, as in the photos
   fires = buildFires(node.fire_stuff_m ? (P.fires || []).filter(f => f.kind !== "fireplace") : P.fires);      // the rebuilt fireplace (12-19) has its own firebox and screen
