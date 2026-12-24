@@ -10,6 +10,8 @@ export const { wind, look, SPECIES, toneMaterial, growForest } = base;
 const Q = new URLSearchParams(location.search);
 const SWAP = +(Q.get("near") ?? 40);            // metres from the CAMERA: inside this an oak is a real (light) tree, beyond it a stand-in card
 const LIGHT = +(Q.get("light") ?? .12);         // how much of the full tree the light version keeps
+const MID = +(Q.get("mid") ?? .02);             // the lighter real tree for the middle distance
+const FAR = +(Q.get("far") ?? 140);             // metres (at the usual lens, for an 18 m tree): beyond this an oak is a stand-in card
 const TILE = +(Q.get("tile") ?? 192);           // stand-in picture size per view
 const TXG = Q.get("txg") ?? ".12";
 const NATG = Q.get("natg") ?? ".55";            // Original look only: how bright the leaf picture counts (lower = less lime)
@@ -90,30 +92,31 @@ function dressCard(card) {
   m.needsUpdate = true;
 }
 
-// One kind + shape of oak for the whole site, drawn two ways: a light real tree and a flat stand-in card.
-// Each frame the camera moves, every tree is put in one list or the other by how far it stands from the camera
-// (real inside SWAP metres, card beyond, with a few metres of slack so nothing flickers at the line).
+// One kind + shape of oak for the whole site, drawn three ways: a light real tree up close, a lighter real tree
+// in the middle distance, and a flat stand-in card far off. A card that fills much of the screen smears into
+// blobs under the painted look (Mike 12-23), so cards are kept for trees that are small on screen.
 function pttForest(kind, seed, places) {
   const s = PTT[kind], t = source(kind, seed), g = new THREE.Group(), n = places.length;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3();
   const real = new Float32Array(n * 16), flat = new Float32Array(n * 16);
   places.forEach(([x, y, z, h, turn], i) => { m4.compose(v.set(x, y, z), q.setFromAxisAngle(up, turn), sc.setScalar(h / s.height)).toArray(real, i * 16);
     m4.compose(v, q.identity(), sc).toArray(flat, i * 16); });
-  const lod = createMeshLOD(t, LIGHT), meshes = [];
-  for (const src of [...lod.children]) { if (!src.isMesh || !src.geometry.index?.count) continue;
-    const im = new THREE.InstancedMesh(src.geometry, src.material, n); im.frustumCulled = false; g.add(im); meshes.push(im); }
+  const tiers = [LIGHT, MID].map(f => { const lod = createMeshLOD(t, f), meshes = [];
+    for (const src of [...lod.children]) { if (!src.isMesh || !src.geometry.index?.count) continue;
+      const im = new THREE.InstancedMesh(src.geometry, src.material, n); im.frustumCulled = false; g.add(im); meshes.push(im); }
+    return meshes; });
   let card = null;
   if (renderer && !Q.has("nocards")) { const t0 = performance.now(), atlas = bakeImpostor(renderer, t, { grid:5, tile:TILE }); stats.bakeMs += Math.round(performance.now() - t0);
     card = createImpostor(atlas, { matrices:Array.from({ length:n }, () => new THREE.Matrix4()) }); dressCard(card); card.frustumCulled = false; g.add(card); }
-  const st = { ptt:true, places, pad:PAD, hid:new Uint8Array(n), near:new Uint8Array(n).fill(card ? 0 : 1), dirty:true };
-  st.pack = () => {      // visible trees go to the front of each list; the rest are simply not drawn
-    let a = 0, b = 0; const ca = card?.instanceMatrix.array;
-    for (let i = 0; i < n; i++) { if (st.hid[i]) continue;
-      if (st.near[i] || !card) { for (const m of meshes) m.instanceMatrix.array.set(real.subarray(i * 16, i * 16 + 16), a * 16); a++; }
-      else { ca.set(flat.subarray(i * 16, i * 16 + 16), b * 16); b++; } }
-    for (const m of meshes) { m.count = a; m.visible = a > 0; m.instanceMatrix.needsUpdate = true; }
-    if (card) { card.count = b; card.visible = b > 0; card.instanceMatrix.needsUpdate = true; }
-    st.dirty = false; st.counts = [a, b];
+  const st = { ptt:true, places, pad:PAD, hid:new Uint8Array(n), tier:new Uint8Array(n).fill(card ? 2 : 1), last:card ? 2 : 1, dirty:true };
+  st.pack = () => {      // visible trees go to the front of their list; the rest are simply not drawn
+    const c = [0, 0, 0], ca = card?.instanceMatrix.array;
+    for (let i = 0; i < n; i++) { if (st.hid[i]) continue; const k = st.tier[i];
+      if (k < 2) { for (const m of tiers[k]) m.instanceMatrix.array.set(real.subarray(i * 16, i * 16 + 16), c[k] * 16); c[k]++; }
+      else { ca.set(flat.subarray(i * 16, i * 16 + 16), c[2] * 16); c[2]++; } }
+    tiers.forEach((ms, k) => { for (const m of ms) { m.count = c[k]; m.visible = c[k] > 0; m.instanceMatrix.needsUpdate = true; } });
+    if (card) { card.count = c[2]; card.visible = c[2] > 0; card.instanceMatrix.needsUpdate = true; }
+    st.dirty = false; st.counts = c;
   };
   st.pack();
   return { group:g, st };
@@ -137,14 +140,17 @@ export function growSiteForest(list, { swayNear = 30, leafy = .45 } = {}) {
     const f = base.growForest(kind, seed++, places, leafy, true, true); g.add(f);
     sets.push({ places, pad:0, meshes:f.children, base:f.children.map(m => m.instanceMatrix.array.slice()), hid:new Uint8Array(places.length) }); }
   const W = new THREE.Vector3(), L = new THREE.Vector3(); let last = "", lastCam = "";
-  g.userData.swap = camera => {      // real tree or stand-in, by distance from the camera (called every frame from stepAside's caller or the page)
+  g.userData.swap = camera => {      // which way each oak is drawn, by how big it is on screen: distance, and the lens (a long lens brings far trees close)
     g.worldToLocal(L.copy(camera.getWorldPosition(W)));
-    const key = L.x.toFixed(0) + "," + L.y.toFixed(0) + "," + L.z.toFixed(0); if (key === lastCam) return; lastCam = key;
-    let real = 0, flat = 0;
+    const lens = 3.27 / camera.projectionMatrix.elements[5];      // 1 at the viewer's usual 34 degree view, smaller when zoomed in
+    const key = L.x.toFixed(0) + "," + L.y.toFixed(0) + "," + L.z.toFixed(0) + "," + lens.toFixed(2); if (key === lastCam) return; lastCam = key;
+    const tot = [0, 0, 0];
     for (const st of sets) { if (!st.ptt) continue;
-      st.places.forEach(([x, y, z, h], i) => { const d = Math.hypot(x - L.x, y + h * .5 - L.y, z - L.z), was = st.near[i], now = was ? d < SWAP + 4 : d < SWAP - 4; if (now !== !!was) { st.near[i] = now ? 1 : 0; st.dirty = true; } });
-      if (st.dirty) st.pack(); real += st.counts[0]; flat += st.counts[1]; }
-    stats.light = real; stats.standIn = flat;
+      st.places.forEach(([x, y, z, h], i) => { const d = Math.hypot(x - L.x, y + h * .5 - L.y, z - L.z) * lens * (18 / Math.max(8, h)), was = st.tier[i];
+        const now = d < SWAP + (was === 0 ? 4 : -4) ? 0 : d < FAR + (was <= 1 ? 6 : -6) || st.last < 2 ? 1 : 2;
+        if (now !== was) { st.tier[i] = now; st.dirty = true; } });
+      if (st.dirty) st.pack(); st.counts.forEach((c, k) => tot[k] += c); }
+    stats.light = tot[0]; stats.mid = tot[1]; stats.standIn = tot[2];
   };
   g.userData.stepAside = (cx, cz, dx, dz, walk, tourOn, lane = 4.2) => {
     const key = [cx, cz, dx, dz].map(v => v.toFixed(2)).join() + (walk ? "w" : "") + (tourOn ? "t" : ""); if (key === last) return false; last = key;
