@@ -387,7 +387,7 @@
   .lensbtn.tight small { display:none; } .lensbtn.tight b { font-size:14px; } .lensbtn.tight i { margin-top:7px; }
   @media (prefers-reduced-motion:reduce) { .lensbtn .cam, .lensbtn .glass canvas { transition:none; } }
 </style>
-<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/utils/BufferGeometryUtils.js": "./vendor/utils/BufferGeometryUtils.js", "threejs-tree-gen": "./vendor/procthreetree/src/index.js" } }</script>
 </head>
 <body>
 <header class="facts" id="facts" aria-label="About the house"></header>
@@ -406,12 +406,12 @@
     <span class="end"><button class="pill" id="helpBtn" aria-pressed="false" aria-controls="help" aria-label="How to move" title="How to move">?</button><button class="pill" id="hide" aria-pressed="false" title="Give the house the whole window">Expand</button></span>
   </div>
   <div class="view" id="modelPane" role="tabpanel">
-    <canvas id="c" aria-label="3D model of the house. Drag to turn it."></canvas>
+    <canvas id="c" aria-label="3D model of the house. Drag to look around."></canvas>
     <span class="tag" id="side" aria-live="polite"></span>
-    <div class="hint"><dl class="fly"><dt class="t">How to move around</dt><dt>Turn the house</dt><dd>Hold the left mouse button and drag</dd><dt>Get closer</dt><dd>Roll the mouse wheel</dd><dt>Slide over</dt><dd>Hold the right mouse button and drag</dd><dt>Go to a spot</dt><dd>Double-click on it</dd><dt>Move</dt><dd>Press the <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> keys</dd><dt>Up and down</dt><dd>Press the <kbd>&#8593;</kbd> <kbd>&#8595;</kbd> arrow keys</dd><dt>Go faster</dt><dd>Hold <kbd>Shift</kbd></dd><dt>Lost?</dt><dd>Click <b>Home</b> at the top</dd></dl><dl class="walk"><dt class="t">How to walk inside</dt><dt>Start</dt><dd>Click on the picture</dd><dt>Look around</dt><dd>Move the mouse</dd><dt>Walk</dt><dd>Press <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys</dd><dt>Go faster</dt><dd>Hold <kbd>Shift</kbd></dd><dt>Mouse back</dt><dd>Press <kbd>Esc</kbd></dd><dt>Fly again</dt><dd>Click <b>Fly around</b> at the top</dd></dl></div>
+    <div class="hint"><dl class="fly"><dt class="t">How to move around</dt><dt>Look around</dt><dd>Hold the left mouse button and drag</dd><dt>Get closer</dt><dd>Roll the mouse wheel</dd><dt>Slide over</dt><dd>Hold the right mouse button and drag</dd><dt>Go to a spot</dt><dd>Double-click on it</dd><dt>Move</dt><dd>Press <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys</dd><dt>Up and down</dt><dd>Press <kbd>E</kbd> to go up, <kbd>Q</kbd> to go down</dd><dt>Go faster</dt><dd>Hold <kbd>Shift</kbd></dd><dt>Lost?</dt><dd>Click <b>Home</b> at the top</dd></dl><dl class="walk"><dt class="t">How to walk inside</dt><dt>Start</dt><dd>Click on the picture</dd><dt>Look around</dt><dd>Move the mouse</dd><dt>Walk</dt><dd>Press <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys</dd><dt>Go faster</dt><dd>Hold <kbd>Shift</kbd></dd><dt>Mouse back</dt><dd>Press <kbd>Esc</kbd></dd><dt>Fly again</dt><dd>Click <b>Fly around</b> at the top</dd></dl></div>
     <section class="help" id="help" aria-label="How to move" hidden>
       <h2>How to move</h2>
-      <dl class="fly"><dt>Drag</dt><dd>Turn the house. Zoom in close, then drag up to see the ceilings</dd><dt>Scroll</dt><dd>Move closer or farther</dd><dt>Right-drag</dt><dd>Slide sideways</dd><dt>Double-click</dt><dd>Go to that spot</dd></dl>
+      <dl class="fly"><dt>Drag</dt><dd>Look around: up, down, left and right</dd><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Move. The arrow keys work too</dd><dt><kbd>E</kbd> <kbd>Q</kbd></dt><dd>Go up, go down</dd><dt>Scroll</dt><dd>Move closer or farther</dd><dt>Right-drag</dt><dd>Slide sideways</dd><dt>Double-click</dt><dd>Go to that spot</dd></dl>
       <dl class="walk"><dt>Click</dt><dd>Takes hold of the mouse</dd><dt>Mouse</dt><dd>Look around</dd><dt><kbd>R</kbd> <kbd>F</kbd></dt><dd>Look up, look down</dd><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. The arrow keys work too</dd><dt><kbd>Shift</kbd></dt><dd>Walk faster</dd><dt><kbd>Esc</kbd></dt><dd>Frees the mouse. Press again to fly</dd></dl>
     </section>
     <div class="dip" id="dip"></div>
@@ -459,7 +459,7 @@ import * as THREE from "three";
 import { OrbitControls } from "./vendor/controls/OrbitControls.js";
 import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
 import { DRACOLoader } from "./vendor/loaders/DRACOLoader.js";
-import { growTree, growSiteForest, tickWind, wind, look as treeLook } from "./trees.js";
+import { growTree, growSiteForest, tickWind, wind, look as treeLook, setRenderer as pttRenderer } from "./trees-ptt.js";      // 12-23: the oaks come from ProcThreeTree (trees-ptt.js); ?oldwoods&oldnear shows the earlier trees
 paintU.uCloud = wind.cloud;
 wind.strength.value = 0;      // trees stand still for now (Mike 12-15: too slow to load); set back to .45 to bring the sway back
 import { buildSurroundings } from "./surroundings.js";
@@ -470,6 +470,7 @@ import { fixEntry, shutEntry, tuckEntry } from "./entryfix.js?v=15";
 import { hollowLift, fillHollow, walkHollow } from "./hollow.js?v=1";
 import { buildPorch, walkPorch } from "./porch.js?v=1";
 import { buildCamera } from "./camera.js?v=13";
+import { buildWaypoints } from "./waypoints.js?v=9";      // Build a Moment (Mike 12-23), this PC only
 import { buildLaurels } from "./laurel.js?v=1";
 import { buildWater } from "./water.js?v=3";
 import { paintU, PAINT_GLSL, SKY_VARS, PANO_GLSL, SKY_PAINT, pano, buildRocks, paintReady, tagMaterials, tagRooms, MAT_GLSL, ROOM_GLSL, makeFinish, swapLeaves, whenLoaded } from "./painted.js";
@@ -496,7 +497,7 @@ function setNow(title, note = "") { for (const b of $("quick").children) b.setAt
 const state = { level:"whole", back:true, roof:true, trees:true, lights:{ up:true, main:true, lower:true, out:true }, time:0, clock:750, walk:false };
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const canvas = document.getElementById("c");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true }); pttRenderer(renderer);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.localClippingEnabled = true;
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;      // the shader below does its own tone curve
@@ -1279,29 +1280,20 @@ canvas.parentElement.addEventListener("wheel", e => {
   const vd = controls.target.clone().sub(camera.position), nd = inward ? Math.max(3, vd.length() * .85) : Math.min(150, vd.length() / .85); controls.target.copy(camera.position).addScaledVector(vd.normalize(), nd);      // the turning point comes in too, so a drag up close turns the view instead of swinging the camera round a far point (Mike 12-15)
   controls.update(); need();
 }, { capture:true, passive:false });
-// Dragging up and down was far too slow (Mike 12-18): tilt goes 2.5 times as fast, side to side stays as it was.
-const TILT = 2.5; { const up = controls._rotateUp; controls._rotateUp = a => up.call(controls, a * TILT); }
-// Flying: once a drag has taken the camera as low as it goes, dragging on up tips the view itself, all the way to straight overhead
-// (Mike 12-18). Coming back down to level hands the drag to the orbit again.
-{ let last = null, lookUp = false, far = 0, level = 0; const dir = new THREE.Vector3(), sph = new THREE.Spherical(), mine = new THREE.Vector3(), speed = controls.rotateSpeed;
-  const done = () => { lookUp = false; controls.rotateSpeed = speed; };
-  canvas.addEventListener("pointerdown", e => { if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey) last = [e.clientX, e.clientY]; });
+// Flying, started over (Mike 12-23): holding the left button and dragging looks around from where the camera is, like turning a drone's
+// camera. Nothing circles the house and nothing changes half way through a drag. The keys do all the moving.
+controls.enableRotate = false;
+{ let last = null; const dir = new THREE.Vector3(), sph = new THREE.Spherical(), LOOK = 2.2;      // radians for a drag the height of the picture
+  canvas.addEventListener("pointerdown", e => { last = e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey ? [e.clientX, e.clientY] : null; });
   addEventListener("pointermove", e => {
     if (!last || state.walk || tour.on || !controls.enabled) return;
-    const dx = e.clientX - last[0], dy = e.clientY - last[1], c = camera.position; last = [e.clientX, e.clientY];
-    if (lookUp && controls.target.distanceTo(mine) > .05) done();      // a button or the wheel moved the view somewhere else
+    if (!(e.buttons & 1)) { last = null; return; }
+    const dx = e.clientX - last[0], dy = e.clientY - last[1], c = camera.position; last = [e.clientX, e.clientY]; if (!dx && !dy) return;
+    const far = Math.max(1, c.distanceTo(controls.target)), k = LOOK / canvas.clientHeight;
     camera.getWorldDirection(dir); sph.setFromVector3(dir);
-    if (!lookUp) {
-      if (dy >= 0 || (controls.getPolarAngle() < controls.maxPolarAngle - .02 && c.y > (c.z > 8 ? .2 : -2.2) + .3)) return;
-      lookUp = true; level = sph.phi; far = c.distanceTo(controls.target);
-      controls.enableDamping = false; controls.update(); controls.enableDamping = true; controls.rotateSpeed = 0;      // the orbit keeps following the mouse but turns nothing, so nothing jumps when it takes over again
-    }
-    const k = 2 * Math.PI * speed / canvas.clientHeight;
-    sph.theta -= dx * k; sph.phi = Math.max(.06, Math.min(level, sph.phi + dy * k * TILT));
-    const back = dy > 0 && sph.phi >= level - 1e-3, reach = back ? far : Math.min(8, far);
-    controls.target.copy(c).add(dir.setFromSpherical(sph).multiplyScalar(reach)); mine.copy(controls.target);
+    sph.theta -= dx * k; sph.phi = Math.max(.05, Math.min(Math.PI - .05, sph.phi + dy * k));      // drag up looks up, drag right looks right
+    controls.target.copy(c).addScaledVector(dir.setFromSpherical(sph), far);
     camera.lookAt(controls.target); trip = null; need();
-    if (back) done();      // level again: the same drag carries on as an ordinary orbit
   }, true);
   for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, () => { last = null; }, true); }
 const SPOT = { whole:P.wholeSpot, ...Object.fromEntries(P.levels.map(l => [l.id, l.spot])) };      // x, y, floor height, facing
@@ -1967,9 +1959,9 @@ function sideTag() {
   const t = state.walk || (inside && !ex.to) ? S.inside : ex.to ? S.exploded : d.y > 2.5 * Math.hypot(d.x, d.z) ? S.top : Math.abs(a) < 45 ? S.front : Math.abs(a) > 135 ? S.back : a > 0 ? S.right : S.left;
   if (t !== sideWas) { sideWas = t; $("side").textContent = t || ""; $("side").hidden = !t; }
 }
-// W A S D in Fly around (Mike 12-18): slide level across the site, camera and turning point together. The mouse works as before.
+// Keys in Fly around (Mike 12-23): W A S D and the arrow keys both move level across the site, E goes up, Q goes down.
 const flyKeys = new Set(), flyAt = {};
-addEventListener("keydown", e => { const k = e.key.toLowerCase(); if (k === "shift" && flyKeys.size) flyKeys.add(k); if (!["w", "a", "s", "d", "arrowup", "arrowdown"].includes(k) || state.walk || tour.on || !controls.enabled || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.("input, select") || document.body.classList.contains("lb-open")) return; e.preventDefault(); if (!flyKeys.size) frame.last = performance.now(); if (e.shiftKey) flyKeys.add("shift"); flyKeys.add(k); trip = null; need(); });
+addEventListener("keydown", e => { const k = e.key.toLowerCase(); if (k === "shift" && flyKeys.size) flyKeys.add(k); if (!["w", "a", "s", "d", "e", "q", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k) || state.walk || tour.on || !controls.enabled || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.("input, select") || document.body.classList.contains("lb-open")) return; e.preventDefault(); if (!flyKeys.size) frame.last = performance.now(); if (e.shiftKey) flyKeys.add("shift"); flyKeys.add(k); trip = null; need(); });
 addEventListener("keydown", e => { flyAt[e.key.toLowerCase()] = performance.now(); });
 addEventListener("keyup", e => { const k = e.key.toLowerCase(), at = flyAt[k]; setTimeout(() => { if (flyAt[k] === at) flyKeys.delete(k); }, Math.max(0, 160 - (performance.now() - (at || 0)))); });      // a quick tap is still one small step
 addEventListener("blur", () => flyKeys.clear());
@@ -2026,15 +2018,15 @@ function groundAt(x, z) {      // the highest ground near (x, z), or -99 where t
 }
 function flyFrame(dt) {
   if (!flyKeys.size) return;
-  const T = controls.target, fwd = (flyKeys.has("w") ? 1 : 0) - (flyKeys.has("s") ? 1 : 0), side = (flyKeys.has("d") ? 1 : 0) - (flyKeys.has("a") ? 1 : 0);
-  const up = (flyKeys.has("arrowup") ? 1 : 0) - (flyKeys.has("arrowdown") ? 1 : 0);
+  const T = controls.target, fwd = (flyKeys.has("w") || flyKeys.has("arrowup") ? 1 : 0) - (flyKeys.has("s") || flyKeys.has("arrowdown") ? 1 : 0), side = (flyKeys.has("d") || flyKeys.has("arrowright") ? 1 : 0) - (flyKeys.has("a") || flyKeys.has("arrowleft") ? 1 : 0);
+  const up = (flyKeys.has("e") ? 1 : 0) - (flyKeys.has("q") ? 1 : 0);
   if (!fwd && !side && !up) { need(); return; }
   camera.updateMatrix();
   const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0).setY(0).normalize(), ahead = new THREE.Vector3(right.z, 0, -right.x);      // level, even when looking steeply down
   const speed = Math.max(2, Math.min(14, camera.position.distanceTo(T) * .6)) * (flyKeys.has("shift") ? 2.2 : 1);      // slower up close, quicker from far out
   const move = ahead.multiplyScalar(fwd).addScaledVector(right, side).normalize().multiplyScalar(speed * dt);
-  move.x = Math.max(-64, Math.min(26, T.x + move.x)) - T.x; move.z = Math.max(-60, Math.min(52, T.z + move.z)) - T.z;      // stop at the edge of the site instead of swinging round
-  const gl = groundAt(camera.position.x + move.x, camera.position.z + move.z), low = gl > -99 ? gl + .6 : camera.position.z > 8 ? .2 : -2.2; move.y = up * speed * .7 * dt;      // up and down arrows; never below the ground
+  { const c = camera.position; move.x = Math.max(Math.min(-64, c.x), Math.min(Math.max(26, c.x), c.x + move.x)) - c.x; move.z = Math.max(Math.min(-60, c.z), Math.min(Math.max(52, c.z), c.z + move.z)) - c.z; }      // the camera stops at the edge of the site
+  const gl = groundAt(camera.position.x + move.x, camera.position.z + move.z), low = gl > -99 ? gl + .6 : camera.position.z > 8 ? .2 : -2.2; move.y = Math.min(up * speed * .7 * dt, Math.max(0, 60 - camera.position.y));      // E and Q; never below the ground, never off into the sky
   move.y = Math.max(move.y, Math.min(0, low - camera.position.y), Math.min(0, -14 - T.y)); if (camera.position.y + move.y < low) move.y = low - camera.position.y;      // flying into rising ground lifts you over it move.y = Math.min(move.y, Math.max(0, 40 - camera.position.y));
   const was = camera.position.clone(); camera.position.add(move); if (keepOut(was, camera.position)) move.subVectors(camera.position, was); T.add(move); need();
 }
@@ -2227,7 +2219,7 @@ function edgeStrip(mesh, box, w) {
   const sg = new THREE.BufferGeometry(); sg.setAttribute("position", pos); sg.setIndex(keep);
   const m = new THREE.Mesh(sg); m.matrixWorld.copy(mesh.matrixWorld); m.matrixAutoUpdate = false; return m;
 }
-var cam = null; const onFoot = () => state.walk || !!(cam?.on && !cam.s.fly);      // walking, with or without the camera
+var cam = null, wpts = null; const onFoot = () => state.walk || !!(cam?.on && !cam.s.fly);      // walking, with or without the camera
 var wings = null, surround = null, fires = null, water = null, siteForest = null;
 // Dragging from outside always turns round the house, so it stays in view (Mike 12-15: "i should just be able to look at the house").
 // The turning point glides back to the house over a third of a second as the drag starts; inside the rooms nothing changes.
@@ -2252,6 +2244,7 @@ function frame() {
   if (houseAim) { const k = Math.min(1, (now - houseAim.t0) / 350), e = k * k * (3 - 2 * k); controls.target.lerpVectors(houseAim.from, HOUSE_C, e); if (k === 1) houseAim = null; need(); }
   if (trip) { const k = Math.min(1, (now - trip.t0) / trip.ms), e = ss(0, 1, k); camera.position.lerpVectors(trip.p0, trip.p1, e); controls.target.lerpVectors(trip.q0, trip.q1, e); if (k === 1) trip = null; need(); }
   if (drift && !trip) { if (now >= drift.t0) { const k = Math.min(1, (now - drift.t0) / drift.ms), e = k * k * k * (k * (k * 6 - 15) + 10); camera.position.lerpVectors(drift.p0, drift.p1, e); controls.target.lerpVectors(drift.q0, drift.q1, e); if (k === 1) drift = null; } need(); }
+  wpts?.frame();      // a waypoint flight being played or built
   let fading = false; const zo = light.zoneOn.value;      // lights fade up and down by floor
   for (const [c, k] of [["x", "lower"], ["y", "main"], ["z", "up"], ["w", "out"]]) { const to = +state.lights[k], d = to - zo[c]; if (d) { fading = true; zo[c] = Math.abs(d) <= step ? to : zo[c] + Math.sign(d) * step; } }
   if (fading) { applyLight(); need(); }
@@ -2264,10 +2257,9 @@ function frame() {
   else if (!touring) {      // one branch for both: turning the camera to its target must run every frame (Mike 12-18: jumps showed nothing until you grabbed)
     const before = camera.position.clone(); flyFrame(dt);
     const T = controls.target, d = camera.position.distanceTo(T), gl = groundAt(camera.position.x, camera.position.z), low = gl > -99 ? gl + .6 : camera.position.z > 8 ? .2 : -2.2, near = d < 9;      // stay above the ground, but inside the rooms look straight up if you like
-    if (T.y <= camera.position.y) T.set(Math.max(-64, Math.min(26, T.x)), Math.max(-14, Math.min(12, T.y)), Math.max(-60, Math.min(52, T.z)));      // whole site (12-15)
-    controls.maxPolarAngle = near ? 3.1 : Math.acos(Math.max(-1, Math.min(1, (Math.min(low, T.y) - T.y) / d))); if (controls.update()) need();
+    controls.maxPolarAngle = 3.1; if (controls.update()) need();      // the view may point anywhere, straight up included (12-23)
     { const g = groundAt(camera.position.x, camera.position.z); if (g > -99 && camera.position.y < g + .6) { camera.position.y = g + .6; need(); } }      // turning or zooming never dips under the hillside (Mike 12-20)
-    if (!trip && !drift && !houseAim && keepOut(before, camera.position)) need();      // nor into the house
+    if (!trip && !drift && !houseAim && !wpts?.moving() && keepOut(before, camera.position)) need();      // nor into the house
   }
   const nr = state.walk || cam?.on ? .05 : Math.max(.05, Math.min(.12, camera.position.distanceTo(controls.target) * .03)); if (Math.abs(camera.near - nr) > nr * .1) { camera.near = nr; camera.updateProjectionMatrix(); }
   // A tree standing between the camera and the house steps aside, so a trunk never blocks the view.
@@ -2277,7 +2269,7 @@ function frame() {
     const show = state.trees && (onFoot() || !(k > -0.1 && k < 0.92 && off < (tour.on ? 7.5 : 4.2))) && (onFoot() || Math.hypot(t.x - cx, t.z - cz) > (tour.on ? 4.5 : 8));      // the tour flies past trees, never through them
     for (const o of t.nodes) o.visible = show;
   }
-  siteForest?.userData.stepAside(cx, cz, dx, dz, onFoot(), tour.on || !(onFoot()), tour.on ? 7.5 : 4.2);      // the whole-site woods follow the same rule (12-14, for the Lake view and the tour)
+  siteForest?.userData.stepAside(cx, cz, dx, dz, onFoot(), tour.on || !(onFoot()), tour.on ? 7.5 : 4.2); siteForest?.userData.swap?.(camera);      // the whole-site woods follow the same rule (12-14, for the Lake view and the tour)
   if (ex.k !== ex.to) { const t = Math.min(1, (now - ex.t0) / (calm ? 1 : 1400)); ex.k = mix(ex.from, ex.to, ss(0, 1, t)); if (t === 1) ex.k = ex.to; need(); }
   sideTag();
   tickWind(now / 1000); water?.tick(now / 1000); if (siteForest) siteForest.visible = !!state.trees;
@@ -2425,6 +2417,7 @@ try {
  })();
 
   tour.plan ||= compileTour(); const len = Math.round(tour.plan.total); $("tourLen").textContent = `${Math.floor(len / 60)}:${String(len % 60).padStart(2, "0")}`;
+  wpts = buildWaypoints({ THREE, scene, camera, controls, canvas, need, groundAt, cam:() => cam, busy:() => tour.on || (state.walk && !cam?.on), stopMoves() { trip = drift = houseAim = null; landedInside = false; flyKeys.clear(); if (tour.on) stopTour(); } });      // built before the camera so its listeners hear a touch first
   cam = buildCamera({ renderer, scene, camera, controls, canvas, state, walk, EYE, stand, nearest, mid, slide, need, sync, applyLight, finish, sun:() => SUN, setSunDate(d) { SUN = sunFor(d); }, sunDir:paintU.uPSun.value, sunLight:treeSun, insideView, groundUnder, groundAt, keepOut, setWalk,
     stopMoves() { trip = drift = houseAim = null; landedInside = false; flyKeys.clear(); if (tour.on) stopTour(); showTab("model"); }, setLanded(v) { landedInside = v; } });      // Grab your camera (Mike 12-20)
   whenLoaded(need); need();
