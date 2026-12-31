@@ -16,8 +16,8 @@
       ${line("Sound", sw("Rain, thunder and house sounds", "#tourSound"))}
       ${line("Screen", sw("Hide the menus", "#hide"))}</div>
     <div class="opts" id="lxHow" hidden>
-      ${line("Look", say("Hold the left mouse button and drag"), "fly")}${line("Closer", say("Roll the mouse wheel"), "fly")}${line("Move", say("W A S D or the arrow keys"), "fly")}${line("Up, down", say("E goes up, Q goes down"), "fly")}${line("Go there", say("Double-click any spot"), "fly")}
-      ${line("Start", say("Click on the picture"), "foot2")}${line("Look", say("Move the mouse"), "foot2")}${line("Walk", say("W A S D or the arrow keys"), "foot2")}${line("Faster", say("Hold Shift"))}${line("Mouse back", say("Press Esc"), "foot2")}${line("Leave", say("Click The house"), "foot2")}</div></div>
+      ${line("Look", say("Hold the left mouse button and drag"), "fly")}${line("Zoom", say("Roll the mouse wheel, 0 goes back"), "fly")}${line("Move", say("W A S D or the arrow keys"), "fly")}${line("Up, down", say("E goes up, Q goes down"), "fly")}${line("Go there", say("Double-click any spot"), "fly")}
+      ${line("Look", say("Hold the left mouse button and drag"), "foot2")}${line("Zoom", say("Roll the mouse wheel, 0 goes back"), "foot2")}${line("Walk", say("W A S D or the arrow keys"), "foot2")}${line("Faster", say("Hold Shift"))}${line("Go there", say("Double-click any spot"), "foot2")}${line("Leave", say("Click The house"), "foot2")}</div></div>
   <nav class="chap" aria-label="Pages"><button type="button" data-page="house">The house</button><button type="button" data-page="plan">Floor plan</button><button type="button" data-page="section" hidden>Cross section</button><button type="button" data-page="walk">Walk inside</button><button type="button" data-page="videos">Videos</button><button type="button" data-page="list">Listing</button></nav>
   <div class="topr"><div class="acts">
     <button type="button" data-open="lxHow" aria-expanded="false">${icon('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>')}<span>How to move</span></button>

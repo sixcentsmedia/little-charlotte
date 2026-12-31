@@ -17,14 +17,15 @@ export function buildWeatherSound({ audio, hear, inside }) {
   }
   const loop = (name, secs, to) => get(name, b => { const s = g.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .2; s.loopEnd = .2 + secs; s.connect(to); s.start(); });      // each file repeats its first half second at the end, so the turn is silent
   return {
+    // rain down 7 dB and thunder down 2 dB on 12-31 (Mike: "rain is too loud, thunder is ok, maybe -2db")
     // called four times a second. rain 0..1, storm 0..1
     level(rain, storm) {
       if (!live() || !g && rain < .001) return; if (!g) make();
       if (rain > .001) { loop("rain-light", 20, g.light); if (storm > .001) { loop("rain-heavy", 24, g.heavy); for (const c of CLAPS) get(c[0], b => claps.push([...c, b])); } }
       const t = g.ctx.currentTime, on = hear() ? 1 : 0, inn = inside(), to = (p, v, s = .35) => p.setTargetAtTime(v, t, s);
       to(g.out.gain, on * (inn ? .5 : 1), on ? .35 : .12); to(g.dull.frequency, inn ? 900 : 16000); to(g.wall.frequency, inn ? 700 : 16000);
-      to(g.boom.gain, on * (inn ? .75 : 1) * (storm > .05 ? 1 : 0), storm > .05 ? .12 : .6);
-      to(g.light.gain, Math.min(1, rain / .45) * .50, .5); to(g.heavy.gain, storm * .60, .5);
+      to(g.boom.gain, on * (inn ? .60 : .79) * (storm > .05 ? 1 : 0), storm > .05 ? .12 : .6);
+      to(g.light.gain, Math.min(1, rain / .45) * .22, .5); to(g.heavy.gain, storm * .27, .5);
     },
     strike() {
       if (!live() || !claps.length || !hear()) return null; let k; do k = Math.floor(Math.random() * claps.length); while (k === last && claps.length > 1); last = k;      // never the same clap twice running

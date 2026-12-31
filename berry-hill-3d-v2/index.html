@@ -408,11 +408,11 @@
   <div class="view" id="modelPane" role="tabpanel">
     <canvas id="c" aria-label="3D model of the house. Drag to look around."></canvas>
     <span class="tag" id="side" aria-live="polite"></span>
-    <div class="hint"><dl class="fly"><dt class="t">How to move around</dt><dt>Look around</dt><dd>Hold the left mouse button and drag</dd><dt>Get closer</dt><dd>Roll the mouse wheel</dd><dt>Slide over</dt><dd>Hold the right mouse button and drag</dd><dt>Go to a spot</dt><dd>Double-click on it</dd><dt>Move</dt><dd>Press <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys</dd><dt>Up and down</dt><dd>Press <kbd>E</kbd> to go up, <kbd>Q</kbd> to go down</dd><dt>Go faster</dt><dd>Hold <kbd>Shift</kbd></dd><dt>Lost?</dt><dd>Click <b>Home</b> at the top</dd></dl><dl class="walk"><dt class="t">How to walk inside</dt><dt>Start</dt><dd>Click on the picture</dd><dt>Look around</dt><dd>Move the mouse</dd><dt>Walk</dt><dd>Press <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys</dd><dt>Go faster</dt><dd>Hold <kbd>Shift</kbd></dd><dt>Mouse back</dt><dd>Press <kbd>Esc</kbd></dd><dt>Fly again</dt><dd>Click <b>Fly around</b> at the top</dd></dl></div>
+    <div class="hint"><dl class="fly"><dt class="t">How to move around</dt><dt>Look around</dt><dd>Hold the left mouse button and drag</dd><dt>Zoom in</dt><dd>Roll the mouse wheel. Press <kbd>0</kbd> to go back</dd><dt>Slide over</dt><dd>Hold the right mouse button and drag</dd><dt>Go to a spot</dt><dd>Double-click on it</dd><dt>Move</dt><dd>Press <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys</dd><dt>Up and down</dt><dd>Press <kbd>E</kbd> to go up, <kbd>Q</kbd> to go down</dd><dt>Go faster</dt><dd>Hold <kbd>Shift</kbd></dd><dt>Lost?</dt><dd>Click <b>Home</b> at the top</dd></dl><dl class="walk"><dt class="t">How to walk inside</dt><dt>Look around</dt><dd>Hold the left mouse button and drag</dd><dt>Zoom in</dt><dd>Roll the mouse wheel. Press <kbd>0</kbd> to go back</dd><dt>Go to a spot</dt><dd>Double-click on it</dd><dt>Walk</dt><dd>Press <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys</dd><dt>Go faster</dt><dd>Hold <kbd>Shift</kbd></dd><dt>Fly again</dt><dd>Click <b>Fly around</b> at the top</dd></dl></div>
     <section class="help" id="help" aria-label="How to move" hidden>
       <h2>How to move</h2>
-      <dl class="fly"><dt>Drag</dt><dd>Look around: up, down, left and right</dd><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Move. The arrow keys work too</dd><dt><kbd>E</kbd> <kbd>Q</kbd></dt><dd>Go up, go down</dd><dt>Scroll</dt><dd>Move closer or farther</dd><dt>Right-drag</dt><dd>Slide sideways</dd><dt>Double-click</dt><dd>Go to that spot</dd></dl>
-      <dl class="walk"><dt>Click</dt><dd>Takes hold of the mouse</dd><dt>Mouse</dt><dd>Look around</dd><dt><kbd>R</kbd> <kbd>F</kbd></dt><dd>Look up, look down</dd><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. The arrow keys work too</dd><dt><kbd>Shift</kbd></dt><dd>Walk faster</dd><dt><kbd>Esc</kbd></dt><dd>Frees the mouse. Press again to fly</dd></dl>
+      <dl class="fly"><dt>Drag</dt><dd>Look around: up, down, left and right</dd><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Move. The arrow keys work too</dd><dt><kbd>E</kbd> <kbd>Q</kbd></dt><dd>Go up, go down</dd><dt>Scroll</dt><dd>Zoom in. <kbd>0</kbd> goes back</dd><dt>Right-drag</dt><dd>Slide sideways</dd><dt>Double-click</dt><dd>Go to that spot</dd></dl>
+      <dl class="walk"><dt>Drag</dt><dd>Look around</dd><dt>Scroll</dt><dd>Zoom in. <kbd>0</kbd> goes back</dd><dt>Double-click</dt><dd>Go to that spot</dd><dt><kbd>R</kbd> <kbd>F</kbd></dt><dd>Look up, look down</dd><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. The arrow keys work too</dd><dt><kbd>Shift</kbd></dt><dd>Walk faster</dd><dt><kbd>Esc</kbd></dt><dd>Back to flying</dd></dl>
     </section>
     <div class="dip" id="dip"></div>
     <div class="planpane" id="planPane" role="tabpanel" hidden></div>
@@ -475,8 +475,9 @@ import { buildCamera } from "./camera.js?v=14";
 import { buildWaypoints } from "./waypoints.js?v=10";      // Build a Moment (Mike 12-23), this PC only
 import { buildLaurels } from "./laurel.js?v=1";
 import { seaU, SEASON_SURF, dressSeasons, buildSeasons } from "./season.js?v=5";      // 12-31: the season slider
-import { CLOUD_VARS, CLOUD_PAINT, buildWeather } from "./weather.js?v=10";      // 12-31: the five kinds of weather
+import { CLOUD_VARS, CLOUD_PAINT, buildWeather } from "./weather.js?v=11";      // 12-31: the five kinds of weather
 import { buildSideBeds } from "./side-beds.js?v=2";      // 12-26: grass mounds, holly and round shrubs by the porch and the drive; ?oldbed shows the earlier ones
+import { leanCushions } from "./patio-seats.js?v=2";      // 12-31: the fire pit back cushions lean on their frames
 import { buildFrontBed } from "./front-bed.js?v=3";      // 12-26: real maple and shrubs by the front door; ?oldbed shows the earlier ones
 import { buildWater } from "./water.js?v=4";
 import { paintU, PAINT_GLSL, SKY_VARS, PANO_GLSL, SKY_PAINT, pano, buildRocks, paintReady, tagMaterials, tagRooms, MAT_GLSL, ROOM_GLSL, makeFinish, swapLeaves, whenLoaded } from "./painted.js";
@@ -1314,21 +1315,36 @@ const walk = { x:0, y:0, z:0, eye:0, yaw:0, pitch:0, path:null, keys:new Set(), 
 // (Mike 12-15). It stops 1.2 m above the ground or floor below. Scrolling out is still the orbit's own.
 const groundUnder = (x, z, y) => { const m = walk.map, d = walk.data; if (!m) return -99; const i = Math.round((x - m.x0) / m.step), j = Math.round((-z - m.y0) / m.step);
   if (i < 0 || j < 0 || i >= m.nx || j >= m.ny) return -99; let g = -99; for (let l = 0; l < m.layers; l++) { const v = d[(j * m.nx + i) * m.layers + l]; if (v > -32000 && v / 1000 < y) g = Math.max(g, v / 1000); } return g; };
+// Since 12-31 the controls are the Solwell's (Mike: "i want my controls in Berry hill like it is in the Solwell"). Scrolling is a longer lens aimed at
+// whatever is under the mouse, up to 8 times; moving, 0 or Esc brings it back. Getting closer is W or a double-click.
+const lens = { k:1, to:1, x:0, y:0, base:camera.fov, set:camera.fov, at:new THREE.Vector3() }, lensBack = () => { lens.to = 1; lens.x = lens.y = 0; };
+const lensFree = () => !cam?.on && !tour.on && !planOn && !window.__section?.on && !wpts?.moving() && (state.walk || controls.enabled);
 canvas.parentElement.addEventListener("wheel", e => {
-  if (state.walk || !controls.enabled || !e.deltaY) return;
-  e.preventDefault(); e.stopImmediatePropagation(); trip = null;
-  const r = canvas.getBoundingClientRect(), dir = camera.getWorldDirection(new THREE.Vector3());      // straight the way the camera faces, not toward the cursor, so forward never dips down (Mike 12-17)
-  const inward = e.deltaY < 0, d = camera.position.distanceTo(HOUSE_C), step = Math.min(4, Math.max(.25, d * .045)) * Math.min(1.5, Math.max(.3, Math.abs(e.deltaY) / 100)) * (inward ? 1 : -1);      // out is the exact mirror of in, straight back the way you came (Mike 12-17)      // gentle: about a third of the first version (Mike 12-15)
-  const p = camera.position.clone().addScaledVector(dir, step); if (p.y < groundUnder(p.x, p.z, camera.position.y) + 1.2) return;
-  if (inHouse(p) && !inHouse(camera.position)) return;      // scrolling stops at the walls and the roof: the drone never goes inside (Mike 12-20)
-  camera.position.copy(p); controls.target.addScaledVector(dir, step);
-  const vd = controls.target.clone().sub(camera.position), nd = inward ? Math.max(3, vd.length() * .85) : Math.min(150, vd.length() / .85); controls.target.copy(camera.position).addScaledVector(vd.normalize(), nd);      // the turning point comes in too, so a drag up close turns the view instead of swinging the camera round a far point (Mike 12-15)
-  controls.update(); need();
+  if (!e.deltaY || !lensFree()) return;
+  e.preventDefault(); e.stopImmediatePropagation(); trip = drift = null; walk.path = null; ring.visible = false;
+  const r = canvas.getBoundingClientRect(), px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? 6 : 1), n = lens.to * Math.exp(-Math.max(-120, Math.min(120, px)) * .0022);
+  lens.x = (e.clientX - r.left) / r.width * 2 - 1; lens.y = 1 - (e.clientY - r.top) / r.height * 2; lens.to = n < 1.04 ? 1 : Math.min(8, n); lens.at.copy(camera.position); need();
 }, { capture:true, passive:false });
+addEventListener("keydown", e => { if (lens.to === 1 || !lensFree() || !["0", "Escape"].includes(e.key) || e.target.matches?.("input, select") || !$("lb").hidden) return; lensBack(); need(); e.preventDefault(); e.stopImmediatePropagation(); }, true);
+const aimBy = (dy, dp) => {      // turn the view by so much, on foot or in the air
+  if (state.walk) { walk.yaw += dy; walk.pitch = Math.max(-1.45, Math.min(1.45, walk.pitch + dp)); camera.rotation.order = "YXZ"; camera.rotation.set(walk.pitch, walk.yaw, 0); return; }
+  const c = camera.position, far = Math.max(1, c.distanceTo(controls.target)), d = camera.getWorldDirection(new THREE.Vector3()), y = Math.atan2(-d.x, -d.z) + dy, p = Math.max(-1.45, Math.min(1.45, Math.asin(Math.max(-1, Math.min(1, d.y))) + dp));
+  controls.target.set(c.x - Math.sin(y) * Math.cos(p) * far, c.y + Math.sin(p) * far, c.z - Math.cos(y) * Math.cos(p) * far); camera.lookAt(controls.target);
+};
+const dragRate = () => .0035 * Math.tan(camera.fov * Math.PI / 360) / Math.tan(31 * Math.PI / 180);      // the Solwell's own rate, for whatever lens is on: the picture stays under the hand
+function lensTick(dt) {      // eases the lens, and turns just enough that the spot under the mouse stays under it
+  if (Math.abs(camera.fov - lens.set) > 1e-6 || !lensFree()) { if (lens.k !== 1 && Math.abs(camera.fov - lens.set) < 1e-6) { camera.fov = lens.base; camera.updateProjectionMatrix(); } lens.k = lens.to = 1; lens.base = lens.set = camera.fov; return; }      // something else chose a lens
+  if (lens.to > 1 && camera.position.distanceTo(lens.at) > .05) lensBack(); if (lens.k === lens.to) return;
+  const ray = () => { camera.updateMatrixWorld(); return new THREE.Vector3(lens.x, lens.y, .5).unproject(camera).sub(camera.position).normalize(); }, was = ray(), hold = lens.to > 1 || lens.x || lens.y;
+  lens.k += (lens.to - lens.k) * (calm ? 1 : Math.min(1, dt * 11)); if (Math.abs(lens.k - lens.to) < .002 * lens.to) lens.k = lens.to;
+  camera.fov = lens.set = lens.k === 1 ? lens.base : 2 * Math.atan(Math.tan(lens.base * Math.PI / 360) / lens.k) * 180 / Math.PI; camera.updateProjectionMatrix();
+  if (hold) for (let i = 0; i < 3; i++) { const n = ray(), y = Math.atan2(-was.x, -was.z) - Math.atan2(-n.x, -n.z); aimBy(Math.atan2(Math.sin(y), Math.cos(y)), Math.asin(was.y) - Math.asin(n.y)); }
+  need();
+}
 // Flying, started over (Mike 12-23): holding the left button and dragging looks around from where the camera is, like turning a drone's
 // camera. Nothing circles the house and nothing changes half way through a drag. The keys do all the moving.
 controls.enableRotate = false;
-{ let last = null; const dir = new THREE.Vector3(), sph = new THREE.Spherical(), LOOK = 2.2;      // radians for a drag the height of the picture
+{ let last = null; // since 12-31 the drag takes hold of the picture, as in the Solwell: pull it right and you look left
   canvas.addEventListener("pointerdown", e => { last = e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey ? [e.clientX, e.clientY] : null;
     // Shift-drag (and right-drag) slides the view. The slide used to be sized to the turning point, which sits only a few metres ahead and at half
     // speed, so it hardly moved. Now it is sized to the house, so the house stays under the cursor like something you grabbed (Mike 12-27).
@@ -1336,12 +1352,8 @@ controls.enableRotate = false;
   addEventListener("pointermove", e => {
     if (!last || state.walk || tour.on || !controls.enabled) return;
     if (!(e.buttons & 1)) { last = null; return; }
-    const dx = e.clientX - last[0], dy = e.clientY - last[1], c = camera.position; last = [e.clientX, e.clientY]; if (!dx && !dy) return;
-    const far = Math.max(1, c.distanceTo(controls.target)), k = LOOK / canvas.clientHeight;
-    camera.getWorldDirection(dir); sph.setFromVector3(dir);
-    sph.theta -= dx * k; sph.phi = Math.max(.05, Math.min(Math.PI - .05, sph.phi + dy * k));      // drag up looks up, drag right looks right
-    controls.target.copy(c).addScaledVector(dir.setFromSpherical(sph), far);
-    camera.lookAt(controls.target); trip = null; need();
+    const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; if (!dx && !dy) return;
+    aimBy(dx * dragRate(), dy * dragRate()); trip = drift = null; need();
   }, true);
   for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, () => { last = null; }, true); }
 const SPOT = { whole:P.wholeSpot, ...Object.fromEntries(P.levels.map(l => [l.id, l.spot])) };      // x, y, floor height, facing
@@ -1513,10 +1525,10 @@ function slide(dx, dy) {      // straight on if you can; if something is in the 
 }
 function tryStep(dx, dy) { for (const [a, b] of [[dx, dy], [dx, 0], [0, dy]]) { if (!a && !b) continue; const z = stand(walk.x + a, walk.y + b, walk.z); if (z !== null) { walk.x += a; walk.y += b; walk.z = z; return true; } } return false; }
 function walkFrame(dt) {
-  const K = walk.keys, fast = K.has("shift") ? 2.2 : 1, f = (K.has("w") || K.has("arrowup") ? 1 : 0) - (K.has("s") || K.has("arrowdown") ? 1 : 0), r = (K.has("d") ? 1 : 0) - (K.has("a") ? 1 : 0), t = (K.has("arrowleft") ? 1 : 0) - (K.has("arrowright") ? 1 : 0);
-  walk.yaw += t * 1.7 * dt; const tilt = (K.has("r") ? 1 : 0) - (K.has("f") ? 1 : 0); look(tilt * 1.3 * dt); const roomy = walk.x < -5.9 || walk.x > 6.2 || walk.y < -4.75 || walk.y > 5.6; let left = (roomy ? 3.4 : 2.2) * fast * dt, vx = 0, vy = 0;
+  const K = walk.keys, fast = K.has("shift") ? 2.19 : 1, f = (K.has("w") || K.has("arrowup") ? 1 : 0) - (K.has("s") || K.has("arrowdown") ? 1 : 0), r = (K.has("d") || K.has("arrowright") ? 1 : 0) - (K.has("a") || K.has("arrowleft") ? 1 : 0);      // left and right step sideways, as in the Solwell (12-31)
+  const tilt = (K.has("r") ? 1 : 0) - (K.has("f") ? 1 : 0); look(tilt * 1.3 * dt); let left = 2.1 * fast * dt, vx = 0, vy = 0;
   if (f || r) { walk.path = null; ring.visible = false; const l = Math.hypot(f, r), s = Math.sin(walk.yaw), c = Math.cos(walk.yaw); vx = (-s * f + c * r) / l; vy = (c * f + s * r) / l; }
-  const ease = calm ? 1 : 1 - Math.exp(-dt * 10); walk.vx += (vx - walk.vx) * ease; walk.vy += (vy - walk.vy) * ease; if (walk.path || Math.hypot(walk.vx, walk.vy) < .03 && !(f || r)) walk.vx = walk.vy = 0;
+  const ease = 1; walk.vx += (vx - walk.vx) * ease; walk.vy += (vy - walk.vy) * ease; if (walk.path || Math.hypot(walk.vx, walk.vy) < .03 && !(f || r)) walk.vx = walk.vy = 0;
   vx = walk.vx; vy = walk.vy;
   while (left > 1e-4) { const d = Math.min(.05, left); left -= d;
     if (walk.path) { while (walk.path.length > 1 && Math.hypot(walk.path[0][0] - walk.x, walk.path[0][1] - walk.y) < .06) walk.path.shift();
@@ -1527,20 +1539,16 @@ function walkFrame(dt) {
   camera.rotation.order = "YXZ"; camera.position.set(walk.x, walk.eye + EYE, -walk.y); camera.rotation.set(walk.pitch, walk.yaw, 0);
   const inside = walk.x > -5.9 && walk.x < 6.2 && walk.y > -4.75 && walk.y < 5.6, lv = walk.x > 8 && walk.y < -8.5 ? "pavilion" : !inside ? walk.y < -4.7 && walk.x < 5 ? "whole" : "" : walk.z > 1.6 ? "up" : walk.z < -1.4 ? "lower" : "main";
   if (lv !== walk.level) { walk.level = lv; for (const b of document.querySelectorAll(".level")) b.setAttribute("aria-pressed", b.dataset.level === lv); }
-  if (walk.path || f || r || walk.vx || walk.vy || t || tilt || walk.eye !== walk.z) need();
+  if (walk.path || f || r || walk.vx || walk.vy || tilt || walk.eye !== walk.z) need();
 }
 let press = null;
 const look = d => { walk.pitch = Math.max(-1.55, Math.min(1.55, walk.pitch + d)); };
 const drop = () => { press = null; walk.keys.clear(); };      // nothing stays held down when the window or the mouse lets go
-canvas.addEventListener("pointerdown", e => { if (!state.walk || locked()) return; if (e.pointerType === "mouse") { grab(); return; } press = { x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, far:0 }; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener("pointermove", e => { if (!state.walk || !press) return; if (!e.buttons) { press = null; return; } const k = camera.fov / canvas.clientHeight * Math.PI / 180 * .62; walk.yaw += (e.clientX - press.lx) * k; look((e.clientY - press.ly) * Math.max(k, 1.65 / canvas.clientHeight));      /* half as touchy (Mike 12-15) */ press.lx = e.clientX; press.ly = e.clientY; press.far = Math.max(press.far, Math.hypot(e.clientX - press.x, e.clientY - press.y)); need(); });
-const locked = () => document.pointerLockElement === canvas;
-const grab = () => { if (!state.walk || locked()) return; try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} };
-document.getElementById("walkBtn").addEventListener("click", grab);
-addEventListener("mousemove", e => { if (!state.walk || !locked()) return; walk.yaw -= e.movementX * .0022; look(-e.movementY * .0022); need(); });
-document.addEventListener("pointerlockchange", () => { if (!locked()) drop(); });
+canvas.addEventListener("pointerdown", e => { if (!state.walk || e.button) return; press = { x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, far:0 }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", e => { if (!state.walk || !press) return; if (!e.buttons) { press = null; return; } if (press.far > 4) { walk.path = null; ring.visible = false; aimBy((e.clientX - press.lx) * dragRate(), (e.clientY - press.ly) * dragRate()); } press.lx = e.clientX; press.ly = e.clientY; press.far = Math.max(press.far, Math.hypot(e.clientX - press.x, e.clientY - press.y)); need(); });
+// the mouse is never captured any more: you drag to look, as in the Solwell (12-31)
 canvas.addEventListener("pointercancel", drop); canvas.addEventListener("contextmenu", e => e.preventDefault()); document.addEventListener("visibilitychange", drop);
-canvas.addEventListener("pointerup", e => { const p = press; press = null; if (!state.walk || !p || p.far > 5) return; walkTo(e.clientX, e.clientY); });
+canvas.addEventListener("pointerup", e => { const p = press; press = null; if (!state.walk || !p || p.far > 5 || e.pointerType === "mouse") return; walkTo(e.clientX, e.clientY); });
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const aim = (cx, cy) => { const held = rest(); const b = canvas.getBoundingClientRect(); ndc.set((cx - b.left) / b.width * 2 - 1, 1 - (cy - b.top) / b.height * 2); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); if (held) { camera.position.copy(held); camera.updateMatrixWorld(); } };
 const solids = () => Object.values(node).filter(o => o.visible && atlasOf(o.name) && !o.name.startsWith("veg") && o.name !== "grass");
@@ -1550,9 +1558,8 @@ function walkTo(cx, cy) { aim(cx, cy); const hit = ray.intersectObjects(solids()
     const n = nearest(p.x, -p.z, p.y, !up); if (n && go(pathTo(...n))) return; }
   const v = ray.ray.direction, l = Math.hypot(v.x, v.z) || 1; let x = walk.x, y = walk.y, z = walk.z; const path = [];
   for (let k = 0; k < 40; k++) { const a = x + v.x / l * .1, b = y - v.z / l * .1, f = stand(a, b, z); if (f === null) break; x = a; y = b; z = f; path.push([x, y, z]); } go(path); }
-canvas.addEventListener("dblclick", e => { if (state.walk) return; aim(e.clientX, e.clientY); const hit = ray.intersectObjects(solids(), false).find(h => h.point.y <= cutY.value); if (!hit) return;
+canvas.addEventListener("dblclick", e => { if (state.walk) { walkTo(e.clientX, e.clientY); return; } aim(e.clientX, e.clientY); const hit = ray.intersectObjects(solids(), false).find(h => h.point.y <= cutY.value); if (!hit) return;
   const d = camera.position.distanceTo(hit.point), to = Math.max(1.6, Math.min(d * .35, 9)), v = camera.position.clone().sub(hit.point).setLength(to).add(hit.point); fly(v.toArray(), hit.point.toArray()); });
-canvas.addEventListener("wheel", e => { if (!state.walk) return; e.preventDefault(); const d = -Math.sign(e.deltaY) * .05; walk.path = null; ring.visible = false; for (let k = 0; k < 7; k++) if (!slide(-Math.sin(walk.yaw) * d, Math.cos(walk.yaw) * d)) break; need(); }, { passive:false });
 const keyAt = {}, MOVE = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift", "r", "f"]);
 addEventListener("keydown", e => { if (!state.walk || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (e.target.matches?.("input") && k.startsWith("arrow")) return; if (k === "escape") { setWalk(false); return; } if (!MOVE.has(k)) return; if (k !== "shift") e.preventDefault(); if (!walk.keys.size) frame.last = performance.now(); if (!walk.keys.has(k)) keyAt[k] = performance.now(); walk.keys.add(k); need(); });
 addEventListener("keyup", e => { const k = e.key.toLowerCase(), at = keyAt[k]; setTimeout(() => { if (keyAt[k] === at) walk.keys.delete(k); }, Math.max(0, 160 - (performance.now() - (at || 0)))); });      // a quick tap is still one small step
@@ -2111,12 +2118,16 @@ function flyFrame(dt) {
   if (!fwd && !side && !up) { need(); return; }
   camera.updateMatrix();
   const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0).setY(0).normalize(), ahead = new THREE.Vector3(right.z, 0, -right.x);      // level, even when looking steeply down
-  const speed = Math.max(5, Math.min(22, Math.max(camera.position.distanceTo(T), camera.position.distanceTo(HOUSE_C)) * .6)) * (flyKeys.has("shift") ? 2.2 : 1);      // slower up close, quicker from far out; sized to the house as well as the turning point, which sits close after scrolling in and made the keys crawl (Mike 12-27)
+  // The Solwell's paces: 2.1 m/s close up, as on foot; far out the arrows go 8 and the letters 20. A and D circle the house from out there while you face it, and step straight sideways up close (12-31).
+  const c0 = camera.position, pace = Math.max(2.1, Math.min(8, c0.distanceTo(HOUSE_C) * .25)), arrows = ["arrowup", "arrowdown", "arrowleft", "arrowright"].some(k => flyKeys.has(k)), speed = pace * (arrows ? 1 : 1 + 1.5 * (pace - 2.1) / 5.9) * (flyKeys.has("shift") ? 2.3 : 1);
+  const hx = HOUSE_C.x - c0.x, hz = HOUSE_C.z - c0.z, out = Math.hypot(hx, hz) || 1, round = side ? ss(14, 20, out) * ss(.5, .87, (ahead.x * hx + ahead.z * hz) / out) : 0;
   const move = ahead.multiplyScalar(fwd).addScaledVector(right, side).normalize().multiplyScalar(speed * dt);
   { const c = camera.position; move.x = Math.max(Math.min(-64, c.x), Math.min(Math.max(26, c.x), c.x + move.x)) - c.x; move.z = Math.max(Math.min(-60, c.z), Math.min(Math.max(52, c.z), c.z + move.z)) - c.z; }      // the camera stops at the edge of the site
-  const gl = groundAt(camera.position.x + move.x, camera.position.z + move.z), low = gl > -99 ? gl + .6 : camera.position.z > 8 ? .2 : -2.2; move.y = Math.min(up * speed * .7 * dt, Math.max(0, 60 - camera.position.y));      // E and Q; never below the ground, never off into the sky
+  const gl = groundAt(camera.position.x + move.x, camera.position.z + move.z), low = gl > -99 ? gl + .6 : camera.position.z > 8 ? .2 : -2.2; move.y = Math.min(up * speed * dt, Math.max(0, 60 - camera.position.y));      // E and Q; never below the ground, never off into the sky
   move.y = Math.max(move.y, Math.min(0, low - camera.position.y), Math.min(0, -14 - T.y)); if (camera.position.y + move.y < low) move.y = low - camera.position.y;      // flying into rising ground lifts you over it move.y = Math.min(move.y, Math.max(0, 40 - camera.position.y));
-  const was = camera.position.clone(); camera.position.add(move); if (keepOut(was, camera.position)) move.subVectors(camera.position, was); T.add(move); need();
+  const was = camera.position.clone(); camera.position.add(move); if (keepOut(was, camera.position)) move.subVectors(camera.position, was); T.add(move);
+  if (round) { const side0 = (camera.position.x - was.x) * right.x + (camera.position.z - was.z) * right.z; T.sub(camera.position).applyAxisAngle(camera.up, round * side0 / out).add(camera.position); }      // keeps the house in the same place in the picture
+  need();
 }
 const stopDrift = () => { drift = null; };      // any touch hands the camera back
 // After a jump into a room, the first drag, scroll or key turns into walking from that exact spot:
@@ -2353,6 +2364,7 @@ function frame() {
     { const g = groundAt(camera.position.x, camera.position.z); if (g > -99 && camera.position.y < g + .6) { camera.position.y = g + .6; need(); } }      // turning or zooming never dips under the hillside (Mike 12-20)
     if (!trip && !drift && !houseAim && !wpts?.moving() && keepOut(before, camera.position)) need();      // nor into the house
   }
+  lensTick(dt);
   const nr = state.walk || cam?.on ? .05 : Math.max(.05, Math.min(.12, camera.position.distanceTo(controls.target) * .03)); if (Math.abs(camera.near - nr) > nr * .1) { camera.near = nr; camera.updateProjectionMatrix(); }
   // A tree standing between the camera and the house steps aside, so a trunk never blocks the view.
   const cx = camera.position.x, cz = camera.position.z, dx = (onFoot() || tour.on ? controls.target.x : HOUSE_C.x) - cx, dz = (onFoot() || tour.on ? controls.target.z : HOUSE_C.z) - cz, len2 = dx * dx + dz * dz || 1;
@@ -2461,6 +2473,7 @@ try {
     for (let t = 0; t < I.length; t += 3) if (![0, 1, 2].every(k => { v.fromBufferAttribute(P, I[t + k]).applyMatrix4(o.matrixWorld); return v.x > 14.55 && v.x < 17.65 && v.z > 10.98 && v.z < 15.12 && v.y > 1.55 && v.y < 2.2; })) keep.push(I[t], I[t + 1], I[t + 2]);
     console.log("bar roof cut", I.length / 3 - keep.length / 3); g.setIndex(new THREE.BufferAttribute(new I.constructor(keep), 1));
   }
+  if (node.ya_stuff_fir) leanCushions(node.ya_stuff_fir);
   for (const n of ["ou_stuff_stl", "ya_stuff_fir", "ya_stuff_pvn", "ya_stuff_bar", "ya_stuff_bac"]) if (node[n]) node.pav.attach(node[n]); for (const n of ["ya_stuff_pat", "ya_stuff_dok", "ya_stuff_pil", "ya_stuff_lif", "ya_stuff_edg", "ya_stuff_rom", "ya_stuff_shr", "ya_stuff_wal"]) if (node[n]) node.site.attach(node[n]); if (node.ou_stuff_rck) node.site.attach(node.ou_stuff_rck); if (node.ou_stuff_chr) node.site.attach(node.ou_stuff_chr);      // the porch fans come and go with the porch
   if (node.fl_stuff_upf && node.glow) {      // the rebuilt loft fan has its own lit glass: the old disc goes (12-19)
     const o = node.glow, g = o.geometry, I = g.index.array, P = g.attributes.position, v = new THREE.Vector3(), keep = []; o.updateWorldMatrix(true, false);
@@ -2696,6 +2709,6 @@ body.hud2.walking .side .opensec, body.hud2.walking #lookPaint, body.hud2.walkin
 <link rel="stylesheet" href="clean.css?v=6">
 <link rel="stylesheet" href="section.css?v=3">
 <script src="section.js?v=2"></script>
-<script src="clean.js?v=7"></script>
+<script src="clean.js?v=8"></script>
 </body>
 </html>

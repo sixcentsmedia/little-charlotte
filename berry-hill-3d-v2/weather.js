@@ -2,7 +2,7 @@
 // Rain and snow fall round the camera and stop at whatever is above a spot (the roof map in season.js), so the rooms and porches stay dry.
 import * as THREE from "three";
 
-import { buildWeatherSound } from "./weather-sound.js?v=5";
+import { buildWeatherSound } from "./weather-sound.js?v=6";
 
 export const WEATHER = ["Sunny", "Overcast", "Light rain", "Thunderstorm", "Snow"];
 const KIND = [      // cloud, rain, snow falling, storm
