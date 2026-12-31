@@ -1,7 +1,7 @@
 // The loft bed rebuilt from Mike's photo (12-19): cedar frame, draped bedspread, throw and pillows, made in Blender and lit by the same light layers as the rooms.
 // assets/bed/: bed.bin (shape + which old triangles go), bed.jpg (colour), bed_lamps.jpg and bed_sky.jpg (light). Same outside size as the old bed, so the walkway is unchanged.
 import * as THREE from "three";
-const V = "?v=60";
+const V = "?v=62";
 // The 27 biggest pictures (4096 px) come in at half size first, so the house opens sooner; the full ones replace them a moment after it shows (12-20).
 const HALF = fetch(`assets/bed/half.json${V}`).then(r => r.ok ? r.json() : []).then(l => new Set(l)).catch(() => new Set()), sharpen = [];
 const tex = name => HALF.then(half => new Promise((ok, no) => { const small = half.has(name), go = left => new THREE.TextureLoader().load(`assets/bed/${small ? name.replace(/\.jpg$/, ".half.jpg") : name}${V}`, t => { if (small) sharpen.push([t, name]); ok(t); }, undefined, e => left ? setTimeout(go, 500, left - 1) : no(e)); go(4); }));

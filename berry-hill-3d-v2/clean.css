@@ -4,10 +4,10 @@ body.lux .facts, body.lux .tabs, body.lux .tools, body.lux .side, body.lux .foot
 body.lux .stage { position:fixed !important; inset:0 !important; margin:0 !important; border:0 !important; background:var(--lx-ink) !important; }
 body.lux .view { position:absolute !important; inset:0; }
 body.lux .view::before { transition:opacity .4s; background:
-  linear-gradient(90deg, rgba(8,10,13,.98) 0, rgba(8,10,13,.96) 27%, rgba(8,10,13,.9) 34%, rgba(8,10,13,.35) 43%, rgba(8,10,13,0) 52%),
-  linear-gradient(0deg, rgba(8,10,13,.86) 0, rgba(8,10,13,0) 26%),
-  linear-gradient(180deg, rgba(8,10,13,.82) 0, rgba(8,10,13,0) 20%),
-  linear-gradient(270deg, rgba(8,10,13,.6) 0, rgba(8,10,13,0) 22%) !important; }
+  linear-gradient(90deg, rgba(8,10,13,.93) 0, rgba(8,10,13,.88) 300px, rgba(8,10,13,.68) 490px, rgba(8,10,13,.22) 640px, rgba(8,10,13,0) 780px),
+  linear-gradient(0deg, rgba(8,10,13,.45) 0, rgba(8,10,13,0) 18%),
+  linear-gradient(180deg, rgba(8,10,13,.4) 0, rgba(8,10,13,0) 15%),
+  linear-gradient(270deg, rgba(8,10,13,.22) 0, rgba(8,10,13,0) 16%) !important; }
 body.lux.walking .view::before, body.lux.plain .view::before, body.lux.wp-on .view::before { opacity:0; }
 .camming #lux { display:none; }
 
@@ -75,6 +75,23 @@ body.lux:has(#loading.busy:not(.done)) #lux { opacity:0; visibility:hidden; }
 #lux .wmarks { display:flex; justify-content:space-between; margin:0 -4px; } #lux .wmarks button { padding:4px; color:var(--lx-soft); font-size:12.5px; white-space:nowrap; }
 #lux .wmarks button[aria-pressed="true"], #lux .wmarks button:hover:enabled { color:var(--lx-gold); }
 
+/* an X on each menu, and the small button it leaves behind (12-31) */
+#lux .lxX { position:absolute; right:0; top:18px; z-index:1; display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:rgba(8,10,13,.5); }
+#lux .lxX svg, #lux .lxBack svg { width:18px; height:18px; fill:none; stroke:var(--lx-cream); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; } #lux .lxX:hover { background:var(--lx-gold); } #lux .lxX:hover svg { stroke:#1a1305; }
+#lux .day .lxX { right:12px; top:6px; background:none; } #lux .day .lxX:hover { background:var(--lx-gold); } #lux .day > .top { padding-right:32px; }
+#lux .lxBack { position:absolute; display:none; align-items:center; gap:10px; height:44px; padding:0 20px; border-radius:99px; background:rgba(8,10,13,.78); backdrop-filter:blur(14px); font-size:14px; } #lux .lxBack svg { stroke:var(--lx-gold); } #lux .lxBack:hover { color:var(--lx-gold); }
+#lux .lxBack.l { left:48px; top:32px; } #lux .lxBack.r { right:48px; bottom:34px; } body.lux.walking #lux .lxBack.l { left:32px; }
+body.lux.noleft #lux:not(.panel) .left, body.lux.noday #lux .day { display:none; }
+body.lux.noleft:not(.plain):not(.wp-on):not(.lux-page) #lux:not(.panel) .lxBack.l, body.lux.noday:not(.plain):not(.wp-on):not(.lux-page) #lux .lxBack.r { display:flex; }
+body.lux.noleft:not(:has(#lux.panel)) .view::before { opacity:0; }
+body.lux.noleft:not(.walking):not(.lux-page):not(:has(#lux.panel)) #lux .chap { left:32px; bottom:22px; padding:4px 16px 10px; border-radius:18px; background:var(--lx-card); backdrop-filter:blur(14px); }      /* the tabs keep a dark ground when the shade on the left goes */
+body.lux.walking #lux .lxX { background:none; } body.lux.walking #lux .left .lxX { right:14px; top:21px; } body.lux.walking #lux .lxX:hover { background:var(--lx-gold); } body.lux.walking #lux .seg { margin-right:44px; }
+
+/* the name on a lit room (roomlight.js) */
+#lux .lxRoom { position:absolute; left:0; top:0; display:grid; justify-items:center; gap:2px; padding:10px 16px; border-radius:14px; background:rgba(8,10,13,.84); white-space:nowrap; pointer-events:none; } #lux .lxRoom b { font-weight:600; font-size:15px; } #lux .lxRoom span { font-size:13px; color:var(--lx-soft); }
+#lux .lxRoom button { margin-top:4px; padding:4px 0; font-size:13px; font-weight:600; color:var(--lx-gold); border-bottom:1.5px solid var(--lx-gold); } #lux .lxRoom button:hover { color:var(--lx-cream); }
+body.lux:is(.plain,.wp-on,.lux-page) #lux .lxRoom { display:none; }
+
 /* walking: the picture gets the whole window, the floors and directions sit on a card */
 body.lux.walking #lux .left { left:32px; top:32px; bottom:auto; width:472px; padding:16px; border-radius:26px; background:var(--lx-card); backdrop-filter:blur(14px); }
 body.lux.walking #lux h1, body.lux.walking #lux .big, body.lux.walking #lux .say, body.lux.walking #lux .rows, body.lux.walking #lux .fly { display:none !important; }
@@ -86,6 +103,8 @@ body.lux.walking #lux .chap { left:32px; bottom:22px; width:472px; padding:4px 1
 /* hidden menus: one quiet way back */
 body.lux.plain #lux .left, body.lux.plain #lux .chap, body.lux.plain #lux .day, body.lux.plain #lux .acts button:not(#lxShow) { display:none; }
 body.lux:not(.plain) #lxShow { display:none; }
+body.lux.plain .doorbtn, body.lux.plain .hint, body.lux.plain > .wpP, body.lux.plain > .wpT { display:none !important; }
+#lux .topr { transition:opacity .5s; } body.lux.plain #lux.quiet .topr:not(:focus-within) { opacity:0; }
 
 /* the Moment builder brings its own panels */
 body.lux.wp-on #lux .left, body.lux.wp-on #lux .chap, body.lux.wp-on #lux .day { display:none; }
@@ -109,11 +128,12 @@ body.lux .videos h3 { font-size:16px; font-weight:500; } body.lux .videos h3 spa
 body.lux .videos section { margin:0 0 40px; } body.lux .videos .g { gap:28px; }
 body.lux .tourbar2 { background:var(--lx-ink); color:var(--lx-soft); border:0; padding:14px 48px; font-size:14px; } body.lux .tourbar2 a { color:var(--lx-gold); }
 
-body.lux .doorbtn { bottom:44px; border:0; background:var(--lx-card); backdrop-filter:blur(14px); font:500 15px Montserrat,sans-serif; color:var(--lx-cream); }
+body.lux .doorbtn { bottom:128px; min-height:52px; border:0; border-radius:26px; background:#fdc82f; font:600 16px Montserrat,sans-serif; color:#17130d; white-space:nowrap; }      /* gold and higher up: the small dark one at the very bottom was missed (Mike 12-31) */
+body.lux .doorbtn:hover { background:#ffd558; }
 
 @media (min-height:721px) and (max-height:780px) { #lux .big { margin-top:26px; } #lux .rows { margin-top:14px; } #lux .rows li > * { min-height:43px; } }
 @media (max-height:720px) { #lux .left { top:34px; } #lux h1 { font-size:62px; margin-bottom:20px; } #lux .big { margin-top:24px; } #lux .rows { margin-top:14px; } #lux .rows li > *, #lux .opts > div { min-height:41px; } }
-@media (max-width:1240px) { #lux .acts button:not(#lxShow) span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } #lux .acts { gap:20px; } }
+@media (max-width:1360px) { #lux .acts button:not(#lxShow) span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } #lux .acts { gap:20px; } }
 @media (prefers-reduced-motion:reduce) { #lux, #lux *, #lux *::before, body.lux .view::before { transition:none !important; } }
 
 /* loading: the same dark ground and gold, and the picture already sits where the house will be */

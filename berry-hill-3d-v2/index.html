@@ -387,7 +387,7 @@
   .lensbtn.tight small { display:none; } .lensbtn.tight b { font-size:14px; } .lensbtn.tight i { margin-top:7px; }
   @media (prefers-reduced-motion:reduce) { .lensbtn .cam, .lensbtn .glass canvas { transition:none; } }
 </style>
-<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/utils/BufferGeometryUtils.js": "./vendor/utils/BufferGeometryUtils.js", "threejs-tree-gen": "./vendor/procthreetree/src/index.js" } }</script>
+<script type="importmap">{ "imports": { "./painted.js": "./painted.js?v=2", "three": "./vendor/three.module.min.js", "three/addons/utils/BufferGeometryUtils.js": "./vendor/utils/BufferGeometryUtils.js", "threejs-tree-gen": "./vendor/procthreetree/src/index.js" } }</script>
 </head>
 <body>
 <header class="facts" id="facts" aria-label="About the house"></header>
@@ -416,7 +416,7 @@
     </section>
     <div class="dip" id="dip"></div>
     <div class="planpane" id="planPane" role="tabpanel" hidden></div>
-    <button type="button" class="doorbtn" id="doorBtn" hidden>Close door</button>
+    <button type="button" class="doorbtn" id="doorBtn" hidden>Close the door to see behind it</button>
     <button type="button" class="lensbtn" id="lensBtn" hidden aria-label="Look through the lens: pick up the camera and take your own photos"><span class="cam"><img src="assets/ui/camera-lens.webp" alt="" width="300" height="246"><span class="glass"><canvas width="120" height="120"></canvas></span></span><span class="txt"><b>Look through<br>the lens</b><small>Take your own photos of the house</small><i>Pick it up</i></span></button>
     <div class="loading busy" id="loading" role="status"><span class="msg" style="--p:0px"><b class="fill"></b><em>We have a lot to unpack here, thank you for your patience</em><em class="ink" aria-hidden="true">We have a lot to unpack here, thank you for your patience</em></span></div>
     <script>
@@ -466,18 +466,19 @@ wind.strength.value = 0;      // trees stand still for now (Mike 12-15: too slow
 import { buildSurroundings } from "./surroundings.js";
 import { buildWings } from "./wings.js";
 import { buildFires } from "./fire.js";
-import { buildBed, buildBeds, sharpenAll } from "./bed.js?v=60";
+import { buildBed, buildBeds, sharpenAll } from "./bed.js?v=62";
 import { fixEntry, shutEntry, tuckEntry } from "./entryfix.js?v=15";
-import { hollowLift, fillHollow, walkHollow } from "./hollow.js?v=1";
-import { trimChimney } from "./chimney.js?v=4";      // 12-27: the chimney over the hearth reaches the ceiling, and the outside one starts there
+import { hollowLift, fillHollow, walkHollow } from "./hollow.js?v=9";
+import { trimChimney, tuckUnderRoof } from "./chimney.js?v=6";      // 12-27: the chimney over the hearth reaches the ceiling, and the outside one starts there
 import { buildPorch, walkPorch } from "./porch.js?v=1";
-import { buildCamera } from "./camera.js?v=14";
+import { buildCamera } from "./camera.js?v=15";
 import { buildWaypoints } from "./waypoints.js?v=10";      // Build a Moment (Mike 12-23), this PC only
 import { buildLaurels } from "./laurel.js?v=1";
 import { seaU, SEASON_SURF, dressSeasons, buildSeasons } from "./season.js?v=5";      // 12-31: the season slider
 import { CLOUD_VARS, CLOUD_PAINT, buildWeather } from "./weather.js?v=11";      // 12-31: the five kinds of weather
 import { buildSideBeds } from "./side-beds.js?v=2";      // 12-26: grass mounds, holly and round shrubs by the porch and the drive; ?oldbed shows the earlier ones
-import { leanCushions } from "./patio-seats.js?v=2";      // 12-31: the fire pit back cushions lean on their frames
+import { leanCushions, leanDeck, setSofa } from "./patio-seats.js?v=6";      // 12-31: the fire pit back cushions lean on their frames
+import { openHatch } from "./dock-room.js?v=2";      // 12-31: the green room's window on the dock is open
 import { buildFrontBed } from "./front-bed.js?v=3";      // 12-26: real maple and shrubs by the front door; ?oldbed shows the earlier ones
 import { buildWater } from "./water.js?v=4";
 import { paintU, PAINT_GLSL, SKY_VARS, PANO_GLSL, SKY_PAINT, pano, buildRocks, paintReady, tagMaterials, tagRooms, MAT_GLSL, ROOM_GLSL, makeFinish, swapLeaves, whenLoaded } from "./painted.js";
@@ -712,6 +713,7 @@ ${PAINT_GLSL}
     vec3 gr = w < 1.5 ? vec3(.135, .118, .100) : w < 2.5 ? vec3(.085, .060, .040) : vec3(.215, .195, .178); return L * mix(a, gr, mLine(e, .0022, pa)); }
   #endif
   // the green dock room stands at its real height, so the ceiling lights reach all the way up its walls, and only the sides under the roof (12-20)
+  #define DOCKBOX (vW.x > -28.3 && vW.x < -15. && vW.z > -57.8 && vW.z < -44.5 && vW.y > -13.45)
   #define ROOMBOX (vW.x > -18.75 && vW.x < -15.84 && vW.z > -48.86 && vW.z < -45.32 && vW.y > -13.40)
   #ifdef BED
   #define GLOWTOP -10.60
@@ -727,7 +729,7 @@ ${PAINT_GLSL}
     return vec3(1.);
     #endif
   }
-  void main(){
+  void main(){ float dkN = 0.;
     if (cutAway()) discard;
     #ifdef UPBATH
     if (vW.x > 3.70 && vW.x < 3.84 && vW.y > 2.95 && vW.y < 4.6 && vW.z > 1.99 && vW.z < 2.09) discard;      // door handle left over from the old straight shower front
@@ -781,7 +783,7 @@ ${PAINT_GLSL}
     #ifndef BED
     if (vW.y > -13.43 && vW.y < -13.30 && vW.x > -27.2 && vW.x < -15.6 && vW.z > -54.7 && vW.z < -45.3) {      // the shaded dock floor came out black: rug and boards get their colour back (12-19)
       bool rg = vW.y > -13.3475 && vW.x > -19.36 && vW.x < -15.94 && vW.z > -53.66 && vW.z < -49.54;
-      vec3 fl = rg ? vec3(.205, .18, .155) * (.94 + .12 * step(.5, fract(vW.z / .03))) : vec3(.088, .058, .038) * (.85 + .30 * pNoise(vec2(vW.x * 9., vW.z * 1.3))); sky = max(sky, fl); }
+      vec3 fl = rg ? vec3(.205, .18, .155) * (.94 + .12 * step(.5, fract(vW.z / .03))) : vec3(.125, .086, .060) * (.85 + .30 * pNoise(vec2(vW.x * 9., vW.z * 1.3))); sky = max(sky, fl); }
     #endif
     #ifndef BED
     if (vW.y > -.43 && vW.y < -.34 && vW.x > 13.2 && vW.x < 17.66 && vW.z > 9.8 && vW.z < 16.9) {      // the floor where the bar and the grill used to stand was baked black: light it like the stone around it (12-20)
@@ -844,8 +846,13 @@ ${PAINT_GLSL}
     #if defined(BED) && defined(DETAIL)
     if (gloss < -.5) { float wt = smoothstep(-14.12, -13.62, vW.y + (pNoise(vW.xz * 3.1) - .5) * .20); c = mix(vec3(lum(c)), c, .42) * vec3(.74, .70, .62) * mix(.26, 1., wt); }      // shore rocks: grey-brown, dark and wet at the waterline
     if (ROOMBOX && vW.z > -45.43) c *= vec3(.85, .80, .62);      // the side toward the shore is olive (dock-10)
+    if (DOCKBOX) {      // the dock against its photos (Mike 12-31): the middle posts are the same grey as the rest, the power boxes are white, the cushions taupe
+      vec3 d0 = (sun * sunAmt * sunCol + sky * skyAmt * skyCol + lmp * lampAmt) * expo * gain * fill; float dl = dot(d0, vec3(.3, .59, .11));
+      if (vW.y > -13.32 && vW.z > -55.2 && min(abs(vW.x + 23.8), abs(vW.x + 22.9)) < .165 && min(min(abs(vW.z + 47.), abs(vW.z + 50.8)), abs(vW.z + 45.42)) < .24) { c = vec3(.205, .190, .180) * (min(dl * .35, .06) + .11 * skyAmt * (.75 + .25 * abs(pN.x))) * (.90 + .2 * pNoise(vec2((vW.x + vW.z) * 38., vW.y * 2.))); dkN = 1.; }
+      else if (vW.x > -19.95 && vW.x < -19.5 && vW.y > -12.95 && vW.y < -11.98 && (abs(vW.z + 49.55) < .22 || abs(vW.z + 52.35) < .22)) { c = vec3(.56, .56, .53) * (dl * 2.2 + .30 * skyAmt * (.7 + .3 * abs(pN.x) + .25 * max(pN.y, 0.))); dkN = 1.; }
+      else if (vW.x > -20.7 && vW.y > -13.1 && vW.y < -12. && !(ROOMBOX) && c.r > c.b * 1.3) c = mix(vec3(lum(c)), c, .34) * vec3(.98, .93, .89); }
     #endif
-    if (pavGlow > 0. && vW.x > -27.5 && vW.x < -15.5 && vW.z > -53. && vW.z < GLOWZ && vW.y < GLOWTOP && vW.y > -13.55 && !(ROOMBOX && vW.x > -15.94)) {      // deck and up only: never the water or the ground under it      // the boathouse's ceiling cans after dark (Mike 12-15)
+    if (pavGlow > 0. && vW.x > -27.5 && vW.x < -15.5 && vW.z > -57.2 && vW.z < GLOWZ && vW.y < GLOWTOP && vW.y > -13.55 && !(ROOMBOX && vW.x > -15.94)) {      // deck and up only: never the water or the ground under it      // the boathouse's ceiling cans after dark (Mike 12-15)
       float f = 0.; vec3 d;
       d = vW - vec3(-19.9, -11.3, -47.6); f += 1. / (1. + dot(d, d) * .8);  d = vW - vec3(-19.9, -11.3, -51.6); f += 1. / (1. + dot(d, d) * .8);
       d = vW - vec3(-22.7, -11.3, -47.6); f += 1. / (1. + dot(d, d) * .8);  d = vW - vec3(-22.7, -11.3, -51.6); f += 1. / (1. + dot(d, d) * .8);
@@ -890,8 +897,9 @@ ${PAINT_GLSL}
       else if (abs(vMid - 41.) < .5) c = vec3(.085, .066, .058) * (L0 * 12. + .24 * skyAmt);      // the brown gutter
       else if (vW.y > -13.34 && vW.y < -11.02 && (vW.x > -16.05 && vW.z > -47.17 && vW.z < -46.83 || vW.x > -16.05 && vW.z > -48.86 && vW.z < -48.62 || vW.z > -45.62 && vW.x > -16.12 && vW.y < -11.36)) {      // the green wall where two posts used to stand: boards in the light next to them
         float t = (abs(pN.x) > .5 ? vW.z : vW.x) / .29, f = fract(t) * .29; c = vec3(.50, .56, .48) * (.185 * skyAmt * (.82 + .18 * abs(pN.x)) * (.9 + .2 * pNoise(vec2(vW.z * 40., vW.y * 1.5))) + lampAmt * .012) * expo * gain * (1. - .55 * (1. - smoothstep(.010, .020, abs(f - .06)))); }
-      else if (abs(vMid - 42.) < .5 || (vW.y > -11.36 && vW.y < -11.09 && rows) || abs(vMid - 43.) > .5 && abs(vMid - 20.) > .5 && max(pc.x, pc.y) < (vW.y < -13.64 ? .19 : .145) && (vW.y > -13.322 || vW.y < -13.64)) {      // grey painted posts and beams
-        float g = pNoise(vec2((vW.x + vW.z) * 38., vW.y * 2.)); c = vec3(.205, .190, .180) * (L0 * 12. + .11 * skyAmt * (.75 + .25 * abs(pN.x)) + (vW.y > -13.4 ? .022 : 0.) * lampAmt) * (.90 + .2 * g); } }
+      else if (abs(vMid - 42.) < .5 && (dkN = 1.) > 0. || (vW.y > -11.36 && vW.y < -11.09 && rows) || abs(vMid - 43.) > .5 && abs(vMid - 20.) > .5 && max(pc.x, pc.y) < (vW.y < -13.64 ? .19 : .145) && (vW.y > -13.322 || vW.y < -13.64)) {      // grey painted posts and beams
+        float g = pNoise(vec2((vW.x + vW.z) * 38., vW.y * 2.)); c = vec3(.205, .190, .180) * (L0 * 12. + .11 * skyAmt * (.75 + .25 * abs(pN.x)) + (vW.y > -13.4 ? .022 : 0.) * lampAmt) * (.90 + .2 * g); dkN = 1.; }
+      if (abs(vMid - 43.) < .5) dkN = 1.; }
     #endif
     float m = max(max(c.r, c.g), max(c.b, 1e-5)); c *= 1. + lift / (1. + m * 9.); m *= 1. + lift / (1. + m * 9.);
     c = mix(tone(c), c / m * tone(vec3(m)).r, keep);
@@ -904,7 +912,8 @@ ${PAINT_GLSL}
     gStroke = gAmp;
     #endif
     #if defined(BED) && defined(DETAIL)
-    if (pk > .001 && ROOMBOX) { vec3 g0 = gl_FragColor.rgb, q = paintOver(g0, vW, pN, .3); float lq = mix(dot(q, vec3(.3, .59, .11)), dot(g0, vec3(.3, .59, .11)), .45) * .84; gl_FragColor.rgb = mix(g0, g0 / max(dot(g0, vec3(.3, .59, .11)), .01) * lq * mix(vec3(1.), vec3(.945, 1.02, .985), smoothstep(.22, .40, dot(g0, vec3(.3, .59, .11)))), pk); } else      // painted, but the boards stay sage green
+    if (pk > .001 && ROOMBOX) { vec3 g0 = gl_FragColor.rgb, q = paintOver(g0, vW, pN, .3); float lq = mix(dot(q, vec3(.3, .59, .11)), dot(g0, vec3(.3, .59, .11)), .8) * .88; gl_FragColor.rgb = mix(g0, g0 / max(dot(g0, vec3(.3, .59, .11)), .01) * lq * mix(vec3(1.), vec3(.945, 1.02, .985), smoothstep(.22, .40, dot(g0, vec3(.3, .59, .11)))), pk); }
+    else if (pk > .001 && DOCKBOX) gl_FragColor.rgb = mix(gl_FragColor.rgb, paintOver(gl_FragColor.rgb, vW, pN, .5), pk * .3); else      // painted, but the boards stay sage green
     #endif
     if (pk > .001) gl_FragColor.rgb = mix(gl_FragColor.rgb, paintOver(gl_FragColor.rgb, vW, pN, indoor > .5 ? .45 : .8), pk * (indoor > .5 ? .45 : 1.));
     if (pk > .001 && indoor > .5 && uOpen > .5) { float ol = dot(gl_FragColor.rgb, vec3(.3, .59, .11)); gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(vec3(ol), gl_FragColor.rgb, .74) * vec3(.97, 1., 1.08), pk); }      // wall, roof or floor opened: neutral room light (Mike 12-18: too orange and yellow)
@@ -944,6 +953,13 @@ ${PAINT_GLSL}
       #endif
       gl_FragColor.rgb = min(vec3(1.), g * mix(vec3(1.), kq, wd));
     }
+    #endif
+    #ifndef LEAF
+    if (dkN > .5) gl_FragColor.rgb = mix(gl_FragColor.rgb, dot(gl_FragColor.rgb, vec3(.3, .59, .11)) * vec3(1.06, .99, .93), .85);      // the dock's paint is a warm grey, never blue
+    #ifndef BED
+    if (vW.y > -13.3475 && vW.y < -13.32 && vW.x > -19.36 && vW.x < -15.94 && vW.z > -53.66 && vW.z < -49.54) { float rf = 1. - smoothstep(2., 7., length(cameraPosition - vW)), rw = (sin(vW.x * 420.) * sin(vW.z * 420.)) * .07 * rf + (pNoise(vW.xz * 34.) - .5) * .12; gl_FragColor.rgb = dot(gl_FragColor.rgb, vec3(.3, .59, .11)) * vec3(1.17, 1.06, .93) * (1.06 + rw); }      // the woven tan rug (dock-14, dock-17)
+    if (vW.y > -.05 && vW.y < -.012 && vW.x > -7.5 && vW.x < 6.4 && vW.z > -8.6 && (vW.z < -5.5 || vW.x < -5.9 && vW.z < 2.9)) gl_FragColor.rgb = dot(gl_FragColor.rgb, vec3(.3, .59, .11)) * vec3(1.06, 1.09, 1.01);      // the porch floor is painted soft grey-green, not blue (porch-1, 3, 4) (Mike 12-31)
+    #endif
     #endif
     #ifdef LEAF
     { vec3 lc = gl_FragColor.rgb; float red = smoothstep(1.15, 1.5, lc.r / max(lc.g, .01)); gl_FragColor.rgb = seaPlant(lc, vec4(.5, .45 * (1. - red), .35, .5), fract(floor(vUv.x * 60.) * .618), vec3(vLeaf * 9., vUv.x * 90.).xzy, uPDim); }
@@ -1130,6 +1146,7 @@ function buildLoftBath(to) {
   { const [x, z] = on(len / 2); box(len, .10, .12, tile, x, Z0 + .05, z, ry); box(len - 2 * J, .025, .02, steel, x, Z0 + .112, z, ry); }      // curb + door sill
   const N = 14; for (let k = 0; k < N; k++) {      // tile above the door, up to the sloped ceiling
     const t0 = len * k / N, t1 = len * (k + 1) / N, h = Math.max(.02, Math.min(ceil(t0 + .005), ceil(t1 - .005)) - TOP), [x, z] = on((t0 + t1) / 2); box(len / N + .002, h, .12, tile, x, TOP + h / 2, z, ry); }
+  { const v = new THREE.Vector3(); for (const o of to.children) if (o.material === tile) { o.updateMatrix(); const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrix); P.setY(i, Math.min(v.y, 4.61 + (2.98 - v.z) * .823 - .04) - o.position.y); } } }      // no tile above the main roof: its corner stood out through the shingles beside the front dormer (Mike 12-31)
   { const [x, z] = on(len / 2); box(len - 2 * J - .01, TOP - Z0 - .14, .010, glassM, x, (Z0 + .13 + TOP - .01) / 2, z, ry); }
   const nx = -dir.y, nz = dir.x, out = (nx * -1 + nz * -.2) > 0 ? 1 : -1;      // the side the bath door is on
   const hw = (t, y, o) => { const [x, z] = on(t); return [x + nx * out * o, y, z + nz * out * o]; };
@@ -1484,7 +1501,7 @@ function tickBathDoor(dt) {
     if (d.t !== d.to) { d.t += Math.sign(d.to - d.t) * Math.min(Math.abs(d.to - d.t), dt / .9); const e = d.t * d.t * (3 - 2 * d.t); d.pivot.rotation.y = d.rest + (d.shut - d.rest) * e; need(); }
   }
   if (b.hidden === !!here) b.hidden = !here;
-  if (here) { const label = here.to ? "Open door" : "Close door"; if (b.textContent !== label) b.textContent = label; }
+  if (here) { const label = here.to ? "Open the door" : "Close the door to see behind it"; if (b.textContent !== label) b.textContent = label; }
 }
 function liftMap(m, d) { const n = m.layers, S = m.step; for (let j = 0; j < m.ny; j++) for (let i = 0; i < m.nx; i++) { const x = m.x0 + (i + .5) * S; if (x > -5) break; const up = Math.round(driveLift(x, m.y0 + (j + .5) * S) * 1000); if (up) for (let l = 0, k = (j * m.nx + i) * n; l < n; l++) if (d[k + l] > -32768) d[k + l] += up; } }
 function moveBar(m, d) {      // the walking map was measured with the bar in the middle: shift its block over with it, and the grill to its corner
@@ -1507,12 +1524,14 @@ function setWalk(on) {
 document.getElementById("walkBtn").addEventListener("click", () => setWalk(true)); document.getElementById("flyBtn").addEventListener("click", () => setWalk(false));
 document.getElementById("helpBtn").addEventListener("click", e => { const h = document.getElementById("help"); h.hidden = !h.hidden; e.currentTarget.setAttribute("aria-pressed", !h.hidden); });
 const ring = new THREE.Mesh(new THREE.RingGeometry(.16, .22, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color:0xfdc82f, transparent:true, opacity:.9, depthWrite:false })); ring.visible = false; ring.renderOrder = 4; scene.add(ring);
-function pathTo(i1, j1, f1) {      // shortest way there over the map, round walls and up stairs
+function pathTo(i1, j1, f1, near) {      // shortest way there over the map, round walls and up stairs; near: [x, y, z, below], so if there is no way to that spot, to the closest one there is a way to (Mike 12-31)
   const m = walk.map, [i0, j0] = cellOf(walk.x, walk.y), key = (i, j, l) => (j * m.nx + i) * m.layers + l, lay = (i, j, f) => { const k = key(i, j, 0); for (let l = 0; l < m.layers; l++) if (Math.abs(walk.data[k + l] / 1000 - f) < .002) return l; return -1; };
-  const z0 = stand(walk.x, walk.y, walk.z); if (z0 === null) return null; const start = key(i0, j0, lay(i0, j0, z0)), goal = key(i1, j1, lay(i1, j1, f1)), prev = new Int32Array(m.nx * m.ny * m.layers).fill(-1), q = [start]; prev[start] = start;
-  for (let h = 0; h < q.length && prev[goal] < 0; h++) { const k = q[h], c = Math.floor(k / m.layers), i = c % m.nx, j = (c - i) / m.nx, f = walk.data[k] / 1000;
+  const z0 = stand(walk.x, walk.y, walk.z); if (z0 === null) return null; const start = key(i0, j0, lay(i0, j0, z0)); let goal = lay(i1, j1, f1) < 0 ? -1 : key(i1, j1, lay(i1, j1, f1)); const prev = new Int32Array(m.nx * m.ny * m.layers).fill(-1), q = [start]; prev[start] = start;
+  for (let h = 0; h < q.length && !(prev[goal] >= 0); h++) { const k = q[h], c = Math.floor(k / m.layers), i = c % m.nx, j = (c - i) / m.nx, f = walk.data[k] / 1000;
     for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { if (a < 0 || b < 0 || a >= m.nx || b >= m.ny) continue; const base = key(a, b, 0); for (let l = 0; l < m.layers; l++) if (walk.data[base + l] > -32768 && prev[base + l] < 0 && Math.abs(walk.data[base + l] / 1000 - f) <= STEP) { prev[base + l] = k; q.push(base + l); } } }
-  if (prev[goal] < 0) return null; const out = []; for (let k = goal; k !== start; k = prev[k]) { const c = Math.floor(k / m.layers), i = c % m.nx; out.push([...mid(i, (c - i) / m.nx), walk.data[k] / 1000]); } return out.reverse();
+  if (!(prev[goal] >= 0) && near) { const [x, y, z, below] = near, [ci, cj] = cellOf(x, y); let bd = 1e9;
+    for (const k of q) { const f = walk.data[k] / 1000; if (below && f > z + .3) continue; const c = Math.floor(k / m.layers), i = c % m.nx, d = Math.hypot(i - ci, (c - i) / m.nx - cj) + Math.abs(f - z) * (below ? 2 : 8); if (d < bd) { bd = d; goal = k; } } }
+  if (!(prev[goal] >= 0)) return null; const out = []; for (let k = goal; k !== start; k = prev[k]) { const c = Math.floor(k / m.layers), i = c % m.nx; out.push([...mid(i, (c - i) / m.nx), walk.data[k] / 1000]); } return out.reverse();
 }
 function clear(x0, y0, z0, x1, y1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / .06); let z = z0; for (let k = 1; k <= n; k++) { z = stand(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, z); if (z === null) return null; } return z; }
 function slide(dx, dy) {      // straight on if you can; if something is in the way, step toward the nearest side that is clear; else follow the wall
@@ -1553,13 +1572,13 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const aim = (cx, cy) => { const held = rest(); const b = canvas.getBoundingClientRect(); ndc.set((cx - b.left) / b.width * 2 - 1, 1 - (cy - b.top) / b.height * 2); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); if (held) { camera.position.copy(held); camera.updateMatrixWorld(); } };
 const solids = () => Object.values(node).filter(o => o.visible && atlasOf(o.name) && !o.name.startsWith("veg") && o.name !== "grass");
 function go(path) { if (!path || !path.length) return false; walk.path = path; const e = path[path.length - 1]; ring.position.set(e[0], e[2] + .03, -e[1]); ring.visible = true; need(); return true; }
-function walkTo(cx, cy) { aim(cx, cy); const hit = ray.intersectObjects(solids(), false)[0];
-  if (hit && hit.distance < 40) { const p = hit.point, up = hit.face && hit.face.normal.y > .6; if (!up) p.add(camera.position.clone().sub(p).setY(0).setLength(.4));      // a click on a wall or a chair means the floor in front of it
-    const n = nearest(p.x, -p.z, p.y, !up); if (n && go(pathTo(...n))) return; }
-  const v = ray.ray.direction, l = Math.hypot(v.x, v.z) || 1; let x = walk.x, y = walk.y, z = walk.z; const path = [];
-  for (let k = 0; k < 40; k++) { const a = x + v.x / l * .1, b = y - v.z / l * .1, f = stand(a, b, z); if (f === null) break; x = a; y = b; z = f; path.push([x, y, z]); } go(path); }
-canvas.addEventListener("dblclick", e => { if (state.walk) { walkTo(e.clientX, e.clientY); return; } aim(e.clientX, e.clientY); const hit = ray.intersectObjects(solids(), false).find(h => h.point.y <= cutY.value); if (!hit) return;
-  const d = camera.position.distanceTo(hit.point), to = Math.max(1.6, Math.min(d * .35, 9)), v = camera.position.clone().sub(hit.point).setLength(to).add(hit.point); fly(v.toArray(), hit.point.toArray()); });
+function walkTo(cx, cy) { aim(cx, cy); const hit = ray.intersectObjects(solids(), false)[0], v = ray.ray.direction;
+  let p, up = false; if (hit && hit.distance < 40) { p = hit.point; up = hit.face && hit.face.normal.y > .6; if (!up) p.add(camera.position.clone().sub(p).setY(0).setLength(.4)); }      // a click on a wall or a chair means the floor in front of it
+  else p = new THREE.Vector3(v.x, 0, v.z).setLength(6).add(camera.position).setY(walk.z);      // the sky or the far shore: a few steps that way
+  const at = [p.x, -p.z, p.y, !up], n = nearest(...at) || [...cellOf(p.x, -p.z), p.y]; go(pathTo(...n, at)); }
+canvas.addEventListener("dblclick", e => { if (state.walk) { walkTo(e.clientX, e.clientY); return; } aim(e.clientX, e.clientY); const c = camera.position, hit = ray.intersectObjects(solids(), false).find(h => h.point.y <= cutY.value);
+  if (!hit) { const v = ray.ray.direction.clone().multiplyScalar(12), to = c.clone().add(v); to.y = Math.max(to.y, groundUnder(to.x, to.z, to.y + 3) + 1.6, -9); fly(to.toArray(), to.clone().add(v).toArray()); return; }      // sky or water: a good way in that direction
+  const d = c.distanceTo(hit.point), to = Math.min(d, Math.max(1.6, Math.min(d * .35, 9))), v = c.clone().sub(hit.point).setLength(to).add(hit.point); fly(v.toArray(), hit.point.toArray()); });
 const keyAt = {}, MOVE = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift", "r", "f"]);
 addEventListener("keydown", e => { if (!state.walk || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (e.target.matches?.("input") && k.startsWith("arrow")) return; if (k === "escape") { setWalk(false); return; } if (!MOVE.has(k)) return; if (k !== "shift") e.preventDefault(); if (!walk.keys.size) frame.last = performance.now(); if (!walk.keys.has(k)) keyAt[k] = performance.now(); walk.keys.add(k); need(); });
 addEventListener("keyup", e => { const k = e.key.toLowerCase(), at = keyAt[k]; setTimeout(() => { if (keyAt[k] === at) walk.keys.delete(k); }, Math.max(0, 160 - (performance.now() - (at || 0)))); });      // a quick tap is still one small step
@@ -2361,7 +2380,8 @@ function frame() {
     const before = camera.position.clone(); flyFrame(dt);
     const T = controls.target, d = camera.position.distanceTo(T), gl = groundAt(camera.position.x, camera.position.z), low = gl > -99 ? gl + .6 : camera.position.z > 8 ? .2 : -2.2, near = d < 9;      // stay above the ground, but inside the rooms look straight up if you like
     controls.maxPolarAngle = 3.1; if (controls.update()) need();      // the view may point anywhere, straight up included (12-23)
-    { const g = groundAt(camera.position.x, camera.position.z); if (g > -99 && camera.position.y < g + .6) { camera.position.y = g + .6; need(); } }      // turning or zooming never dips under the hillside (Mike 12-20)
+    { const cp = camera.position, dock = node.ya_stuff_rom && cp.x > -28.1 && cp.x < -15.2 && cp.z > -57.1 && cp.z < -44.7 && cp.y < -10.95, g = dock ? -13.35 : groundAt(cp.x, cp.z);      // under the dock roof the deck is the ground, not the roof (Mike 12-31)
+      if (g > -99 && camera.position.y < g + .6) { camera.position.y = g + .6; need(); } }      // turning or zooming never dips under the hillside (Mike 12-20)
     if (!trip && !drift && !houseAim && !wpts?.moving() && keepOut(before, camera.position)) need();      // nor into the house
   }
   lensTick(dt);
@@ -2473,7 +2493,7 @@ try {
     for (let t = 0; t < I.length; t += 3) if (![0, 1, 2].every(k => { v.fromBufferAttribute(P, I[t + k]).applyMatrix4(o.matrixWorld); return v.x > 14.55 && v.x < 17.65 && v.z > 10.98 && v.z < 15.12 && v.y > 1.55 && v.y < 2.2; })) keep.push(I[t], I[t + 1], I[t + 2]);
     console.log("bar roof cut", I.length / 3 - keep.length / 3); g.setIndex(new THREE.BufferAttribute(new I.constructor(keep), 1));
   }
-  if (node.ya_stuff_fir) leanCushions(node.ya_stuff_fir);
+  if (node.ya_stuff_fir) leanCushions(node.ya_stuff_fir); if (node.ou_stuff_sof) leanDeck(node.ou_stuff_sof); if (node.ya_stuff_dok) leanDeck(node.ya_stuff_dok, -12.7, -12.5); if (node.seat_sect) setSofa(node.seat_sect); if (node.ya_stuff_rom) openHatch(node.ya_stuff_rom, node.site, light);
   for (const n of ["ou_stuff_stl", "ya_stuff_fir", "ya_stuff_pvn", "ya_stuff_bar", "ya_stuff_bac"]) if (node[n]) node.pav.attach(node[n]); for (const n of ["ya_stuff_pat", "ya_stuff_dok", "ya_stuff_pil", "ya_stuff_lif", "ya_stuff_edg", "ya_stuff_rom", "ya_stuff_shr", "ya_stuff_wal"]) if (node[n]) node.site.attach(node[n]); if (node.ou_stuff_rck) node.site.attach(node.ou_stuff_rck); if (node.ou_stuff_chr) node.site.attach(node.ou_stuff_chr);      // the porch fans come and go with the porch
   if (node.fl_stuff_upf && node.glow) {      // the rebuilt loft fan has its own lit glass: the old disc goes (12-19)
     const o = node.glow, g = o.geometry, I = g.index.array, P = g.attributes.position, v = new THREE.Vector3(), keep = []; o.updateWorldMatrix(true, false);
@@ -2492,7 +2512,7 @@ try {
     if (n) { P.needsUpdate = true; g.computeBoundingSphere(); g.computeBoundingBox(); }
   }
   await buildPorch(node).catch(console.warn);
-  if (node.shell) fixEntry(THREE, node.shell, node.roof); if (node.shell && node.fire_stone_u) trimChimney(node.shell, node.fire_stone_u, node.fire_stone_m); if (node.rooms) tuckEntry(THREE, node.rooms); fillHollow(gltf.scene); if (node.ya_stuff_wal) { frontBed = buildFrontBed(node); gltf.scene.add(frontBed); sideBeds = buildSideBeds(node); gltf.scene.add(sideBeds); } /* the beds go in once the ground is final */ if (node.up) openLoftRail(node.up); if (node.inter) hingeBathDoors(node.inter, node.shell); if (node.back) clearTransoms(node.back); for (const n of ["back", "back_glass", "rooms_back"]) if (node[n]) tallUpperWindows(node[n]);      // the front entrance set to the photos: frame moved back, beam, plates, the wall left of the door (entryfix.js, 12-21)
+  if (node.shell) fixEntry(THREE, node.shell, node.roof); if (node.shell && node.fire_stone_u) trimChimney(node.shell, node.fire_stone_u, node.fire_stone_m); if (node.rooms) tuckEntry(THREE, node.rooms); for (const n of ["rooms", "rooms_roof", "up"]) if (node[n]) tuckUnderRoof(node[n]); fillHollow(gltf.scene); if (node.ya_stuff_wal) { frontBed = buildFrontBed(node); gltf.scene.add(frontBed); sideBeds = buildSideBeds(node); gltf.scene.add(sideBeds); } /* the beds go in once the ground is final */ if (node.up) openLoftRail(node.up); if (node.inter) hingeBathDoors(node.inter, node.shell); if (node.back) clearTransoms(node.back); for (const n of ["back", "back_glass", "rooms_back"]) if (node[n]) tallUpperWindows(node[n]);      // the front entrance set to the photos: frame moved back, beam, plates, the wall left of the door (entryfix.js, 12-21)
   fetch("assets/site_trees.json").then(r => r.ok ? r.json() : null).then(list => { if (list?.length) { const more = MORE_GREEN.map(([x, y, z, h, kind]) => ({ x, y, z:z + hollowLift(x, y), h, kind })); for (const t of list) { if (t.x > -19 && t.x < -15 && t.y > -26 && t.y < -20) t.x += 4; t.z += driveLift(t.x, t.y) + hollowLift(t.x, t.y); } list.push(...more.filter(t => t.h > 3), ...yardWoods(node.site, gltf.scene)); const brush = growSiteForest(more.filter(t => t.h <= 3), { swayNear: 0 }); brush.name = "shore brush"; siteForest = growSiteForest(list, { swayNear: 0 }); const woods = new THREE.Group(); woods.add(brush, siteForest); dressSeasons(woods); buildShaders(woods, true).then(() => { gltf.scene.add(brush, siteForest); need(); }); } }).catch(() => {});      // whole-site bake only: the woods beyond the house
   buildRocks().then(r => { dressSeasons(r); painted.rocks = r; gltf.scene.add(r); need(); }).catch(() => {});      // the boulders below the patio, as in the photos
   fires = buildFires(node.fire_stuff_m ? (P.fires || []).filter(f => f.kind !== "fireplace") : P.fires);      // the rebuilt fireplace (12-19) has its own firebox and screen
@@ -2706,9 +2726,9 @@ body.hud2.walking .side .opensec, body.hud2.walking #lookPaint, body.hud2.walkin
 
 </script>
 <!-- the clean front (Mike 12-24, "Build it"). Undo: index.before-cleanui-2026-12-24.html.bak + property.before-cleanui-2026-12-24.json.bak -->
-<link rel="stylesheet" href="clean.css?v=6">
+<link rel="stylesheet" href="clean.css?v=13">
 <link rel="stylesheet" href="section.css?v=3">
-<script src="section.js?v=2"></script>
-<script src="clean.js?v=8"></script>
+<script src="section.js?v=3"></script>
+<script src="clean.js?v=15"></script>
 </body>
 </html>

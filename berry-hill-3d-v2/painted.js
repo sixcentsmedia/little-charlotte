@@ -49,6 +49,13 @@ export const PAINT_GLSL = /* glsl */`
 
 const leafMats = [];
 // Trees: light falls on the crown as one big mass, the way a painter blocks it in, not leaf by leaf.
+// No leaf or twig is drawn inside the house: under the roof and within the outer walls (Mike 12-31). Uses the point's
+// real place, wind included, so a branch can still brush the roof from outside.
+const KEEP_OUT = /* glsl */`
+  bool inHouse(vec3 p){
+    if (abs(p.x) > 4.95 || p.z < -5.5 || p.z > 4.6 || p.y < -2.9) return false;
+    float front = 4.61 + (2.98 - p.z) * .823, back = abs(p.x) < 3.82 ? 7.23 + (p.z + .4) * .306 : 7.6 + p.z * .82;
+    return p.y < min(front, back) - .06; }`;
 export function paintTree(shader, mat, treeH, leaves) {
   Object.assign(shader.uniforms, paintU);
   if (leaves) { const was = shader.uniforms.map; leafMats.push({ mat, real:mat.map }); if (was && paintU.uPaint.value > .5) mat.map = dabs; }
@@ -61,7 +68,7 @@ export function paintTree(shader, mat, treeH, leaves) {
         pw = instanceMatrix * pw; pn = mat3(instanceMatrix) * pn;
         #endif
         vPW = (modelMatrix * pw).xyz; vPN = normalize(mat3(modelMatrix) * pn); }`);
-  shader.fragmentShader = shader.fragmentShader.replace("void main() {", PAINT_GLSL + "\nvarying vec3 vPN, vPW; varying float vPR;\nvoid main() {")
+  shader.fragmentShader = shader.fragmentShader.replace("void main() {", PAINT_GLSL + KEEP_OUT + "\nvarying vec3 vPN, vPW; varying float vPR;\nvoid main() {\nif (inHouse(cameraPosition - vViewPosition * mat3(viewMatrix))) discard;")
     .replace("if (uTone > .5) gl_FragColor.rgb = treeTone(gl_FragColor.rgb);", `if (uTone > .5) gl_FragColor.rgb = treeTone(gl_FragColor.rgb);
       if (uPaint < .999) { vec3 pn = normalize(vPN), nc; float nl = dot(pn, SUN_N), dd = length(cameraPosition - vPW);
         ${leaves ? `float tx = dot(diffuseColor.rgb, vec3(.33)) / max(.05, dot(diffuse, vec3(.33))), t = .56 + nl * .24 + (pNoise3(vPW * .8) - .5) * .80 + (pNoise3(vPW * 3.4) - .5) * .50 + (clamp(tx, .40, 1.1) - .62) * .55 - .16 * (1. - smoothstep(.35, .95, vPR));

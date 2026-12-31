@@ -15,13 +15,27 @@ function rebuild(mesh, tris) {      // tris: polygons as arrays of [index, index
   }
   g.setIndex(idx);
 }
+// Inside walls and trim that ran on past the front dormer's right-hand side and stood out over the shingles as orange slivers (Mike 12-31).
+// Outside there means beyond the dormer's wall and above the main roof; that part is cut off, the rest stays.
+export function tuckUnderRoof(o) {
+  o.updateWorldMatrix(true, false); const P = o.geometry.attributes.position, I = o.geometry.index?.array, EDGE = 3.39, over = q => q.y - (4.61 + (2.98 - q.z) * .823 - .02), keep = []; if (!I) return; let cut = 0;
+  const w = i => ({ i, p:new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld) });
+  const half = (poly, f) => { const out = []; poly.forEach((a, n) => { const b = poly[(n + 1) % poly.length], da = f(a.p), db = f(b.p); if (da >= 0) out.push(a); if (da >= 0 !== db >= 0) { const k = da / (da - db); out.push({ i:{ a:a.i, b:b.i, k }, p:a.p.clone().lerp(b.p, k) }); } }); return out; };
+  const fan = p => { for (let n = 2; n < p.length; n++) keep.push([p[0].i, p[n - 1].i, p[n].i]); };
+  for (let t = 0; t < I.length; t += 3) { const id = [I[t], I[t + 1], I[t + 2]], v = id.map(w);
+    if (!v.every(q => q.p.x > 2 && q.p.x < 4.9 && q.p.z > .55 && q.p.z < 4.7 && q.p.y > 2.8) || !v.some(q => q.p.x > EDGE)) { keep.push(id); continue; }
+    const out = half(half(v, q => q.x - EDGE), over); if (out.length < 3) { keep.push(id); continue; } cut++;
+    fan(half(v, q => EDGE - q.x)); fan(half(half(v, q => q.x - EDGE), q => -over(q))); }
+  if (cut) rebuild(o, keep);
+  if (o.name === "rooms_roof") { const A = o.geometry.attributes.position, back = o.matrixWorld.clone().invert(), v = new THREE.Vector3(); for (let i = 0; i < A.count; i++) { v.fromBufferAttribute(A, i).applyMatrix4(o.matrixWorld); if (v.x > 5.08 && v.x < 5.14 && v.y > 3) { v.setX(5.08).applyMatrix4(back); A.setXYZ(i, v.x, v.y, v.z); } } A.needsUpdate = true; }      // the wood ceiling's edge stays behind the shingles
+}
 export function trimChimney(shell, stone, below) {
   if (!shell?.geometry.index || !stone?.geometry.index) return;
   { shell.updateWorldMatrix(true, false); const g = shell.geometry, P = g.attributes.position, I = g.index.array, W = [], w = i => W[i] ||= new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(shell.matrixWorld), at = v => typeof v === "number" ? w(v) : v.w;
     const clip = (poly, f) => { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], da = f(at(a)), db = f(at(b)); if (da >= 0) out.push(a); if (da >= 0 !== db >= 0) { const k = da / (da - db); out.push({ a, b, k, w:at(a).clone().lerp(at(b), k) }); } } return out; };
     const keep = [], fan = p => { for (let i = 2; i < p.length; i++) keep.push([p[0], p[i - 1], p[i]]); };
     for (let t = 0; t < I.length; t += 3) { const tri = [I[t], I[t + 1], I[t + 2]], v = tri.map(w);
-      if (!v.every(q => q.x > X0 && q.x < 5.4 && q.z > Z0 && q.z < Z1) || Math.max(...v.map(q => q.y)) < 2.78 || Math.min(...v.map(q => q.y)) > 6.8) { keep.push(tri); continue; }
+      if (v.every(q => q.x > 5 && q.x < 5.13) || !v.every(q => q.x > X0 && q.x < 5.4 && q.z > Z0 && q.z < Z1) || Math.max(...v.map(q => q.y)) < 2.78 || Math.min(...v.map(q => q.y)) > 6.8) { keep.push(tri); continue; }
       fan(clip(tri, q => q.x - X1));
       fan(clip(clip(clip(tri, q => X1 - q.x), q => q.x - FOLD), q => q.y - low(q.z)));
       fan(clip(clip(tri, q => FOLD - q.x), q => q.y - high(q.z)));

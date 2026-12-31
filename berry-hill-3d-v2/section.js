@@ -7,7 +7,7 @@
   const AXES = ["x", "z", "y"], IX = { x:0, y:1, z:2 }, NAME = { x:"Front to back", z:"Side to side", y:"Level" };
   const ft = m => { const i = Math.round(Math.abs(m) / .0254 + 1e-6); return `${Math.floor(i / 12)}′ ${i % 12}″`; }, say = m => { const i = Math.round(Math.abs(m) / .0254); return `${Math.floor(i / 12)} feet ${i % 12} inches`; };
   let H, T, R, D, root, kit = null, ui = null, on = false, raf = 0, saved = null, opener = null;
-  let axis = "x", flat = false, spot = {}, want = 0, shown = null, orbit = {}, sign = 1, seq = 0, sharpId = 0, fine = 0, moving = false, anim = null, items = [], land = [], cut = new Map(), W = 0, HH = 0, worker = null, ready = false;
+  let axis = "x", flat = false, spot = {}, want = 0, shown = null, orbit = {}, sign = 1, turning = false, seq = 0, sharpId = 0, fine = 0, moving = false, anim = null, items = [], land = [], cut = new Map(), W = 0, HH = 0, worker = null, ready = false;
   const api = window.__section = { get on() { return on; }, open, close, need, state:() => ({ axis, at:shown?.at, want, sign, flat, ready, K:shown?.K, sheet:shown?.sheet, orbit:orbit[axis] && { ...orbit[axis] } }), stats:{ caps:[], frames:[], sharp:0 } };
 
   // ---- the house's triangles, once, in the places they are drawn (the bar and grill are slid over while drawing: aSide, aLift)
@@ -89,12 +89,21 @@ void main(){ vec2 h = px * .25; float e = (line(vUv + h) + line(vUv - h) + line(
   }
 
   // ---- where you stand
-  const place = () => { const o = orbit[axis], c = kit.cam; o.el = clamp(o.el, .07, 1.5); if (axis === "y") { const least = (shown?.axis === "y" ? shown.at : want) + 3 - o.t[1]; if (Math.sin(o.el) * o.d < least) o.el = Math.asin(clamp(least / o.d, 0, .998)); }
+  // the half that stays is the same one from wall to wall (Mike 12-31): only Flip changes it. So the camera always keeps to the open side of the cut:
+  // where a slide would carry the cut past it, it swings round just far enough to go on seeing the cut face.
+  const ASIDE = 5;
+  function stand(o, k, s, at) {
+    const r = { az:o.az, el:o.el, d:o.d }; if (k === "y") return r; const i = IX[k], need = ASIDE - s * (at - o.t[i]);      // how far out on the open side it has to be
+    if (need > 0) { r.d = Math.max(r.d, need / .9); r.el = Math.min(r.el, Math.acos(clamp(need / .92 / r.d, 0, 1))); }
+    const q = -need / (Math.cos(r.el) * r.d), g = s * (k === "x" ? Math.sin(r.az) : Math.cos(r.az)), h = Math.max(.25 - Math.abs(g - q), 0) / .25, v = clamp(Math.min(g, q) - h * h * .0625, -1, 1); if (v >= g - 1e-6) return r;      // eased in, no jolt
+    if (k === "x") { const a = Math.asin(s * v); r.az = Math.cos(o.az) < 0 ? Math.PI - a : a; } else { const a = Math.acos(s * v); r.az = Math.sin(o.az) < 0 ? -a : a; } return r;
+  }
+  const place = () => { const base = orbit[axis], c = kit.cam, at0 = shown?.axis === axis ? shown.at : want; base.el = clamp(base.el, .07, 1.5); const o = turning ? base : { ...base, ...stand(base, axis, sign, at0) }; if (axis === "y") { const least = (shown?.axis === "y" ? shown.at : want) + 3 - o.t[1]; if (Math.sin(o.el) * o.d < least) o.el = base.el = Math.asin(clamp(least / o.d, 0, .998)); }
     c.fov = o.fov; c.aspect = W / HH; c.position.set(o.t[0] + Math.cos(o.el) * Math.sin(o.az) * o.d, o.t[1] + Math.sin(o.el) * o.d, o.t[2] + Math.cos(o.el) * Math.cos(o.az) * o.d); c.lookAt(...o.t); c.updateMatrixWorld(true); c.updateProjectionMatrix(); c.projectionMatrix.elements[8] -= .04; c.projectionMatrix.elements[9] -= .13; fit(o, c); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); };
   // the bar stays clear of the picture at every cut: where the kept half would run under it, the picture moves up, and is made smaller if it must be.
   // Worked out at the starting distance, so the wheel still brings you as close as you like.
   function fit(o, c) {
-    const a = shown?.axis || axis, at = shown?.axis === axis ? shown.at : want, i = IX[a], [x0, x1, z0, z1] = D.block, s = a === "y" ? -1 : kit.cam.position.getComponent(i) < at ? 1 : -1, pts = [], P = c.projectionMatrix.elements;
+    const a = shown?.axis || axis, at = shown?.axis === axis ? shown.at : want, i = IX[a], [x0, x1, z0, z1] = D.block, s = a === "y" ? -1 : sign, pts = [], P = c.projectionMatrix.elements;
     const lo = [x0, D.bottom, z0], hi = [x1, D.bottom, z1], keep = p => { const q = p.slice(); if (s > 0 ? q[i] < at : q[i] > at) q[i] = at; return q; };
     for (const x of [lo[0], hi[0]]) for (const z of [lo[2], hi[2]]) pts.push([keep([x, D.bottom, z]), 0]);
     for (const p of D.tall || []) if (a === "y" ? true : s > 0 ? p[i] >= at : p[i] <= at) pts.push([keep(p), 1]);
@@ -104,7 +113,7 @@ void main(){ vec2 h = px * .25; float e = (line(vUv + h) + line(vUv - h) + line(
     const B = 1 - 2 * (HH - 84) / HH, U = 1 - 2 * 20 / HH, k = Math.min(1, (U - B) / (top - low)), mv = clamp(.13, B - k * low, Math.max(B - k * low, U - k * top)); P[0] *= k; P[5] *= k; P[9] = -mv;
   }
   const normal = () => shown.axis === "y" ? new T.Vector3(0, -1, 0) : new T.Vector3().setComponent(IX[shown.axis], sign);
-  function side() { if (axis === "y") return -1; const p = kit.cam.position.getComponent(IX[axis]) - (shown?.axis === axis ? shown.at : want); return Math.abs(p) < .4 ? sign : p < 0 ? 1 : -1; }
+  const past = () => kit.cam.position.getComponent(IX[axis]) - (shown?.axis === axis ? shown.at : want);      // which side of the cut the camera is on, and how far
   function flatFrame() {      // straight on: the house as large as the window allows between the title and the bar
     const s = shown.sheet, lv = shown.level, [x0, x1, z0, z1] = D.block, c = kit.sheet, n = normal(), mir = shown.axis === "x" ? n.x < 0 : shown.axis === "z" ? n.z > 0 : false; let sc, midU, midV;
     if (lv) { sc = Math.min((HH - 150) / (z1 - z0), (W - 120) / (x1 - x0)); midU = (x0 + x1) / 2; midV = (z0 + z1) / 2 + 28 / sc; }
@@ -122,7 +131,7 @@ void main(){ vec2 h = px * .25; float e = (line(vUv + h) + line(vUv - h) + line(
   function draw() {
     const t0 = performance.now(), quick = moving || !!anim, dpr = Math.min(devicePixelRatio, 2), pr = !quick && fine ? Math.min(2, dpr * 1.6) : dpr;
     W = innerWidth; HH = innerHeight; if (R.getPixelRatio() !== pr) R.setPixelRatio(pr); const cv = R.domElement; if (cv.width !== Math.floor(W * pr) || cv.height !== Math.floor(HH * pr)) R.setSize(W, HH, false);
-    place(); const was = sign; sign = side(); if (was !== sign && shown.axis !== "y") whole(), later();
+    place(); if (turning) { const p = past(); if (Math.abs(p) < .5) return; const now = p < 0 ? 1 : -1; if (now !== sign) { sign = now; whole(); place(); } }      // halfway through a Flip: edge on there is nothing to draw, so the last picture stays
     const n = normal(), i = IX[shown.axis], at = shown.at, keep = it => n.getComponent(i) > 0 ? it.box.max.getComponent(i) > at : it.box.min.getComponent(i) < at, gone = it => n.getComponent(i) > 0 ? it.box.min.getComponent(i) < at : it.box.max.getComponent(i) > at;
     if (flat) flatFrame(); const cam = flat ? kit.sheet : kit.cam, s = H.scene, bg = s.background, fog = s.fog, ac = R.autoClear, cc = R.getClearColor(new T.Color()), ca = R.getClearAlpha(); s.fog = null;
     const ghosts = !flat; let bands = [];
@@ -143,17 +152,24 @@ void main(){ vec2 h = px * .25; float e = (line(vUv + h) + line(vUv - h) + line(
   function whole() { for (const [m, c] of cut) { if (c.on && m.geometry.index === c.own) { m.geometry.setIndex(c.index); m.geometry.setDrawRange(c.range.start, c.range.count); } c.on = false; } }      // only our own index is ever taken off: a part that has been given a new one meanwhile (a door, a drawer) keeps it
   function put(r) {
     if (!on || r.axis !== axis) { r.bmp.close(); return; } if (r.K > ROUGH && r.id !== sharpId || r.K <= ROUGH && shown?.K > ROUGH && shown.axis === axis && r.id < sharpId) { r.bmp.close(); return; }
+    if (r.axis !== "y" && r.K > ROUGH && r.sign !== sign) { r.bmp.close(); return; }      // worked out for the other half, before a Flip
     whole(); if (r.keep) for (const { mesh, list } of r.keep) { const it = items.find(i => i.m.id === mesh); if (!it) continue; const m = it.m; const now = m.geometry.index; if (!now || list.some(t => t * 3 + 2 >= now.count)) continue; let c = cut.get(m); if (!c || c.own.count !== now.count) cut.set(m, c = { own:new T.BufferAttribute(new Uint32Array(now.count), 1), on:false }); c.index = now; c.range = { ...m.geometry.drawRange }; const a = c.own.array, I = c.index.array; for (let j = 0; j < list.length; j++) { const t = list[j] * 3; a[j * 3] = I[t]; a[j * 3 + 1] = I[t + 1]; a[j * 3 + 2] = I[t + 2]; } c.own.needsUpdate = true; m.geometry.setIndex(c.own); m.geometry.setDrawRange(0, list.length * 3); c.on = true; }
     for (const m of [...kit.over.children]) scrap(m); kit.over.add(quad(r, r.axis, r.at)); const had = shown; shown = { ...r, bmp:null, keep:null, sheet:r.sheet || (had?.axis === r.axis ? had.sheet : null) };
     const [a, b, y0, y1] = plane(), p = (u, v) => r.axis === "x" ? [r.at, v, u] : r.axis === "z" ? [u, v, r.at] : [u, r.at, v]; kit.corners = [p(a, y0), p(b, y0), p(b, y1), p(a, y1)]; kit.tintM.geometry.dispose(); const g = kit.tintM.geometry = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(kit.corners.flat()), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     if (r.K > ROUGH) { fine = 1; api.stats.sharp = performance.now() - api.stats.t0; } else { api.stats.caps.push([performance.now(), r.ms]); if (api.stats.caps.length > 400) api.stats.caps.shift(); } if (!ready) { ready = true; ui.root.classList.add("ready"); } need();
   }
   const plane = () => { const [x0, x1, z0, z1] = D.block; return axis === "y" ? [x0 - .5, x1 + .5, z0 - .5, z1 + .5] : [(axis === "x" ? z0 : x0) - .5, (axis === "x" ? z1 : x1) + .5, D.bottom - .2, D.top]; };
+  const settle = () => { if (turning) { const f = anim?.end; anim = null; turning = false; f?.(); } };
   function setAt(v, live) { want = clamp(v, ...D.range[axis]); spot[axis] = want; tag(); if (live) ask(ROUGH); else later(0); }
   function glide(v) { const a = want, b = clamp(v, ...D.range[axis]); if (calm() || Math.abs(a - b) < .05) return setAt(b); fine = 0; anim = { t0:performance.now(), ms:clamp(Math.abs(a - b) * 160, 260, 700), step:e => setAt(a + (b - a) * e, true), end:() => setAt(b) }; need(); }
-  function turn(k) { if (axis === k) return; anim = null; whole(); axis = k; want = spot[k]; ui.hold = null; sign = k === "y" ? -1 : sign; fine = 0; place(); sign = side(); ask(ROUGH); later(60); buttons(); tag(); }
-  function flip() { if (axis === "y") return; const o = orbit[axis], from = o.az, to = axis === "x" ? -from : Math.PI - from; let d = to - from; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const end = () => { o.az = to; later(0); need(); }; if (calm() || flat) { end(); return; } fine = 0; anim = { t0:performance.now(), ms:900, step:e => { o.az = from + d * e; }, end }; need(); }
-  function straight(v) { flat = v; anim = null; ui.root.classList.toggle("flat", flat); buttons(); tag(); need(); }
+  const halves = {}, faces = k => { if (halves[k]) return halves[k]; const o = orbit[k], c = o.t[IX[k]] + Math.cos(o.el) * (k === "x" ? Math.sin(o.az) : Math.cos(o.az)) * o.d; return halves[k] = c < spot[k] ? 1 : -1; };      // the half that stays, for each direction
+  function turn(k) { if (axis === k) return; settle(); anim = null; whole(); axis = k; want = spot[k]; ui.hold = null; turning = false; fine = 0; sign = k === "y" ? -1 : faces(k); ask(ROUGH); later(60); buttons(); tag(); }
+  function flip() {
+    if (axis === "y" || turning) return; anim = null; const o = orbit[axis], k = axis, S = -sign, a = stand(o, k, sign, want), b = stand({ ...o, az:k === "x" ? -a.az : Math.PI - a.az }, k, S, want); let d = b.az - a.az; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    const end = () => { turning = false; Object.assign(o, { az:b.az, el:b.el, d:b.d }); sign = halves[k] = S; whole(); ask(ROUGH); later(0); need(); }; if (calm() || flat) { end(); return; }
+    fine = 0; turning = true; anim = { t0:performance.now(), ms:900, step:e => { o.az = a.az + d * e; o.el = a.el + (b.el - a.el) * e; o.d = a.d + (b.d - a.d) * e; }, end }; need();
+  }
+  function straight(v) { settle(); flat = v; anim = null; ui.root.classList.toggle("flat", flat); buttons(); tag(); need(); }
 
   // ---- words, handle and bar
   function tag() {
@@ -195,12 +211,12 @@ void main(){ vec2 h = px * .25; float e = (line(vUv + h) + line(vUv - h) + line(
       <div class="sxb" role="group" aria-label="Cross section controls"><span>Click where to cut</span>${AXES.map(a => `<button type="button" data-axis="${a}">${NAME[a]}</button>`).join("")}<i></i><button type="button" class="sxf">Flip</button><button type="button" class="sxo">Straight on</button><button type="button" class="done">Done</button></div>`;
     document.body.append(r); r.addEventListener("keydown", e => e.stopPropagation()); const q = s => r.querySelector(s); ui = { root:r, svg:q("svg"), hit:q(".sxhit"), grip:q(".sxg"), pill:q(".sxt"), arrow:q(".sxa"), num:q(".sxt b"), note:q(".sxt span"), sub:q(".sxs"), dirs:[...r.querySelectorAll("[data-axis]")], flip:q(".sxf"), flat:q(".sxo"), dir:[1, 0] }; q("h1").textContent = H.P.clean?.title || H.P.name;
     q(".sxb").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.axis) turn(b.dataset.axis); else if (b === ui.flip) flip(); else if (b === ui.flat) straight(!flat); else close(); });
-    let g = null; ui.grip.addEventListener("pointerdown", e => { if (e.button || !shown) return; e.preventDefault(); ui.grip.focus({ focusVisible:false }); ui.grip.setPointerCapture(e.pointerId); anim = null; whole(); g = { x:e.clientX, y:e.clientY, at:want, d:ui.dir.slice() }; moving = ui.slide = true; fine = 0; clearTimeout(rest); r.classList.add("drag"); });
+    let g = null; ui.grip.addEventListener("pointerdown", e => { if (e.button || !shown) return; e.preventDefault(); ui.grip.focus({ focusVisible:false }); ui.grip.setPointerCapture(e.pointerId); settle(); anim = null; whole(); g = { x:e.clientX, y:e.clientY, at:want, d:ui.dir.slice() }; moving = ui.slide = true; fine = 0; clearTimeout(rest); r.classList.add("drag"); });
     ui.grip.addEventListener("pointermove", e => { if (!g) return; const [a, b] = g.d, l = Math.max(a * a + b * b, 144); setAt(g.at + ((e.clientX - g.x) * a + (e.clientY - g.y) * b) / l, true); });
     const drop = () => { if (!g) return; g = null; moving = ui.slide = false; r.classList.remove("drag"); later(0); }; ui.grip.addEventListener("pointerup", drop); ui.grip.addEventListener("pointercancel", drop); ui.grip.addEventListener("lostpointercapture", drop);
-    ui.grip.addEventListener("keydown", e => { const st = e.shiftKey ? .5 : .1, [a, b] = D.range[axis], v = { ArrowRight:want + st, ArrowUp:want + st, ArrowLeft:want - st, ArrowDown:want - st, PageUp:want + 1, PageDown:want - 1, Home:a, End:b }[e.key]; if (v === undefined) return; e.preventDefault(); e.stopPropagation(); anim = null; setAt(v, true); later(350); });
-    let h = null; ui.hit.addEventListener("pointerdown", e => { if (e.button || !shown) return; h = { x:e.clientX, y:e.clientY, az:orbit[axis].az, el:orbit[axis].el, far:0 }; ui.hit.setPointerCapture(e.pointerId); });
-    ui.hit.addEventListener("pointermove", e => { if (!h) return; const dx = e.clientX - h.x, dy = e.clientY - h.y; h.far = Math.max(h.far, Math.hypot(dx, dy)); if (h.far < 5 || flat) return; if (!moving) { moving = true; anim = null; clearTimeout(rest); r.classList.add("drag"); } const o = orbit[axis]; o.az = h.az - dx * .006; o.el = h.el + dy * .005; need(); });
+    ui.grip.addEventListener("keydown", e => { const st = e.shiftKey ? .5 : .1, [a, b] = D.range[axis], v = { ArrowRight:want + st, ArrowUp:want + st, ArrowLeft:want - st, ArrowDown:want - st, PageUp:want + 1, PageDown:want - 1, Home:a, End:b }[e.key]; if (v === undefined) return; e.preventDefault(); e.stopPropagation(); settle(); anim = null; setAt(v, true); later(350); });
+    let h = null; ui.hit.addEventListener("pointerdown", e => { if (e.button || !shown || turning) return; h = { x:e.clientX, y:e.clientY, px:e.clientX, py:e.clientY, far:0 }; ui.hit.setPointerCapture(e.pointerId); });
+    ui.hit.addEventListener("pointermove", e => { if (!h) return; const dx = e.clientX - h.x, dy = e.clientY - h.y; h.far = Math.max(h.far, Math.hypot(dx, dy)); if (h.far < 5 || flat) return; if (!moving) { moving = true; anim = null; clearTimeout(rest); r.classList.add("drag"); } const o = orbit[axis], b = stand(o, axis, sign, shown.at); o.az = b.az - clamp((e.clientX - h.px) * .006, -.3, .3); o.el = clamp(b.el + (e.clientY - h.py) * .005, .07, 1.5); h.px = e.clientX; h.py = e.clientY; o.az = stand(o, axis, sign, shown.at).az; need(); });
     const up = e => { if (!h) return; const click = h.far < 5 && e.type === "pointerup"; h = null; if (moving) { moving = false; r.classList.remove("drag"); need(); later(80); } else if (click && !flat) pick(e.clientX, e.clientY); }; ui.hit.addEventListener("pointerup", up); ui.hit.addEventListener("pointercancel", up);
     ui.hit.addEventListener("wheel", e => { e.preventDefault(); if (flat || !shown) return; const o = orbit[axis]; o.d = clamp(o.d * Math.exp(e.deltaY * .0011), 12, 62); need(); }, { passive:false });
     addEventListener("keydown", key, true); addEventListener("resize", need); document.addEventListener("pointerlockchange", free);
@@ -221,9 +237,9 @@ void main(){ vec2 h = px * .25; float e = (line(vUv + h) + line(vUv - h) + line(
     if (apart && !waiting) { H.setExplode(false); waiting = setTimeout(() => open(waiting), 1700); return; }       // pulled apart: let the house come together first
     waiting = 0; if (H.tour?.on) H.stopTour(); free();
     const s = H.state, z = H.light.zoneOn.value; saved = { plan, state:structuredClone(Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== "function"))), zone:z.clone(), k:H.painted.k, up:H.paintU.uPaint.value, uo:H.paintU.uOpen.value, ctl:H.controls.enabled, pr:R.getPixelRatio(), slider:$("#time")?.value };
-    on = true; ready = false; shown = null; flat = false; moving = false; anim = null; axis = D.start.dir; spot = { ...D.start.at }; want = spot[axis]; sign = 1; fine = 0; W = innerWidth; HH = innerHeight; cut = new Map(); api.stats.caps = []; api.stats.frames = [];
+    on = true; ready = false; shown = null; flat = false; moving = false; anim = null; axis = D.start.dir; spot = { ...D.start.at }; want = spot[axis]; turning = false; for (const k in halves) delete halves[k]; fine = 0; W = innerWidth; HH = innerHeight; cut = new Map(); api.stats.caps = []; api.stats.frames = [];
     for (const a of AXES) { const v = D.views[a], d = v.pos.map((p, i) => p - v.tgt[i]), l = Math.hypot(...d); orbit[a] = { t:v.tgt.slice(), d:l, d0:l, az:Math.atan2(d[0], d[2]), el:Math.asin(d[1] / l), fov:v.fov }; }
-    document.body.classList.add("sectioning"); face(); buttons(); tag(); H.controls.enabled = false;
+    sign = axis === "y" ? -1 : faces(axis); document.body.classList.add("sectioning"); face(); buttons(); tag(); H.controls.enabled = false;
     setTimeout(() => { if (!on) return; const t = performance.now();      // the words are up before the work starts
       Object.assign(s, { level:"whole", back:true, roof:true, trees:true, walk:false, doorsOpen:false, clock:D.clock }); for (const k in s.lights) s.lights[k] = true; z.set(1, 1, 1, 1); const k = H.painted.on ? 1 : 0; H.painted.k = k; H.paintU.uPaint.value = k; H.sync(); H.paintU.uOpen.value = 0;
       build(); H.scene.updateMatrixWorld(true); extras(); const [groups, move] = gather(); dress(); for (const it of items) if (!it.off && it.clear && it.m.material.depthWrite === false && it.m.material.isMeshBasicMaterial) { (kit.glass ||= new Set()).add(it.m.material); it.m.material.depthWrite = true; }

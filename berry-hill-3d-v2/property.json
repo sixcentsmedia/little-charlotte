@@ -2148,32 +2148,8 @@
    ],
    60
   ],
-  "dock-6.jpg": [
-   [
-    -32,
-    -12.6,
-    -64
-   ],
-   [
-    -21,
-    -11.5,
-    -49
-   ],
-   50
-  ],
-  "dock-5.jpg": [
-   [
-    -38,
-    -11,
-    -60
-   ],
-   [
-    -21,
-    -12,
-    -49
-   ],
-   50
-  ],
+  "dock-6.jpg": [[-36.66, -11.48, -43.98], [-21.75, -11.43, -51.91], 47.7],
+  "dock-5.jpg": [[-11.58, -10.92, -61.36], [-21.72, -11.65, -51.23], 52.1],
   "dock-10.jpg": [
    [
     -14,
@@ -2187,32 +2163,8 @@
    ],
    60
   ],
-  "dock-7.jpg": [
-   [
-    -20,
-    -12.5,
-    -70
-   ],
-   [
-    -21,
-    -11.8,
-    -49
-   ],
-   50
-  ],
-  "dock-8.jpg": [
-   [
-    -12,
-    -12.5,
-    -68
-   ],
-   [
-    -21,
-    -11.8,
-    -49
-   ],
-   50
-  ],
+  "dock-7.jpg": [[-32.66, -11.24, -63.93], [-20.77, -10.22, -50.81], 50.9],
+  "dock-8.jpg": [[-26.99, -11.55, -65.18], [-21.46, -10.96, -50.35], 49.3],
   "dock-3.jpg": [
    [
     -45,
@@ -2252,97 +2204,13 @@
    ],
    70
   ],
-  "dock-2.jpg": [
-   [
-    -12,
-    -12.2,
-    -56
-   ],
-   [
-    -22,
-    -12.5,
-    -48
-   ],
-   60
-  ],
-  "dock-17.jpg": [
-   [
-    -17.5,
-    -12,
-    -52
-   ],
-   [
-    -24,
-    -12.8,
-    -47
-   ],
-   68
-  ],
-  "dock-14.jpg": [
-   [
-    -21,
-    -12,
-    -47
-   ],
-   [
-    -21,
-    -12.8,
-    -56
-   ],
-   68
-  ],
-  "dock-11.jpg": [
-   [
-    -24,
-    -12,
-    -46.5
-   ],
-   [
-    -25,
-    -13,
-    -56
-   ],
-   68
-  ],
-  "dock-12.jpg": [
-   [
-    -18,
-    -12,
-    -53
-   ],
-   [
-    -8,
-    -13,
-    -68
-   ],
-   60
-  ],
-  "dock-16.jpg": [
-   [
-    -21,
-    -12,
-    -51
-   ],
-   [
-    -21,
-    -12.8,
-    -70
-   ],
-   60
-  ],
-  "dock-4.jpg": [
-   [
-    -8,
-    -12.6,
-    -62
-   ],
-   [
-    -22,
-    -11.5,
-    -49
-   ],
-   50
-  ],
+  "dock-2.jpg": [[-9.6, -11.4, -48.2], [-18.2, -11.95, -53.2], 44],
+  "dock-17.jpg": [[-16.6, -11.65, -54.9], [-21, -12.35, -48.2], 68, true],
+  "dock-14.jpg": [[-18.6, -11.75, -48.9], [-18.3, -12.35, -56], 68, true],
+  "dock-11.jpg": [[-21.9, -11.7, -46], [-25.6, -12.35, -53], 68, true],
+  "dock-12.jpg": [[-27.8, -11.6, -54.7], [-36, -12.9, -63], 62, true],
+  "dock-16.jpg": [[-17.9, -11.7, -52.6], [-17.7, -12.5, -62], 60, true],
+  "dock-4.jpg": [[10.0, -6.55, -56.54], [-21.31, -11.36, -53.89], 32.4],
   "basement-bedroom-2-view-1.jpg": [
    [
     -1.2,
@@ -2436,26 +2304,26 @@
   "say": "{Property}, Norwood, NC. Built in {Built}, offered at {Price}.",
   "rows": [["Bedrooms", "Bedrooms"], ["Baths", "Baths", "sub"], ["Lot", "Acres on the water"]],
   "floors": {
-   "up": {"tab": "Upstairs", "title": "Upstairs", "count": "rooms on this floor", "view": [[0, 21, 25], [0, 0.6, 2.6]], "rooms": [
-    {"name": "Loft bedroom", "size": "15′ 11″ × 12′ 6″", "go": "primary-1.jpg"},
-    {"name": "Loft bath", "size": "7′ 6″ × 8′ 3″", "cam": [[2.95, 4.6, 1.6], [4.8, 3.6, 1.9], 75, true]}]},
-   "main": {"tab": "Main", "title": "Main floor", "count": "spaces on this floor", "view": [[0, 21.5, 25.5], [0, 2.4, -0.4]], "rooms": [
-    {"name": "Living room", "size": "23′ 6″ × 18′ 10″", "go": "living-room-7.jpg"},
-    {"name": "Kitchen", "size": "10′ 11″ × 18′ 10″", "go": "kitchen-1.jpg"},
-    {"name": "Primary bedroom", "size": "14′ 9″ × 13′ 4″", "go": "br-1-view-1.jpg"},
-    {"name": "Main bath", "size": "8′ 4″ × 13′ 4″", "cam": [[-0.4, 1.6, 4.2], [-1.7, 1.0, 1.4], 68, true]},
-    {"name": "Entry hall", "size": "3′ 9″ × 13′ 3″", "go": "entry.jpg"},
-    {"name": "Half bath", "size": "3′ 2″ × 5′ 6″", "go": "half-bath.jpg"},
-    {"name": "Lake porch", "size": "43′ 8″ × 8′ 7″", "go": "porch-1.jpg"}]},
-   "lower": {"tab": "Lower", "title": "Lower level", "count": "rooms on this floor", "view": [[0, 22, 21], [0, 2, -3.4]], "rooms": [
-    {"name": "Den", "size": "22′ 10″ × 18′ 0″", "go": "basement-living-2.jpg"},
-    {"name": "Bunk room", "size": "15′ 0″ × 18′ 0″", "go": "basement-bedroom-2-view-1.jpg"},
-    {"name": "Lower bedroom", "size": "13′ 0″ × 13′ 0″", "go": "basement-bedroom.jpg"},
-    {"name": "Lower bath", "size": "8′ 10″ × 8′ 9″", "go": "basement-bath-1.jpg"},
-    {"name": "Laundry", "size": "5′ 9″ × 13′ 0″", "go": "laundry.jpg"}]},
-   "pavilion": {"tab": "Pavilion", "title": "Pavilion", "count": "outdoor spaces", "rooms": [
-    {"name": "Pavilion", "size": "28′ 4″ × 25′ 1″", "floor": true},
-    {"name": "Outdoor kitchen", "size": "7′ 3″ × 11′ 10″", "go": "bar-1.jpg"}]}
+   "up": {"tab": "Upstairs", "title": "Upstairs", "floorY": 2.9, "count": "rooms on this floor", "view": [[0, 21, 25], [0, 0.6, 2.6]], "rooms": [
+    {"name": "Loft bedroom", "size": "15′ 11″ × 12′ 6″", "area": [-1.25, 0.49, 2.6, 3.96], "go": "primary-1.jpg"},
+    {"name": "Loft bath", "size": "7′ 6″ × 8′ 3″", "area": [2.72, 0.49, 4.92, 3.96], "cam": [[2.95, 4.6, 1.6], [4.8, 3.6, 1.9], 75, true]}]},
+   "main": {"tab": "Main", "title": "Main floor", "floorY": 0, "count": "spaces on this floor", "view": [[0, 21.5, 25.5], [0, 2.4, -0.4]], "rooms": [
+    {"name": "Living room", "size": "23′ 6″ × 18′ 10″", "area": [-2.35, -5.4, 5.9, 0.38], "go": "living-room-7.jpg"},
+    {"name": "Kitchen", "size": "10′ 11″ × 18′ 10″", "area": [-5.7, -5.4, -2.42, 0.38], "go": "kitchen-1.jpg"},
+    {"name": "Primary bedroom", "size": "14′ 9″ × 13′ 4″", "area": [0.42, 0.49, 4.92, 4.57], "go": "br-1-view-1.jpg"},
+    {"name": "Main bath", "size": "8′ 4″ × 13′ 4″", "area": [-2.23, 0.5, 0.3, 4.57], "cam": [[-0.4, 1.6, 4.2], [-1.7, 1.0, 1.4], 68, true]},
+    {"name": "Entry hall", "size": "3′ 9″ × 13′ 3″", "area": [-3.5, 0.5, -2.34, 4.57], "go": "entry.jpg"},
+    {"name": "Half bath", "size": "3′ 2″ × 5′ 6″", "area": [-4.6, 0.5, -3.6, 2.85], "go": "half-bath.jpg"},
+    {"name": "Lake porch", "size": "43′ 8″ × 8′ 7″", "area": [-7.2, -8.25, 6.1, -5.62], "go": "porch-1.jpg"}]},
+   "lower": {"tab": "Lower", "title": "Lower level", "floorY": -3, "count": "rooms on this floor", "view": [[0, 22, 21], [0, 2, -3.4]], "rooms": [
+    {"name": "Den", "size": "22′ 10″ × 18′ 0″", "area": [-0.9, -5.35, 5.84, 0.15], "go": "basement-living-2.jpg"},
+    {"name": "Bunk room", "size": "15′ 0″ × 18′ 0″", "area": [-5.5, -5.35, -1.0, 0.15], "go": "basement-bedroom-2-view-1.jpg"},
+    {"name": "Lower bedroom", "size": "13′ 0″ × 13′ 0″", "area": [0.8, 0.24, 4.8, 4.4], "go": "basement-bedroom.jpg"},
+    {"name": "Lower bath", "size": "8′ 10″ × 8′ 9″", "area": [-2.51, 1.51, 0.14, 4.37], "go": "basement-bath-1.jpg"},
+    {"name": "Laundry", "size": "5′ 9″ × 13′ 0″", "area": [-4.4, 0.23, -2.66, 4.38], "go": "laundry.jpg"}]},
+   "pavilion": {"tab": "Pavilion", "title": "Pavilion", "floorY": -0.38, "count": "outdoor spaces", "rooms": [
+    {"name": "Pavilion", "size": "28′ 4″ × 25′ 1″", "area": [8.83, 9.23, 17.47, 16.87], "floor": true},
+    {"name": "Outdoor kitchen", "size": "7′ 3″ × 11′ 10″", "area": [15.2, 9.85, 17.41, 13.46], "go": "bar-1.jpg"}]}
   }
  },
   "section": {
@@ -2469,7 +2337,7 @@
     "backs": [{"part": "fl_stuff_door", "box": [-4.75, -3.4, -0.05, 2.4, 0.3, 0.412], "mirror": 0.4125}],
     "thin": 0.19,
     "clock": 690,
-    "range": {"x": [-5.62, 5.9], "z": [-8.2, 6.4], "y": [-2.8, 7.3]},
+    "range": {"x": [-7.3, 7.2], "z": [-8.9, 8.1], "y": [-2.8, 8.2]},
     "start": {"dir": "x", "at": {"x": 0.2, "z": 0.1, "y": 1.4}},
     "walls": {"x": {"at": -5.8706, "name": "the kitchen wall"}, "z": {"at": -5.5642, "name": "the lake wall"}, "y": {"at": 0, "name": "the main floor"}},
     "sides": {"x": ["Kitchen side", "Fireplace side"], "z": ["Lake side", "Front door side"]},
