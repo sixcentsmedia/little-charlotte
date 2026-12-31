@@ -397,7 +397,7 @@
   <div id="levels"></div>
 </nav>
 <main class="card stage">
-  <div class="tabs" role="tablist" aria-label="Show"><button role="tab" id="tabModel" aria-selected="true" aria-controls="modelPane">3D model</button><button role="tab" id="tabTour" aria-selected="false" aria-controls="tourPane" hidden>Zillow 3D tour</button><button role="tab" id="tabPhotos" aria-selected="false" aria-controls="photosPane" hidden>Photos</button><button role="tab" id="tabVideos" aria-selected="false" aria-controls="videosPane" hidden>Videos</button><button role="tab" id="tabList" aria-selected="false" aria-controls="listPane" hidden>Listing details</button><a class="ext" id="listingLink" target="_blank" rel="noopener" hidden>See it on Zillow ↗</a></div>
+  <div class="tabs" role="tablist" aria-label="Show"><button role="tab" id="tabModel" aria-selected="true" aria-controls="modelPane">3D model</button><button role="tab" id="tabPlan" aria-selected="false" aria-controls="planPane" disabled>Floor plan</button><button role="tab" id="tabTour" aria-selected="false" aria-controls="tourPane" hidden>Zillow 3D tour</button><button role="tab" id="tabPhotos" aria-selected="false" aria-controls="photosPane" hidden>Photos</button><button role="tab" id="tabVideos" aria-selected="false" aria-controls="videosPane" hidden>Videos</button><button role="tab" id="tabList" aria-selected="false" aria-controls="listPane" hidden>Listing details</button><a class="ext" id="listingLink" target="_blank" rel="noopener" hidden>See it on Zillow ↗</a></div>
   <div class="tools" role="toolbar" aria-label="View">
     <span class="tgrp move"><span class="lab">Move</span><button class="pill" id="flyBtn" aria-pressed="true">Fly around</button><button class="pill" id="walkBtn" aria-pressed="false">Walk inside</button><button class="pill" id="camBtn" disabled>Grab your camera</button></span>
     <span class="tgrp open flyonly"><span class="lab">Open up</span><select id="levelSel" aria-label="Level"></select><button class="pill" id="explodeBtn" aria-pressed="false">Explode</button><button class="pill sw" id="roof" aria-pressed="true">Roof</button><button class="pill sw" id="back" aria-pressed="true">Back wall</button></span>
@@ -415,6 +415,7 @@
       <dl class="walk"><dt>Click</dt><dd>Takes hold of the mouse</dd><dt>Mouse</dt><dd>Look around</dd><dt><kbd>R</kbd> <kbd>F</kbd></dt><dd>Look up, look down</dd><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. The arrow keys work too</dd><dt><kbd>Shift</kbd></dt><dd>Walk faster</dd><dt><kbd>Esc</kbd></dt><dd>Frees the mouse. Press again to fly</dd></dl>
     </section>
     <div class="dip" id="dip"></div>
+    <div class="planpane" id="planPane" role="tabpanel" hidden></div>
     <button type="button" class="doorbtn" id="doorBtn" hidden>Close door</button>
     <button type="button" class="lensbtn" id="lensBtn" hidden aria-label="Look through the lens: pick up the camera and take your own photos"><span class="cam"><img src="assets/ui/camera-lens.webp" alt="" width="300" height="246"><span class="glass"><canvas width="120" height="120"></canvas></span></span><span class="txt"><b>Look through<br>the lens</b><small>Take your own photos of the house</small><i>Pick it up</i></span></button>
     <div class="loading busy" id="loading" role="status"><span class="msg" style="--p:0px"><b class="fill"></b><em>We have a lot to unpack here, thank you for your patience</em><em class="ink" aria-hidden="true">We have a lot to unpack here, thank you for your patience</em></span></div>
@@ -465,14 +466,19 @@ wind.strength.value = 0;      // trees stand still for now (Mike 12-15: too slow
 import { buildSurroundings } from "./surroundings.js";
 import { buildWings } from "./wings.js";
 import { buildFires } from "./fire.js";
-import { buildBed, buildBeds, sharpenAll } from "./bed.js?v=59";
+import { buildBed, buildBeds, sharpenAll } from "./bed.js?v=60";
 import { fixEntry, shutEntry, tuckEntry } from "./entryfix.js?v=15";
 import { hollowLift, fillHollow, walkHollow } from "./hollow.js?v=1";
+import { trimChimney } from "./chimney.js?v=4";      // 12-27: the chimney over the hearth reaches the ceiling, and the outside one starts there
 import { buildPorch, walkPorch } from "./porch.js?v=1";
-import { buildCamera } from "./camera.js?v=13";
-import { buildWaypoints } from "./waypoints.js?v=9";      // Build a Moment (Mike 12-23), this PC only
+import { buildCamera } from "./camera.js?v=14";
+import { buildWaypoints } from "./waypoints.js?v=10";      // Build a Moment (Mike 12-23), this PC only
 import { buildLaurels } from "./laurel.js?v=1";
-import { buildWater } from "./water.js?v=3";
+import { seaU, SEASON_SURF, dressSeasons, buildSeasons } from "./season.js?v=5";      // 12-31: the season slider
+import { CLOUD_VARS, CLOUD_PAINT, buildWeather } from "./weather.js?v=10";      // 12-31: the five kinds of weather
+import { buildSideBeds } from "./side-beds.js?v=2";      // 12-26: grass mounds, holly and round shrubs by the porch and the drive; ?oldbed shows the earlier ones
+import { buildFrontBed } from "./front-bed.js?v=3";      // 12-26: real maple and shrubs by the front door; ?oldbed shows the earlier ones
+import { buildWater } from "./water.js?v=4";
 import { paintU, PAINT_GLSL, SKY_VARS, PANO_GLSL, SKY_PAINT, pano, buildRocks, paintReady, tagMaterials, tagRooms, MAT_GLSL, ROOM_GLSL, makeFinish, swapLeaves, whenLoaded } from "./painted.js";
 
 // ---- the house's own facts, rooms, lights, views, moments and tour come from its property.json
@@ -538,6 +544,7 @@ function yardWoods(site, root) {
   return out;
 }
 const MORE_GREEN = [[20.6, -9.2, -0.55, 5.6, "understory"], [21.4, -12.6, -0.55, 6.4, "understory"], [20.4, -14.9, -0.55, 4.8, "understory"], [22.3, -15.6, -0.6, 6.9, "understory"], [20.9, -18.2, -0.6, 5.2, "understory"], [24.6, -9.8, -0.55, 7.4, "understory"], [25.2, -13.4, -0.6, 7.0, "understory"], [24.9, -17.6, -0.55, 6.2, "understory"], [27.8, -11.4, -0.5, 7.8, "understory"], [28.2, -15.6, -0.6, 7.4, "understory"], [19.9, -19.6, -0.1, 4.2, "understory"], [23.0, -19.8, 0.3, 5.4, "understory"], [26.4, -7.6, -0.5, 17.5, "tree"], [27.0, -19.2, -0.4, 18.8, "tree"], [29.8, -13.2, -0.5, 20.5, "tree"], [30.6, -9.2, -0.5, 16.8, "tree"], [30.2, -17.4, -0.55, 19.2, "tree"], [-43.98, 43.54, -13.56, 1.13, "understory"], [-44.21, 43.51, -13.55, 1.15, "understory"], [-43.58, 43.52, -13.55, 0.87, "understory"], [-43.3, 43.13, -13.48, 1.3, "understory"], [-43.97, 43.19, -13.49, 1.32, "understory"], [-44.35, 43.34, -13.52, 0.75, "understory"], [-41.3, 43.63, -13.58, 1.33, "understory"], [-41.17, 44.17, -13.68, 1.33, "understory"], [-41.01, 43.02, -13.45, 1.13, "understory"], [-41.31, 43.31, -13.51, 0.73, "understory"], [-41.63, 43.89, -13.63, 1.28, "understory"], [-41.5, 42.91, -13.43, 0.78, "understory"], [-38.76, 43.21, -13.49, 1.33, "understory"], [-39.43, 43.02, -13.45, 1.13, "understory"], [-39.18, 43.29, -13.51, 0.74, "understory"], [-39.09, 43.32, -13.51, 0.81, "understory"], [-38.07, 43.06, -13.46, 1.11, "understory"], [-39.26, 43.23, -13.5, 1.07, "understory"], [-36.71, 43.59, -13.57, 1.19, "understory"], [-36.55, 43.41, -13.53, 1.3, "understory"], [-37.66, 43.78, -13.61, 0.84, "understory"], [-37.59, 43.61, -13.57, 0.7, "understory"], [-37.0, 44.02, -13.65, 1.3, "understory"], [-37.15, 43.72, -13.59, 0.71, "understory"], [-34.4, 43.62, -13.57, 1.27, "understory"], [-35.11, 43.86, -13.62, 0.78, "understory"], [-35.41, 43.55, -13.56, 1.23, "understory"], [-34.7, 43.5, -13.55, 1.21, "understory"], [-35.26, 43.61, -13.57, 1.27, "understory"], [-35.24, 43.32, -13.51, 1.06, "understory"], [-33.76, 43.39, -13.53, 1.27, "understory"], [-33.55, 43.35, -13.52, 0.83, "understory"], [-33.13, 42.92, -13.43, 1.14, "understory"], [-33.0, 43.08, -13.47, 0.91, "understory"], [-33.24, 42.59, -13.37, 1.28, "understory"], [-33.27, 43.27, -13.5, 1.2, "understory"], [-31.38, 44.0, -13.65, 1.01, "understory"], [-30.93, 43.82, -13.61, 1.04, "understory"], [-30.71, 43.25, -13.5, 0.72, "understory"], [-31.71, 42.94, -13.44, 0.72, "understory"], [-31.23, 43.73, -13.6, 1.09, "understory"], [-30.84, 43.59, -13.57, 1.02, "understory"], [-10.31, 43.78, -13.61, 1.26, "understory"], [-10.0, 43.02, -13.45, 1.1, "understory"], [-9.48, 43.59, -13.57, 0.79, "understory"], [-9.63, 43.46, -13.54, 0.94, "understory"], [-10.25, 43.92, -13.63, 1.2, "understory"], [-9.43, 43.44, -13.54, 1.04, "understory"], [-6.94, 43.65, -13.58, 0.71, "understory"], [-7.11, 43.32, -13.51, 1.24, "understory"], [-7.25, 43.73, -13.6, 1.24, "understory"], [-6.73, 43.56, -13.56, 0.76, "understory"], [-7.16, 43.7, -13.59, 1.05, "understory"], [-6.94, 43.66, -13.58, 0.95, "understory"], [-4.71, 43.25, -13.5, 1.21, "understory"], [-4.09, 43.49, -13.55, 0.9, "understory"], [-4.59, 44.44, -13.74, 0.85, "understory"], [-4.2, 43.66, -13.58, 1.02, "understory"], [-4.53, 43.1, -13.47, 1.33, "understory"], [-4.09, 43.37, -13.52, 0.76, "understory"], [-1.58, 43.81, -13.61, 0.77, "understory"], [-1.14, 43.57, -13.56, 1.1, "understory"], [-1.59, 44.13, -13.68, 1.28, "understory"], [-1.34, 43.19, -13.49, 1.03, "understory"], [-1.26, 43.55, -13.56, 0.98, "understory"], [-1.59, 43.7, -13.59, 1.26, "understory"], [2.31, 44.1, -13.67, 1.2, "understory"], [2.29, 43.58, -13.57, 0.74, "understory"], [2.72, 43.33, -13.52, 1.27, "understory"], [2.66, 43.48, -13.55, 0.83, "understory"], [2.73, 43.25, -13.5, 0.9, "understory"], [2.39, 43.02, -13.45, 1.24, "understory"], [5.8, 43.5, -13.55, 0.97, "understory"], [6.22, 44.09, -13.67, 1.22, "understory"], [6.83, 43.1, -13.47, 0.81, "understory"], [5.66, 43.88, -13.63, 1.27, "understory"], [6.2, 43.09, -13.47, 0.81, "understory"], [6.22, 43.16, -13.48, 0.8, "understory"]];      // the woods behind the pavilion (bar-1, entertainment-1) and the light green brush just above the shore rocks (dock-7, dock-8, dock-15)
+let frontBed = null, sideBeds = null, seasons = null, weather = null;
 const LAURELS = [[4.3, -20.9, 0.59, 2.77, 2.35, 0.0, 0], [5.95, -20.65, 0.57, 2.5, 2.2, 0.35, 1], [9.15, -21.1, 0.55, 2.86, 2.4, 0.1, 0], [13.3, -21.7, 0.6, 3.16, 2.4, 0.0, 1], [14.95, -21.75, 0.58, 3.31, 2.4, 0.0, 0], [16.55, -21.3, 0.28, 3.06, 2.45, 0.05, 1], [17.8, -19.5, -0.42, 2.67, 2.4, 0.1, 0], [-9.6, -21.4, 0.68, 2.89, 3.3, 0.75, 1], [-13.4, -20.9, 1.36, 1.07, 1.0, 0.8, 0], [-4.4, -21.3, 0.93, 1.3, 1.15, 0.7, 1], [-1.6, -21.8, 1.29, 1.07, 0.95, 0.7, 0], [-11.64, -19.19, 0.64, 0.28, 0.42, 0.62, 2], [-10.01, -18.89, 0.45, 0.32, 0.53, 0.5, 2], [-7.94, -18.32, 0.4, 0.34, 0.49, 0.56, 2], [-5.7, -19.19, 0.49, 0.36, 0.5, 0.33, 2], [-4.27, -18.18, 0.39, 0.35, 0.47, 0.39, 2], [-1.69, -18.73, 0.44, 0.36, 0.45, 0.21, 2], [0.26, -18.3, 0.39, 0.36, 0.62, 0.54, 2], [2.15, -19.13, 0.48, 0.4, 0.56, 0.65, 2], [4.81, -19.02, 0.46, 0.33, 0.62, 0.68, 2], [6.63, -18.98, 0.46, 0.39, 0.5, 0.47, 2]];      // the laurels beside the pavilion and the shrubs up the drive: [x, y, ground, height, width, colour, shape]
 const BAR_OVER = 1.4;      // the pavilion bar sits against the left posts, as on entertainment-1; it stood in the middle and left half the room at the grill (Mike 12-20)
 const DOCK_UP = .33;      // the dock roof stands 13 in higher, measured against the door on dock-6 (12-20)
@@ -555,6 +562,9 @@ const FS = `precision highp float;
   uniform vec3 sunCol, skyCol, lampTint;
 ${PAINT_GLSL}
   uniform sampler2D tStone;
+  #if !defined(ROOMS) || defined(BED)
+  ${SEASON_SURF}
+  #endif
   #ifdef DETAIL
   ${MAT_HERE}
   #endif
@@ -570,11 +580,26 @@ ${PAINT_GLSL}
   // Real-world surface detail over the baked light (Poly Haven CC0 photos): cedar grain on the siding and timbers,
   // pine-bark litter on the beds, crushed stone along the drive. The baked colour tells wood from stone and dirt from concrete.
   uniform sampler2D tWood, tGravel, tMulch, tShoulder; uniform vec4 shoulderBox; uniform float detailAmt;
+  float gHard = 0.;      // concrete, asphalt and flagstone: snow and fallen leaves lie thinner there (season.js)
   float lum(vec3 v){ return dot(v, vec3(.3, .59, .11)); }
   float grain(sampler2D t, vec2 p){ return lum(texture2D(t, p).rgb) / max(.05, lum(textureLod(t, vec2(.5), 12.).rgb)); }
   float pLift(vec3 w){ float x = w.x, y = -w.z; if (x < -8. || x > .6 || y > -4.9 || y < -10.) return 0.; return .205 * clamp((y + 10.) / 3., 0., 1.) * clamp((x + 8.) / 1.6, 0., 1.) * clamp((.6 - x) / 1.4, 0., 1.) * (y > -5.9 ? clamp(-4.9 - y, 0., 1.) : 1.); }      // porch.js porchLift
+  // 12-27 (Mike: "this doesn't look like the gravel driveway"): crushed blue-grey stone drawn chip by chip, as in the shed photo; an even speckle once a chip is smaller than a dot on the screen.
+  // rnd = one number per chip, solid = 0 in the gaps between chips, near = 1 where the chips can be told apart.
+  float chipLayer(vec2 q, float w, out float rnd, out vec2 off){      // one scatter of angular stones: how far inside a stone this spot is (0 outside)
+    vec2 i = floor(q), f = fract(q); float d1 = 9.; rnd = 0.; off = vec2(0.);
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(float(x), float(y)); float hh = pHash(i + o), a = hh * 6.283; vec2 r = o + .12 + .76 * vec2(hh, pHash(i + o + 17.3)) - f; r = mat2(cos(a), sin(a), -sin(a), cos(a)) * r;
+      float d = (max(abs(r.x) * (.75 + .6 * hh), abs(r.y) * (1.35 - .6 * hh)) * .7 + .3 * length(r)) / (.30 + .24 * fract(hh * 91.7)); if (d < d1) { d1 = d; rnd = hh; off = r; } }
+    return 1. - smoothstep(1. - w * 1.6 - .12, 1., d1); }
+  vec3 chips(vec2 p, float w, out float rnd, out float solid, out float near){      // w = how much ground one dot on the screen covers
+    float ra, rb; vec2 oa, ob; float A = chipLayer(p * 13., w * 13., ra, oa), B = chipLayer(p * 27. + 3.3, w * 27., rb, ob); near = 1. - smoothstep(.022, .07, w);
+    vec3 ca = mix(vec3(.84, .93, 1.10), vec3(1.06, 1.03, .97), fract(ra * 57.31)) * (.70 + .62 * fract(ra * 13.7)) * (1. + .7 * step(.93, fract(ra * 57.31))) * (1. + 1.1 * (oa.x + oa.y * .5)),
+         cb = mix(vec3(.84, .93, 1.10), vec3(1.02, 1., .96), fract(rb * 57.31)) * (.60 + .45 * fract(rb * 13.7));
+    vec3 col = mix(mix(vec3(.80, .86, 1.) * .42, cb, B), ca, A); rnd = A > .5 ? ra : rb; solid = max(A, B);
+    return mix(vec3(.95, .98, 1.04) * .70 * (.88 + .24 * pNoise(p * 4.)), col, near) * (.9 + .2 * pNoise(p * 1.3 + 5.)); }
+  float chipCover(float cov, float rnd, float solid, float near){ return mix(cov, max(smoothstep(.72, .98, cov), step(rnd * .9 + .05, cov) * solid), near); }      // loose stones thin out over the dirt at the edge
   vec3 detail(vec3 c, vec3 b){
-    vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
+    vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); float gw = fwidth(vW.x) + fwidth(vW.z);
     float rg = b.r / max(b.g, .004), rb = b.r / max(b.b, .004);
     #ifdef WOOD
     float wood = (1. - smoothstep(.3, .5, abs(n.y))) * smoothstep(1.22, 1.42, rg) * smoothstep(1.5, 1.9, rb) * detailAmt;
@@ -594,6 +619,7 @@ ${PAINT_GLSL}
     float bed = step(4.5, vW.z) * step(vW.z, 9.09) * step(-8.7, vW.x) * step(vW.x, 8.7) * step(-.8, vW.y - pLift(vW)) * step(vW.y - pLift(vW), -.3);      // in front of the house: the walk is concrete, the rest is bark mulch (front-of-house-1, 2, 5, 6; Mike 12-20)
     if (bed > .5) { conc = level * step(vW.z > 8.24 ? -4.8 : -3.91, vW.x) * step(vW.x, -2.195) * step(-.3525, vW.y - pLift(vW)); bed = step(vW.y - pLift(vW), -.362) * step(.8, abs(n.y)); }
     if (slab > .5) { conc = 1.; bed = 0.; }
+    gHard = conc;
     c *= mix(1., .42, conc) * (vMid < -9.5 ? 1. : vMid < -2.5 ? .55 : vMid < -1.5 ? 1.32 : 1.);      // curb and edging: shaded side, pale top
     if (uPaint > .001) c = mix(c, lum(c) * vec3(.925, 1., 1.09) * (1. + (pNoise(vW.xz * 1.1) - .5) * .14 + (pNoise(vW.xz * 4.7) - .5) * .08), conc * uPaint * .9);      // 12-21: the painted concrete is the same smooth blue-grey as the photos (aerial-10, -12, -13), not warm and pebbly
     if (uPaint < .999) {
@@ -606,7 +632,7 @@ ${PAINT_GLSL}
       vec3 tc = texture2D(tMulch, q / 1.7).rgb; tc /= max(.05, lum(tc)); float nl = 1. - smoothstep(4., 13., dc);      // 12-21 (Mike: the mulch looked unreal): the straw's own colour, a tan brown, and the leaf dabs only up close, where they don't read as a grid
       vec3 nat = mix(vec3(.228, .178, .138), vec3(.318, .258, .204), big) * mix(vec3(1.), tc, .6) * pow(lf, 1.7) * (.84 + .32 * pNoise(q * 1.7) + .22 * (pNoise(q * .23 + 7.) - .5)); nat = mix(nat, nat * mix(vec3(1.30, .92, .70), vec3(1.12, 1.08, .98), h) * (.62 + l2.x * .9), l2.y * .45 * nl);
       float iv = smoothstep(.60, .80, pNoise(q * .42) * .62 + pNoise(q * 1.5 + 9.) * .34 + (pNoise(q * 5.3) - .5) * .10); nat = mix(nat, nat * vec3(.66, .74, .52), iv * .55);
-      float gs = grain(tGravel, vW.xz / 1.15) * .7 + grain(tGravel, vW.zx / 2.9 + .41) * .3; nat = mix(nat, vec3(.300, .298, .300) * pow(gs, 1.7) * (.85 + .3 * big), smoothstep(.25 + .3 * h, .6 + .3 * h, gm));      // crushed stone, ragged at the edges
+      if (gm > .01) { float cr, cs, cn; vec3 ch = chips(vW.xz, gw, cr, cs, cn); float cov = smoothstep(.3, .7, gm + ((pNoise(vW.xz * 1.3 + 2.) - .5) * .9 + (h - .5) * .4) * 4. * gm * (1. - gm)); nat = mix(nat, vec3(.33, .365, .43) * ch * (.85 + .3 * big), chipCover(cov, cr, cs, cn)); }      // crushed stone, ragged at the edges (12-27: chip by chip)
       vec2 dq = q + 1.6 * (vec2(pNoise(q * .37 + 11.), pNoise(q * .37 + 23.)) - .5); float dap = smoothstep(.34, .66, pNoise(dq * .9 + 2.) * .6 + pNoise(mat2(.8, .6, -.6, .8) * dq * 2.7) * .4), unb = 1. - smoothstep(.016, .032, lum(sk)), lit = mix(clamp(lum(lin(b)) * 190., 0., 1.), .8, unb) * sunAmt * dap * (1. - .65 * gm);      // 12-21: out where the bake is only flat blocks (straight seams from above), the sun patches are the dapple alone
       c = mix(c, nat * mix(vec3(.32, .35, .39) * skyAmt, vec3(.98, .88, .74), lit) * expo * .62, soil); }
     if (uPaint > .001) {      // the bank: warm leaf litter broken by dark blue-green ivy
@@ -616,12 +642,14 @@ ${PAINT_GLSL}
       float ivy = smoothstep(.585, .685, pNoise(vW.xz * .42) * .62 + pNoise(vW.xz * 1.5 + 9.) * .28 + strokeAt(vW, n, .8).x * .35 + .04);      // 12-21: far less ivy, the bank is mostly straw and leaves (aerial-1)
       vec3 gl = groundPaint(vW, n, ivy, length(cameraPosition - vW));
       c = mix(c, gl * mix(vec3(.17, .22, .28) * skyAmt * 1.5, vec3(1.10, .87, .64), lit) * expo * .62, soil);
-      float gp = vW.x < -15. && vW.x > -53.2 && vW.z > -14. && vW.z < 16.8 && vMid > -.5 ? smoothstep(.25, .6, texture2D(tShoulder, clamp(sp, 0., 1.)).r) * smoothstep(.5, .75, abs(n.y)) * uPaint : 0.;      // blue-grey gravel from the concrete to the shed (shed, aerial-10)
-      if (gp > .001) { float gs = grain(tGravel, vW.xz / 1.15) * .6 + grain(tGravel, vW.zx / 2.9 + .41) * .4; vec3 gc = mix(vec3(.25, .275, .32), vec3(.38, .385, .39), pNoise(vW.xz * .7)) * pow(gs, 1.5) * (.82 + .4 * strokeAt(vW, n, .6).x); c = mix(c, gc * mix(vec3(.30, .35, .42) * skyAmt * 1.35, vec3(1.05, .86, .66), lit * .4) * expo * .62, gp); } }
+      float gr = texture2D(tShoulder, clamp(sp, 0., 1.)).r;
+      float gp = vW.x < -15. && vW.x > -53.2 && vW.z > -14. && vW.z < 16.8 && vMid > -.5 ? smoothstep(.3, .7, gr + ((pNoise(vW.xz * 1.3 + 2.) - .5) * .9 + (pNoise(vW.xz * 6.1) - .5) * .4) * 4. * gr * (1. - gr)) * smoothstep(.5, .75, abs(n.y)) * uPaint : 0.;      // blue-grey gravel from the concrete to the shed (shed, aerial-10)
+      if (gp > .001) { float cr, cs, cn; vec3 ch = chips(vW.xz, gw, cr, cs, cn), gc = mix(vec3(.30, .335, .40), vec3(.38, .40, .45), pNoise(vW.xz * .7)) * ch * (.92 + .25 * strokeAt(vW, n, .6).x); c = mix(c, gc * mix(vec3(.30, .35, .42) * skyAmt * 1.35, vec3(1.05, .86, .66), lit * .4) * expo * .62, chipCover(gp, cr, cs, cn)); } }      // 12-27: chip by chip, loose at the edges
     if (vW.y < -13.6 && vW.y > -15.2 && n.y > .25 && (vMid < .5 || abs(vMid - 14.) < .5)) {      // the strip of bank the lake used to cover: wet earth and small stones, since the baked light there is black (12-19)
       vec2 q = vW.xz * vec2(1., 1.6); float st = pNoise(q * 7.3), sm2 = pNoise(q * 17.); vec3 wet = mix(vec3(.150, .112, .078), vec3(.235, .215, .180), smoothstep(.48, .66, st)) * (.55 + .75 * sm2) * mix(1., .62, smoothstep(-13.90, -14.02, vW.y));
       c = mix(c, wet * (vec3(.32, .35, .39) * skyAmt + vec3(.40, .36, .30) * sunAmt) * expo * .62, smoothstep(-13.66, -13.80, vW.y + (st - .5) * .08)); }
     #endif
+    if (vMid < -9.5) gHard = 1.;
     if (vMid < -19.5) { float dc = length(cameraPosition - vW), e = (grain(tGravel, mat2(.8, .6, -.6, .8) * vW.xz / .55) * .55 + grain(tGravel, vW.zx / 1.3 + .37) * .45 - 1.) * .42 * (1. - smoothstep(4., 26., dc)) + (pNoise(vW.xz * 2.1) - .5) * .12 + (pNoise(vW.xz * .35) - .5) * .16, sn = mix(.62, 1., smoothstep(.30, .56, pNoise(vW.xz * .30 + 4.) * .62 + pNoise(vW.xz * 1.1) * .38)); c = (vMid < -20.5 ? vec3(.330, .215, .075) * (.82 + .36 * pNoise(vW.xz * 9.)) : vec3(.072, .077, .089)) * (1. + e) * (n.y > .6 ? 1. : .45) * (vec3(.32, .35, .39) * skyAmt + vec3(.98, .90, .80) * sunAmt * sn) * expo * .62; if (uPaint < .5) return c; }      // worn asphalt (aerial-12)
     if (vMid < -9.5 && vMid > -19.5) { float tn = -10. - vMid, e = pNoise(vW.xz * 5.) * .6 + pNoise(vW.xz * 19.) * .4; vec3 fs = tn < .5 ? vec3(.10, .085, .07) : mix(mix(vec3(.43, .215, .095), vec3(.38, .265, .17), smoothstep(1., 5., tn)), vec3(.50, .455, .385), smoothstep(5., 8., tn)); c = fs * (.62 + .76 * e) * lum(c) * 2.4; }      // flagstone
     return matDetail(c, n);
@@ -916,6 +944,16 @@ ${PAINT_GLSL}
       gl_FragColor.rgb = min(vec3(1.), g * mix(vec3(1.), kq, wd));
     }
     #endif
+    #ifdef LEAF
+    { vec3 lc = gl_FragColor.rgb; float red = smoothstep(1.15, 1.5, lc.r / max(lc.g, .01)); gl_FragColor.rgb = seaPlant(lc, vec4(.5, .45 * (1. - red), .35, .5), fract(floor(vUv.x * 60.) * .618), vec3(vLeaf * 9., vUv.x * 90.).xzy, uPDim); }
+    #elif !defined(ROOMS) || defined(BED)
+    if (indoor < .5) {
+      float hd = 0., so = 0.;
+      #ifdef GROUND
+      hd = gHard; so = vW.x > -28.3 && vW.x < -15. && vW.z > -57.8 && vW.z < -44.5 || vW.y < -13.9 ? 0. : 1.;
+      #endif
+      gl_FragColor.rgb = seaSurf(gl_FragColor.rgb, vW, pN, hd, so, uPDim, sunCol / max(sunCol.r, .01), clamp(sunAmt, 0., 1.)); }
+    #endif
   }`;
 const texLoader = new THREE.TextureLoader();
 // 12-14: the baked maps come as DXT1 (.dds, made by work/berry-cutaway/dxt1.py), which the graphics card keeps compressed:
@@ -964,7 +1002,7 @@ let probeKey = "", probeTimer = 0, probeWanted = true;
 // The room reflections are baked into pictures (Mike 12-20), so the first view does not stop to draw them five times over.
 // They match the house as it opens: golden hour, lights on, walls on. Any change (time, lights, walls) draws them live as before.
 // Rebake after the house or its lights change: open ?bakeprobe and run scratchpad bake_probe.py (see memory berry-hill-cutaway-viewer).
-const PROBES = [["tProbe", probeRT], ...BATHS.map(([k, rt]) => [k, rt])], probeKeyNow = () => [state.clock, ...light.zoneOn.value.toArray(), cutY.value, state.back, state.roof].join();
+const PROBES = [["tProbe", probeRT], ...BATHS.map(([k, rt]) => [k, rt])], probeKeyNow = () => [state.clock, ...light.zoneOn.value.toArray(), cutY.value, state.back, state.roof].join() + (weather?.key() ?? "");
 const bakedProbe = location.search.includes("bakeprobe") ? Promise.resolve(null) : fetch("assets/probe/probe.json?v=1").then(r => r.ok ? r.json() : null).then(async info => {
   if (!info) return null; const out = {};
   await Promise.all(PROBES.map(async ([k]) => {
@@ -1117,7 +1155,7 @@ function buildLoftBath(to) {
 }
 async function bakedMaterial(group) {
   const [tSun, tSky, tLamps, tZone] = await Promise.all(["sun", "sky", "lamps", "zone"].map(p => tex(`${group}_${p}`, p === "sky" || p === "lamps" || ((group === "veg" || group === "lake") && p === "sun") ? 2048 : 4096)));
-  const uniforms = { tSun:{ value:tSun }, tSky:{ value:tSky }, tLamps:{ value:tLamps }, tZone:{ value:tZone }, ...light, ...paintU, lowY, indoor:{ value:+["rooms", "inter", "up", "lake"].includes(group) }, gain:group === "ground" ? groundGain : { value:1 }, cutY:["shell", "rooms", "inter", "up", "lake"].includes(group) ? cutY : noCut };
+  const uniforms = { tSun:{ value:tSun }, tSky:{ value:tSky }, tLamps:{ value:tLamps }, tZone:{ value:tZone }, ...light, ...paintU, ...seaU, lowY, indoor:{ value:+["rooms", "inter", "up", "lake"].includes(group) }, gain:group === "ground" ? groundGain : { value:1 }, cutY:["shell", "rooms", "inter", "up", "lake"].includes(group) ? cutY : noCut };
   if (DETAIL[group]) Object.assign(uniforms, detailU);
   const solid = new THREE.ShaderMaterial({ vertexShader:VS, fragmentShader:FS, side:THREE.DoubleSide, uniforms, defines:{ ...DETAIL[group], ...(["rooms", "inter", "up", "lake"].includes(group) ? { ROOMS:1 } : {}), ...(group === "shell" ? { CHIM:1 } : {}), ...(group === "inter" ? { REFLECT:1 } : {}), ...(group === "up" ? { UPBATH:1 } : {}) } });
   if (group === "inter") Object.assign(uniforms, probeU);
@@ -1172,9 +1210,9 @@ let litNight = 0;
 const bgDay = new THREE.Color(0xbfdcf5), bgDusk = new THREE.Color(0xc9b4b6), bgNight = new THREE.Color(0x10162c);
 // The sky: pale at the horizon (the background colour, which the lake fades into) and deeper blue overhead (Mike 12-18).
 const skyTop = new THREE.Color(0x78b4ee), skyMidnight = new THREE.Color(0x060a18);
-const skyDome = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), new THREE.ShaderMaterial({ side:THREE.BackSide, depthTest:false, depthWrite:false, uniforms:{ low:{ value:new THREE.Color() }, top:{ value:new THREE.Color() }, stars:{ value:0 }, tPano:{ value:pano }, uSkyPaint:paintU.uPaint, uNightP:{ value:0 }, uPDim:paintU.uPDim, uCloud:wind.cloud },
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), new THREE.ShaderMaterial({ side:THREE.BackSide, depthTest:false, depthWrite:false, uniforms:{ low:{ value:new THREE.Color() }, top:{ value:new THREE.Color() }, stars:{ value:0 }, tPano:{ value:pano }, uSkyPaint:new URLSearchParams(location.search).has("plainsky") ? paintU.uPaint : { value:1 },      /* the Original look gets the same sky, hills and drifting clouds as Painted (Mike 12-27); ?plainsky = the old plain blue */ uNightP:{ value:0 }, uPDim:paintU.uPDim, uCloud:wind.cloud, seaW:seaU.seaW, seaSky:seaU.seaSky, uBolt:{ value:new THREE.Vector4(0, 0, 0, 0) } },
   vertexShader:"varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.); }",
-  fragmentShader:SKY_VARS + PANO_GLSL + "uniform vec3 low, top; uniform float stars; varying vec3 vD; void main(){ vec3 d = normalize(vD); gl_FragColor = vec4(mix(low, top, smoothstep(0., .4, d.y)), 1.);\n#include <colorspace_fragment>\n" + SKY_PAINT + "\nif (stars > 0.) { vec3 p = d * 230., c = floor(p); float h = fract(sin(dot(c, vec3(12.9898, 78.233, 37.719))) * 43758.5453); if (h > .99) { float b = .35 + .65 * fract(h * 317.); gl_FragColor.rgb += vec3(.9, .93, 1.) * b * stars * (1. - smoothstep(.2, .65, length(fract(p) - .5))) * smoothstep(.02, .18, d.y); } } }" }));
+  fragmentShader:SKY_VARS + PANO_GLSL + CLOUD_VARS + "uniform vec3 low, top; uniform float stars; varying vec3 vD; void main(){ vec3 d = normalize(vD); gl_FragColor = vec4(mix(low, top, smoothstep(0., .4, d.y)), 1.);\n#include <colorspace_fragment>\n" + SKY_PAINT + CLOUD_PAINT + "\nif (stars > 0.) { vec3 p = d * 230., c = floor(p); float h = fract(sin(dot(c, vec3(12.9898, 78.233, 37.719))) * 43758.5453); if (h > .99) { float b = .35 + .65 * fract(h * 317.); gl_FragColor.rgb += vec3(.9, .93, 1.) * b * stars * (1. - smoothstep(.2, .65, length(fract(p) - .5))) * smoothstep(.02, .18, d.y); } } }" }));
 skyDome.renderOrder = -10; skyDome.frustumCulled = false; skyDome.raycast = () => {}; scene.add(skyDome);
 function applyLight() {
   const el = SUN.at(state.clock).el, night = 1 - ss(-9, -1, el), dusk = ss(-8, -2, el) * (1 - ss(1, 9, el));
@@ -1194,15 +1232,16 @@ function applyLight() {
     light.lampAmt.value = mix(light.lampAmt.value, mix(2.3, 1.1, night), pk); light.lampTint.value.lerp(new THREE.Vector3(1.22, .95, .62), pk);
     const D = paintU.uPDim.value; D.set(mix(.20, 1, eve), mix(.25, 1, eve), mix(.42, 1, eve)).multiply(new THREE.Vector3(mix(.70, 1, day), mix(.64, 1, day), mix(.80, 1, day)));
     paintU.uPSunAmt.value = ss(-2, 4, el); }
+  else paintU.uPSunAmt.value = ss(-2, 4, el);
   light.pavGlow.value = night * light.zoneOn.value.w; for (const b of pavBulbs) b.visible = light.pavGlow.value > .05;
   for (const h of halos) { h.material.opacity = light.zoneOn.value[h.zone] * mix(.25, 1, night); h.visible = h.material.opacity > 0 && h.position.y < cutY.value; }
-  scene.background = bgDay.clone().lerp(bgDusk, dusk * 0.7).lerp(bgNight, night);
+  scene.background = bgDay.clone().lerp(bgDusk, dusk * 0.7).lerp(bgNight, night); weather?.shade({ light, paintU, night, el, scene });
   const sc = light.sunCol.value, kc = light.skyCol.value;
   treeSun.color.setRGB(sc.x, sc.y, sc.z).multiplyScalar(1.8 * light.sunAmt.value); treeSky.color.setRGB(kc.x, kc.y, kc.z).multiplyScalar(.95 * light.skyAmt.value);
   treeSky.groundColor.setRGB(.42, .33, .25).multiplyScalar(light.skyAmt.value); treeLook.expo.value = light.expo.value; treeLook.glow.value = light.sunAmt.value;
-  if (surround?.root.visible) { scene.background = surround.sky(dusk, night, bgNight); scene.fog = surround.fog; } else scene.fog = null;
+  if (surround?.root.visible) { scene.background = surround.sky(dusk, night, bgNight); const fw = surround.root.children.find(o => o.material?.isMeshBasicMaterial); if (fw) seasons?.tintFar(fw.material.color, night); scene.fog = surround.fog; weather?.tint(scene, surround); } else scene.fog = null;
   skyDome.material.uniforms.low.value.copy(scene.background); skyDome.material.uniforms.top.value.copy(scene.background).lerp(skyTop, (1 - night) * (1 - dusk * .5)).lerp(skyMidnight, night * .6);
-  skyDome.material.uniforms.stars.value = ss(.55, 1, night); skyDome.material.uniforms.uNightP.value = night;
+  skyDome.material.uniforms.stars.value = ss(.55, 1, night) * (1 - (weather?.cloud ?? 0)); skyDome.material.uniforms.uNightP.value = night;
   water?.light(scene.background, treeSun.position, new THREE.Color(sc.x, sc.y, sc.z), light.sunAmt.value, night, calm ? 0 : wind.strength.value);
 }
 function sync() {
@@ -1221,7 +1260,7 @@ function sync() {
   cutY.value = cutPlane.constant = CUT[state.level];
   porchCut.value = Math.min(cutY.value, state.level === "main" ? 2 : 99);      // porch furniture and fans go with their level
   for (const b of Object.values(BURST)) if (b.running) b.hideSources();      // a wall in mid-air stays in the air
-  applyLight(); need();
+  applyLight(); need(); dispatchEvent(new Event("house-sync"));      // the clean front follows along
 }
 for (const k of ["back", "roof", "trees"]) document.getElementById(k).addEventListener("click", () => {
   if (k !== "trees" && !state.walk) { unlockAudio(); wall(k, !state[k]); return; }      // the wall bursts out or builds back in
@@ -1232,13 +1271,14 @@ for (const k of ["back", "roof", "trees"]) document.getElementById(k).addEventLi
 // "Now looking at" names whichever middle-bar button was pressed last (Mike 12-18); the lit Jump to button stays lit
 { const name = t => { const lit = [...$("quick").children].map(b => b.getAttribute("aria-pressed")); setNow(t); [...$("quick").children].forEach((b, i) => b.setAttribute("aria-pressed", lit[i])); };
   const bar = document.querySelector(".tools");
-  bar.addEventListener("click", e => { const b = e.target.closest(".tgrp button:not([data-cam])"); if (b) name(b.textContent); });
+  bar.addEventListener("click", e => { const b = e.target.closest(".tgrp button:not([data-cam]):not(.fold)"); if (b) name(b.textContent); });
+  document.querySelector(".side").addEventListener("click", e => { const b = e.target.closest(".opensec button, .looksec button, .makesec button"); if (b) name(b.textContent); });      // menu regroup 12-23
   $("levelSel").addEventListener("change", e => name(e.target.selectedOptions[0].textContent)); }
 for (const b of document.querySelectorAll(".level")) b.addEventListener("click", () => {
   const lv = P.levels.find(l => l.id === b.dataset.level);
   setNow(lv ? lv.button || lv.label : b.textContent, lv ? (lv.rooms || []).map(r => r.name).join(" · ") : "");
   if (state.walk) { goTo(b.dataset.level); return; }
-  setExplode(false);
+  clearTimeout(levelT); dipEl.style.opacity = 0; for (const x of Object.values(BURST)) x.finish(); setExplode(false);
   const was = P.levels.find(l => l.id === state.level); state.level = b.dataset.level; state.roof = state.level === "whole" || state.level === "pavilion"; sync();
   if (lv?.fly) fly(HB(...lv.fly[0]), HB(...lv.fly[1])); else if (was?.fly) fly(HOME.pos, HOME.target);
 });
@@ -1256,11 +1296,16 @@ const HOME = { pos:HB(...P.cameras.home[0]), target:HB(...P.cameras.home[1]) }; 
 camera.position.set(...HOME.pos); controls.target.set(...HOME.target); camera.lookAt(controls.target);      // the page opens on the Home view in property.json (Mike 12-17)
 function fly(pos, target) { landedInside = false; trip = { t0:clock(), ms:calm ? 1 : 1300, p0:camera.position.clone(), p1:new THREE.Vector3(...pos), q0:controls.target.clone(), q1:new THREE.Vector3(...target) }; need(); }
 controls.addEventListener("start", () => { trip = null; });
-{ const el = document.getElementById("time"), pc = m => ((m - SUN.lo) / (SUN.hi - SUN.lo) * 100).toFixed(1) + "%";
-  el.min = SUN.lo; el.max = SUN.hi; state.clock = el.value = Math.round(Math.min(SUN.hi, Math.max(SUN.lo, painted.on ? GOLDEN : tToClock(0))));
+function dayScale(clockAt) { const el = document.getElementById("time"), pc = m => ((m - SUN.lo) / (SUN.hi - SUN.lo) * 100).toFixed(1) + "%";
+  el.min = SUN.lo; el.max = SUN.hi; state.clock = el.value = Math.round(Math.min(SUN.hi, Math.max(SUN.lo, clockAt)));
   el.style.setProperty("--sky", `linear-gradient(90deg,#1c2550,#27356b ${pc(SUN.dawn)},#f0a35e ${pc(SUN.rise)},#8fc7ee ${pc(SUN.rise + 50)},#8fc7ee ${pc(SUN.set - 50)},#f0a35e ${pc(SUN.set)},#27356b ${pc(SUN.dark)},#1c2550)`);
-  document.getElementById("sunTimes").textContent = `Today: sunrise ${fmtClock(SUN.rise)} · sunset ${fmtClock(SUN.set)} · dark ${fmtClock(SUN.dark)}`;
-  el.addEventListener("input", e => { state.clock = +e.target.value; sync(); }); }
+  document.getElementById("sunTimes").textContent = `Today: sunrise ${fmtClock(SUN.rise)} · sunset ${fmtClock(SUN.set)} · dark ${fmtClock(SUN.dark)}`; }
+dayScale(painted.on ? GOLDEN : tToClock(0)); document.getElementById("time").addEventListener("input", e => { state.clock = +e.target.value; sync(); });
+// Each season has its own sunrise and sunset. The light stays where it was: an hour before sunset is still an hour or so before sunset.
+let seasonDay = null;
+function setSeasonDay(d) { const a = SUN, m = state.clock; seasonDay = d; SUN = sunFor(d); if (state.cam) return;
+  const k = ["lo", "dawn", "rise", "noon", "set", "dark", "hi"]; let i = 0; while (i < 5 && m > a[k[i + 1]]) i++; const f = (m - a[k[i]]) / Math.max(1, a[k[i + 1]] - a[k[i]]);
+  dayScale(SUN[k[i]] + f * (SUN[k[i + 1]] - SUN[k[i]])); sync(); }
 document.getElementById("time").addEventListener("pointerup", e => e.target.blur());      // the slider hands the keyboard back
 
 // ---- walking: a map of every spot a person can stand, stairs included
@@ -1284,7 +1329,10 @@ canvas.parentElement.addEventListener("wheel", e => {
 // camera. Nothing circles the house and nothing changes half way through a drag. The keys do all the moving.
 controls.enableRotate = false;
 { let last = null; const dir = new THREE.Vector3(), sph = new THREE.Spherical(), LOOK = 2.2;      // radians for a drag the height of the picture
-  canvas.addEventListener("pointerdown", e => { last = e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey ? [e.clientX, e.clientY] : null; });
+  canvas.addEventListener("pointerdown", e => { last = e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey ? [e.clientX, e.clientY] : null;
+    // Shift-drag (and right-drag) slides the view. The slide used to be sized to the turning point, which sits only a few metres ahead and at half
+    // speed, so it hardly moved. Now it is sized to the house, so the house stays under the cursor like something you grabbed (Mike 12-27).
+    const near = Math.max(.5, camera.position.distanceTo(controls.target)); controls.panSpeed = Math.max(1, Math.max(8, camera.position.distanceTo(HOUSE_C)) / near); });
   addEventListener("pointermove", e => {
     if (!last || state.walk || tour.on || !controls.enabled) return;
     if (!(e.buttons & 1)) { last = null; return; }
@@ -1341,6 +1389,22 @@ function raiseDrive(node) {
   }
   for (const t of trees) for (const o of t?.nodes || []) o.position.y += driveLift(t.x, -t.z);
   if (P.photoCams?.["aerial-1.jpg"]) { const c = P.photoCams["aerial-1.jpg"]; for (const k of [0, 1]) if (Array.isArray(c[k])) c[k][1] += driveLift(c[k][0], -c[k][2]); }
+}
+// The bank below the dock path (12-27): the ground dropped about a metre in one step along a slanted line, which the square ground grid drew as a row of teeth.
+// The low side now climbs to the path over about three metres; the plants and trees standing there ride up with it.
+function easeBank(node) {
+  const site = node.site, v = new THREE.Vector3(), inv = new THREE.Matrix4(), D = 3.2; if (!site) return; site.updateWorldMatrix(true, false);
+  const P = site.geometry.attributes.position, M = site.geometry.attributes.aMid, grid = new Map();
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(site.matrixWorld); if (v.x < -60 || v.x > -30 || v.z < -12 || v.z > 10 || (M && M.getX(i) !== 0)) continue; const gx = Math.round(v.x), gz = Math.round(v.z * 4); if (Math.abs(v.x - gx) > .01 || Math.abs(v.z * 4 - gz) > .02) continue; const k = gx + "," + gz, o = grid.get(k); if (o === undefined || v.y > o) grid.set(k, v.y); }
+  const col = new Map();      // for every metre along the hill: where the step is and how tall
+  for (let x = -60; x <= -30; x++) for (let gz = -48; gz < 40; gz++) { const a = grid.get(x + "," + gz), b = grid.get(x + "," + (gz + 1)); if (a !== undefined && b !== undefined && b - a > .45) { col.set(x, [gz / 4, b - a]); break; } }
+  if (!col.size) return;
+  const lift = (x, z) => { const x0 = Math.floor(x), a = col.get(x0), b = col.get(x0 + 1), f = x - x0; if (!a && !b) return 0; const zc = a && b ? a[0] * (1 - f) + b[0] * f : (a || b)[0], drop = a && b ? a[1] * (1 - f) + b[1] * f : (a || b)[1] * (a ? 1 - f : f); return z > zc + .01 || z < zc - D ? 0 : drop * (1 - ease01((zc - z) / D)); };
+  for (const n of ["site", "veg_low", "veg_low_cards"]) { const o = node[n]; if (!o) continue; o.updateWorldMatrix(true, false); inv.copy(o.matrixWorld).invert(); const Q = o.geometry.attributes.position, A = new Float32Array(Q.count * 3), mid = n === "site" ? M : null;
+    for (let i = 0; i < Q.count; i++) { v.fromBufferAttribute(Q, i); const x = v.x, y = v.y, z = v.z; v.applyMatrix4(o.matrixWorld); const up = v.x > -61 && v.x < -29 && v.z > -16 && v.z < 10 && !(mid && mid.getX(i) !== 0) ? lift(v.x, v.z) : 0; if (up) { v.y += up; v.applyMatrix4(inv).toArray(A, i * 3); } else { A[i * 3] = x; A[i * 3 + 1] = y; A[i * 3 + 2] = z; } }
+    o.geometry.setAttribute("position", new THREE.BufferAttribute(A, 3)); o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); }
+  for (const t of trees) for (const o of t?.nodes || []) o.position.y += lift(t.x, t.z);
+  node.site.userData.bankLift = lift;
 }
 // The timber wall (12-20): the hillside is filled in level behind it, the concrete runs out to its foot, and the first round bushes go (entertainment-1, bar-3, aerial-10, aerial-13).
 async function fillBank(site) {
@@ -1774,19 +1838,24 @@ const shotEls = TOUR.map((t, i) => { const b = el("button", "", `<i></i><b>${i +
   for (const [b, d] of [[prev, -1], [next, 1]]) b.addEventListener("click", () => row.scrollBy({ left:d * Math.max(180, row.clientWidth - 180), behavior:"smooth" }));
   row.addEventListener("scroll", ends, { passive:true }); new ResizeObserver(ends).observe(row); ends(); }
 titleEl.innerHTML = `${TOUR.length} views<small>Click a bar to go there</small>`;
+let levelT = 0;      // the house still closing up after a jump; a newer choice cancels it
 function goView(i, shot) {
   unlockAudio(); drift = null; if (tour.on) stopTour(); if (state.walk) setWalk(false);
   const s = shot || TOUR[i], [, p, q, fov] = s.keys[s.keys.length - 1], v = { back:true, roof:true, level:"whole", ...s.view };
   for (const k in state.lights) state.lights[k] = true;
+  clearTimeout(levelT); const put = () => { camera.fov = fov; camera.updateProjectionMatrix(); };
+  if (s.doors) {      // into a room: the picture dips to black and the house closes up behind it, no walls flying about (12-24)
+    dipEl.style.transition = "opacity .35s"; dipEl.style.opacity = 1;
+    levelT = setTimeout(() => { for (const b of Object.values(BURST)) b.finish(); if (ex.k || ex.to) { ex.k = ex.from = ex.to = 0; $("explodeBtn").setAttribute("aria-pressed", false); }
+      Object.assign(state, { back:v.back, roof:v.roof, level:v.level }); trip = null; camera.position.set(...HB(...p)); controls.target.set(...HB(...q)); put(); controls.update(); landedInside = true; sync();
+      dipEl.style.opacity = 0; setTimeout(() => { dipEl.style.transition = ""; }, 400); }, 360);
+    return; }
   const moving = state.back !== v.back || state.roof !== v.roof;
   if (state.roof !== v.roof) wall("roof", v.roof); if (state.back !== v.back) wall("back", v.back);
   const setLevel = () => { if (!BURST.roof.running && !BURST.back.running) { state.level = v.level; sync(); } };
-  if (moving) setTimeout(setLevel, 1900); else setLevel();
-  const put = () => { camera.fov = fov; camera.updateProjectionMatrix(); };
-  if (s.doors) { dipEl.style.transition = "opacity .35s"; dipEl.style.opacity = 1;
-    setTimeout(() => { camera.position.set(...HB(...p)); controls.target.set(...HB(...q)); put(); controls.update(); dipEl.style.opacity = 0; setTimeout(() => { dipEl.style.transition = ""; }, 400); need(); }, 360); }
-  else { put(); fly(HB(...p), HB(...q)); sfx("whoosh-soft", { gain:.6 }); }
-  sync(); landedInside = !!s.doors;
+  if (moving) levelT = setTimeout(setLevel, 1900); else setLevel();
+  put(); fly(HB(...p), HB(...q)); sfx("whoosh-soft", { gain:.6 });
+  sync(); landedInside = false;
 }
 
 // ---- moments: still framings with one super slow move; house metres [x, y, z], move = in | out | slide | rise, d = metres
@@ -1806,17 +1875,36 @@ function goMoment(m) {
 MOMENTS.forEach((m, i) => { const b = el("button", "", `<span>${i + 1}</span>${m.title}`); b.dataset.moment = m.title; b.addEventListener("click", () => { goMoment(m); setNow(m.title, m.note || ""); }); $("moments").append(b); });
 $("levels").addEventListener("click", e => { const b = e.target.closest(".room"); if (!b) return; const r = b.room;
   if (r.moment) goMoment(MOMENTS.find(m => m.title === r.moment)); else if (r.view) goView(TOUR.findIndex(t => t.title === r.view)); setNow(r.name, r.note || r.level); });
-$("quick").addEventListener("click", e => { const k = e.target.closest("[data-cam]")?.dataset.cam; if (!k) return; drift = null; if (tour.on) stopTour(); const [p, q] = P.cameras[k]; fly(HB(...p), HB(...q)); setNow(e.target.textContent); });
+$("quick").addEventListener("click", e => { const k = e.target.closest("[data-cam]")?.dataset.cam; if (!k) return; drift = null; if (tour.on) stopTour(); const [p, q] = P.cameras[k]; if (camera.fov !== 34) { camera.fov = 34; camera.updateProjectionMatrix(); } fly(HB(...p), HB(...q)); setNow(e.target.textContent); });      // the normal lens comes back: a photo spot leaves its own wide lens on (12-23)
 
 // ---- listing: Zillow 3D tour and the MLS details, as tabs beside the model
 const L = P.listing, esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+// The Floor plan tab (Mike 12-23, "A, the tab"): the page in ../plan/ draws with the house already loaded here. While it is open this view stands still;
+// the floor, walls and place you were looking at are put back when you leave it.
+function openPlan() {
+  if (planOn) return; trip = drift = houseAim = null; flyKeys.clear();
+  planWas = { level:state.level, roof:state.roof, back:state.back, trees:state.trees, walk:state.walk, doorsOpen:state.doorsOpen }; planOn = true;
+  Object.assign(state, { back:true, trees:true, walk:false, doorsOpen:false }); document.body.classList.add("planning");
+  const k = painted.on ? 1 : 0; painted.k = k; paintU.uPaint.value = k; swapLeaves(k > .5); paintU.uOpen.value = 1;      // seen from outside and opened up, wherever you were standing
+  for (const [c, z] of [["x", "lower"], ["y", "main"], ["z", "up"], ["w", "out"]]) light.zoneOn.value[c] = +state.lights[z];
+  if (surround) { surround.root.visible = false; if (node.ground) node.ground.visible = true; if (wings) wings.root.visible = true; }
+  sync(); const f = $("planPane").firstChild;
+  if (f) f.contentWindow.planShow?.(); else { const n = el("iframe"); n.src = "plan/?in=viewer"; n.title = "Floor plan"; $("planPane").append(n); }
+}
+function closePlan() { if (!planOn) return; planOn = false; document.body.classList.remove("planning"); Object.assign(state, planWas); sync(); need(); }
+function treesFor(c) {      // for the plan's own 3D view: trees between its camera and the house step aside, as they do here
+  const cx = c.position.x, cz = c.position.z, dx = HOUSE_C.x - cx, dz = HOUSE_C.z - cz, len2 = dx * dx + dz * dz || 1;
+  for (const t of trees) { const k = ((t.x - cx) * dx + (t.z - cz) * dz) / len2, off = Math.hypot(t.x - (cx + dx * k), t.z - (cz + dz * k)), show = !(k > -.1 && k < .92 && off < 4.2) && Math.hypot(t.x - cx, t.z - cz) > 8; for (const o of t.nodes) o.visible = show; }
+  if (siteForest) { siteForest.visible = true; siteForest.userData.stepAside(cx, cz, dx, dz, false, true, 4.2); siteForest.userData.swap?.(c); }
+}
 function showTab(k) {
-  const tabs = { model:["tabModel", "modelPane"], tour:["tabTour", "tourPane"], photos:["tabPhotos", "photosPane"], videos:["tabVideos", "videosPane"], list:["tabList", "listPane"] };
-  for (const [n, [t, p]] of Object.entries(tabs)) { $(t).setAttribute("aria-selected", n === k); $(p).hidden = n !== k; }
+  const tabs = { model:["tabModel", "modelPane"], plan:["tabPlan", "planPane"], tour:["tabTour", "tourPane"], photos:["tabPhotos", "photosPane"], videos:["tabVideos", "videosPane"], list:["tabList", "listPane"] };
+  for (const [n, [t, p]] of Object.entries(tabs)) { $(t).setAttribute("aria-selected", n === k); $(p).hidden = n !== k && !(k === "plan" && n === "model"); }      // the floor plan lies on top of the 3D model and draws with it
   document.querySelector(".tools").hidden = k !== "model";
   if (k === "tour" && !$("tourPane").firstChild) { const f = el("iframe"); f.src = L.tourUrl; f.title = "Zillow 3D tour"; f.allow = "fullscreen; xr-spatial-tracking"; f.allowFullscreen = true; $("tourPane").append(el("div", "tourbar2", `<span>The listing's 3D tour and floor plan, from Zillow.</span><a href="${esc(L.tourUrl)}" target="_blank" rel="noopener">Open full size ↗</a>`), f); }
   if (k !== "videos") stopVideos();
   if (k !== "model" && tour.on) stopTour();
+  if (k === "plan") openPlan(); else closePlan();
   if (k === "model") need();
 }
 if (L) {
@@ -1831,7 +1919,7 @@ if (L) {
     ${rooms ? `<section><h3>Rooms by level</h3><dl>${rooms}</dl></section>` : ""}</div>
     <p class="credit">${esc(L.credit || "")} Details from ${esc(L.source || "the listing")}${asOf ? " on " + asOf : ""}; check the listing for the latest.${L.url ? ` <a href="${esc(L.url)}" target="_blank" rel="noopener">Full listing ↗</a>` : ""}</p>`;
 }
-$("tabModel").addEventListener("click", () => showTab("model")); $("tabPhotos").addEventListener("click", () => showTab("photos")); $("tabTour").addEventListener("click", () => showTab("tour")); $("tabList").addEventListener("click", () => showTab("list"));
+$("tabModel").addEventListener("click", () => showTab("model")); $("tabPlan").addEventListener("click", () => showTab("plan")); $("tabPhotos").addEventListener("click", () => showTab("photos")); $("tabTour").addEventListener("click", () => showTab("tour")); $("tabList").addEventListener("click", () => showTab("list"));
 for (const c of [".rooms", ".side", ".foot"]) document.querySelector(c).addEventListener("click", e => { if (e.target.closest("button") && $("modelPane").hidden) showTab("model"); }, { capture:true });
 
 // ---- videos: wide ones play from YouTube, tall ones from the videos folder; one plays at a time, none on its own
@@ -2023,7 +2111,7 @@ function flyFrame(dt) {
   if (!fwd && !side && !up) { need(); return; }
   camera.updateMatrix();
   const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0).setY(0).normalize(), ahead = new THREE.Vector3(right.z, 0, -right.x);      // level, even when looking steeply down
-  const speed = Math.max(2, Math.min(14, camera.position.distanceTo(T) * .6)) * (flyKeys.has("shift") ? 2.2 : 1);      // slower up close, quicker from far out
+  const speed = Math.max(5, Math.min(22, Math.max(camera.position.distanceTo(T), camera.position.distanceTo(HOUSE_C)) * .6)) * (flyKeys.has("shift") ? 2.2 : 1);      // slower up close, quicker from far out; sized to the house as well as the turning point, which sits close after scrolling in and made the keys crawl (Mike 12-27)
   const move = ahead.multiplyScalar(fwd).addScaledVector(right, side).normalize().multiplyScalar(speed * dt);
   { const c = camera.position; move.x = Math.max(Math.min(-64, c.x), Math.min(Math.max(26, c.x), c.x + move.x)) - c.x; move.z = Math.max(Math.min(-60, c.z), Math.min(Math.max(52, c.z), c.z + move.z)) - c.z; }      // the camera stops at the edge of the site
   const gl = groundAt(camera.position.x + move.x, camera.position.z + move.z), low = gl > -99 ? gl + .6 : camera.position.z > 8 ? .2 : -2.2; move.y = Math.min(up * speed * .7 * dt, Math.max(0, 60 - camera.position.y));      // E and Q; never below the ground, never off into the sky
@@ -2065,6 +2153,7 @@ function lensShot() {      // a small copy of the view, taken right after a fram
   const c = renderer.domElement, s = Math.min(c.width, c.height) * .62; try { lensG.drawImage(c, (c.width - s) / 2, (c.height - s) / 2 - c.height * .04, s, s, 0, 0, 120, 120); } catch {}
 }
 addEventListener("resize", placeLens); setInterval(placeLens, 1000);
+var planOn = false, planWas = null;      // the Floor plan tab is open: it does the drawing
 let warming = false;      // while the shaders are being built nothing is drawn (everything is briefly switched on for it)
 function need() { if (!raf) raf = requestAnimationFrame(frame); }
 // The baked Blender trees give way to live ones (trees.js) grown at the same spots and heights. Being part of the model,
@@ -2112,9 +2201,9 @@ async function paintShoulder(site) {      // a DXT map can't be read back into a
   if (node.ya_stuff_wal) { g.globalCompositeOperation = "destination-out"; g.fillStyle = "#000"; g.beginPath(); for (let x = -16.9; x < 8.7; x += .4) g.lineTo(...to(x, 16.52 + .94 * ease01((x + 17.2) / 6.7))); g.lineTo(...to(8.6, 25)); g.lineTo(...to(-16.9, 25)); g.closePath(); g.fill(); g.globalCompositeOperation = "lighter"; } if (node.ya_stuff_wal) { const [x0, z0] = to(6, 9.3), [x1, z1] = to(8.75, 17.2); g.fillStyle = "#0f0"; g.fillRect(x0, z0, x1 - x0, z1 - z0); }      // nothing behind the timber wall counts as concrete
   if (DRIVE) { const fill = (c, p) => { g.fillStyle = c; g.beginPath(); for (const q of p) g.lineTo(...to(q[0], -q[1])); g.closePath(); g.fill(); };
     const W = [[-54,-5.5],[-30,-7],[-13,-8.6],[8.75,-8.6],[8.75,-17],[20,-30],[20,-34.8],[12,-37],[6,-38],[0,-39.2],[-12,-38],[-28,-33],[-34.5,-20],[-54,-20]]; g.filter = "none"; g.globalCompositeOperation = "destination-out"; fill("#000", W); g.globalCompositeOperation = "source-over";
-    g.filter = "blur(2px)"; fill("#f00", [[-29.9,-7.6],[-29.9,-13.8],[-31.5,-16.6],[-53,-16.6],[-53,-8.4],[-46,-8.2],[-38,-6.6]]); g.filter = "none";
+    g.filter = "blur(6px)"; fill("#f00", [[-29.9,-7.6],[-29.9,-13.8],[-31.5,-16.6],[-53,-16.6],[-53,-8.4],[-46,-8.2],[-38,-6.6]]); g.filter = "none";      // 12-27: a soft edge here, which the ground breaks up into loose stones
     g.globalCompositeOperation = "destination-out"; fill("#000", DRIVE.poly); fill("#000", [[-64.5,-45],[-30,-43],[0,-37.6],[26.5,-33],[26.5,-44.5],[0,-49],[-40,-53],[-64.5,-53]]); }
-  const gm = await loadImg("assets/painted/gravel-mask.png?v=1").catch(() => null); if (gm) { g.globalCompositeOperation = "lighter"; g.filter = "none"; g.drawImage(gm, 0, 0); }      // the gravel path to the shed and the patch by the AC units
+  const gm = await loadImg("assets/painted/gravel-mask.png?v=1").catch(() => null); if (gm) { g.globalCompositeOperation = "lighter"; g.filter = "none"; g.drawImage(gm, 512, 0, 512, 1024, 512, 0, 512, 1024); }      // the patch by the AC units. 12-27: the left half of this picture is left out: an old square and curved path on the hillside, where the shed photo and aerial-10 show bare ground
   g.globalCompositeOperation = "source-over"; shoulderTex.needsUpdate = true; need();
   return drive.length;
 }
@@ -2232,14 +2321,17 @@ const waterOnScreen = () => { fireView.setFromProjectionMatrix(fireM.multiplyMat
 const fireOnScreen = () => { fireView.setFromProjectionMatrix(fireM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));      // only keep redrawing for a fire you can see
   return fireSpots.some(([p, near]) => camera.position.distanceTo(p) < near && fireView.intersectsSphere(fireS.set(p, 2.5))); };
 const treesMoving = () => state.trees && !calm && wind.strength.value > 0 && !document.hidden && trees.length && !ex.to;
-const PROF = location.search.includes("prof");
+const PROF = location.search.includes("prof"); let sideNow = document.body.classList.contains("lux") ? .145 : 0;
 function frame() {
-  raf = 0; if (warming) return;
+  raf = 0; if (warming) return; if (window.__section?.on) { window.__section.need(); return; }      // the cross section (section.js) does the drawing while it is open
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!rec && (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio()))) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  if (planOn) return;
   // full-screen HUD: pull back a little and lift the house so the tour bar does not cover its lower level (not while walking or recording)
-  const hud = !rec && !state.walk && !cam?.on && innerWidth > 860, zoom = hud ? .9 : 1, lift = hud ? Math.round(h * .04) : 0, view = camera.view && camera.view.enabled ? camera.view : null;
-  if (camera.zoom !== zoom || (view ? view.offsetY : 0) !== lift || (view && (view.fullWidth !== w || view.fullHeight !== h))) { camera.zoom = zoom; if (lift) camera.setViewOffset(w, h, 0, lift, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+  const hud = !rec && !state.walk && !cam?.on && innerWidth > 860, zoom = hud ? .9 : 1, lift = hud ? Math.round(h * .04) : 0, side = hud && document.body.classList.contains("lux") && !document.body.classList.contains("plain") && !document.body.classList.contains("wp-on") ? .145 : 0, view = camera.view && camera.view.enabled ? camera.view : null;
+  if (sideNow !== side) { const d = side - sideNow; sideNow = calm || rec || Math.abs(d) < .002 ? side : sideNow + d * .16; need(); }      // the house slides right of the words, and back to the middle when the menus hide
+  const shift = -Math.round(w * sideNow);
+  if (camera.zoom !== zoom || (view ? view.offsetX : 0) !== shift || (view ? view.offsetY : 0) !== lift || (view && (view.fullWidth !== w || view.fullHeight !== h))) { camera.zoom = zoom; if (lift || shift) camera.setViewOffset(w, h, shift, lift, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
   const now = clock(), dt = Math.min(.2, Math.max(0, (now - (frame.last || now)) / 1000)), step = calm ? 1 : Math.min(1, Math.min(40, now - (frame.last || now)) / 260); frame.last = now; tickBathDoor(dt);
   if (houseAim) { const k = Math.min(1, (now - houseAim.t0) / 350), e = k * k * (3 - 2 * k); controls.target.lerpVectors(houseAim.from, HOUSE_C, e); if (k === 1) houseAim = null; need(); }
   if (trip) { const k = Math.min(1, (now - trip.t0) / trip.ms), e = ss(0, 1, k); camera.position.lerpVectors(trip.p0, trip.p1, e); controls.target.lerpVectors(trip.q0, trip.q1, e); if (k === 1) trip = null; need(); }
@@ -2272,7 +2364,7 @@ function frame() {
   siteForest?.userData.stepAside(cx, cz, dx, dz, onFoot(), tour.on || !(onFoot()), tour.on ? 7.5 : 4.2); siteForest?.userData.swap?.(camera);      // the whole-site woods follow the same rule (12-14, for the Lake view and the tour)
   if (ex.k !== ex.to) { const t = Math.min(1, (now - ex.t0) / (calm ? 1 : 1400)); ex.k = mix(ex.from, ex.to, ss(0, 1, t)); if (t === 1) ex.k = ex.to; need(); }
   sideTag();
-  tickWind(now / 1000); water?.tick(now / 1000); if (siteForest) siteForest.visible = !!state.trees;
+  weather?.tick(dt); tickWind(now / 1000); frontBed?.userData.tick(); sideBeds?.userData.tick(); water?.tick(now / 1000); if (siteForest) siteForest.visible = !!state.trees;
   if (fires) { fires.root.visible = ex.k < .001; fires.tick(now / 1000, wind.strength.value, litNight, cutY.value, lowY.value); }
   if (surround) { const inn = insideView(); if (inn !== surround.root.visible) { surround.root.visible = inn; if (node.ground) node.ground.visible = !inn; if (wings) wings.root.visible = !inn; camera.far = inn ? 900 : 400; camera.updateProjectionMatrix(); applyLight(); } }
   const PF = PROF && ((window.__lt ||= {}).frames ||= []).length < 4, sy = () => { if (PF) { const g = renderer.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); } return performance.now(); }; let f0 = sy();
@@ -2280,7 +2372,7 @@ function frame() {
   const held = rest(); (cam?.on ? cam : finish).draw(painted.k, () => { const r0 = sy(); if (ex.k > .001 && root) renderExploded(ex.k); else renderer.render(scene, camera); if (PF) window.__lt.mainRender = Math.round(sy() - r0); }); if (held) camera.position.copy(held);
   if (PF) window.__lt.frames.push([Math.round(f1 - f0), Math.round(sy() - f1)]);
   lensShot();
-  if (!raf && !windTimer && (treesMoving() || (fires?.count && !calm && !document.hidden && !ex.to && fires.root.visible && fireOnScreen()) || (water && !calm && !document.hidden && !ex.to && waterOnScreen()))) windTimer = setTimeout(() => { windTimer = 0; need(); }, 33);
+  if (!raf && !windTimer && (treesMoving() || (weather?.awake() && !document.hidden) || (fires?.count && !calm && !document.hidden && !ex.to && fires.root.visible && fireOnScreen()) || (water && !calm && !document.hidden && !ex.to && waterOnScreen()))) windTimer = setTimeout(() => { windTimer = 0; need(); }, 33);
 }
 // Looking up while flying: the camera swings under its target, so it is stopped by the floor below the target and looks up from there.
 function rest() {
@@ -2380,25 +2472,27 @@ try {
     for (let t = 0; t < I.length; t += 3) { v.fromBufferAttribute(P, I[t]).applyMatrix4(o.matrixWorld); if (Math.abs(v.x + 5.3) < .25 && Math.abs(v.z + 2.41) < .25 && v.y > 1.9 && v.y < 2.9) continue; keep.push(I[t], I[t + 1], I[t + 2]); }
     g.setIndex(new THREE.BufferAttribute(new I.constructor(keep), 1));
   }
-  plantTrees(gltf.scene); if (node.ya_stuff_wal) { await fillBank(node.site).catch(console.warn); raiseDrive(node); await seatDrive(node).catch(console.warn); await laySlab(node.site).catch(console.warn); oldBushes(node); const bush = buildLaurels(LAURELS); gltf.scene.add(bush); } paintShoulder(node.site); fixDockSteps(node.site); dockRoof(node.site); dockPosts(node.site); for (const n of ["ya_stuff_bar", "ya_stuff_bac", "ou_stuff_stl", "ya_stuff_pvn"]) if (node[n]) slideBar(node[n], n === "ya_stuff_pvn"); for (const n of ["site", "ya_stuff_lif", "ya_stuff_edg"]) if (node[n]) raiseDock(node[n], n === "ya_stuff_lif");
+  plantTrees(gltf.scene); if (node.ya_stuff_wal) { await fillBank(node.site).catch(console.warn); raiseDrive(node); easeBank(node); await seatDrive(node).catch(console.warn); await laySlab(node.site).catch(console.warn); oldBushes(node); const bush = buildLaurels(LAURELS); gltf.scene.add(bush); } paintShoulder(node.site); fixDockSteps(node.site); dockRoof(node.site); dockPosts(node.site); for (const n of ["ya_stuff_bar", "ya_stuff_bac", "ou_stuff_stl", "ya_stuff_pvn"]) if (node[n]) slideBar(node[n], n === "ya_stuff_pvn"); for (const n of ["site", "ya_stuff_lif", "ya_stuff_edg"]) if (node[n]) raiseDock(node[n], n === "ya_stuff_lif");
   for (const o of [node.shell, node.glow_pane]) {      // the front-porch lantern hangs lower on its rod, its bottom just above the transom (front-of-house-1 and -6) (Mike 12-20)
     if (!o) continue; const g = o.geometry, P = g.attributes.position, v = new THREE.Vector3(), back = new THREE.Matrix4(); o.updateWorldMatrix(true, false); back.copy(o.matrixWorld).invert(); let n = 0;
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (v.x > -3.12 && v.x < -2.78 && v.z > 5.48 && v.z < 5.82 && v.y > 2.42 && v.y < 2.96) { v.y -= LANTERN_DROP; v.applyMatrix4(back); P.setXYZ(i, v.x, v.y, v.z); n++; } }
     if (n) { P.needsUpdate = true; g.computeBoundingSphere(); g.computeBoundingBox(); }
   }
   await buildPorch(node).catch(console.warn);
-  if (node.shell) fixEntry(THREE, node.shell, node.roof); if (node.rooms) tuckEntry(THREE, node.rooms); fillHollow(gltf.scene); if (node.up) openLoftRail(node.up); if (node.inter) hingeBathDoors(node.inter, node.shell); if (node.back) clearTransoms(node.back); for (const n of ["back", "back_glass", "rooms_back"]) if (node[n]) tallUpperWindows(node[n]);      // the front entrance set to the photos: frame moved back, beam, plates, the wall left of the door (entryfix.js, 12-21)
-  fetch("assets/site_trees.json").then(r => r.ok ? r.json() : null).then(list => { if (list?.length) { const more = MORE_GREEN.map(([x, y, z, h, kind]) => ({ x, y, z:z + hollowLift(x, y), h, kind })); for (const t of list) { if (t.x > -19 && t.x < -15 && t.y > -26 && t.y < -20) t.x += 4; t.z += driveLift(t.x, t.y) + hollowLift(t.x, t.y); } list.push(...more.filter(t => t.h > 3), ...yardWoods(node.site, gltf.scene)); const brush = growSiteForest(more.filter(t => t.h <= 3), { swayNear: 0 }); brush.name = "shore brush"; siteForest = growSiteForest(list, { swayNear: 0 }); const woods = new THREE.Group(); woods.add(brush, siteForest); buildShaders(woods, true).then(() => { gltf.scene.add(brush, siteForest); need(); }); } }).catch(() => {});      // whole-site bake only: the woods beyond the house
-  buildRocks().then(r => { painted.rocks = r; gltf.scene.add(r); need(); }).catch(() => {});      // the boulders below the patio, as in the photos
+  if (node.shell) fixEntry(THREE, node.shell, node.roof); if (node.shell && node.fire_stone_u) trimChimney(node.shell, node.fire_stone_u, node.fire_stone_m); if (node.rooms) tuckEntry(THREE, node.rooms); fillHollow(gltf.scene); if (node.ya_stuff_wal) { frontBed = buildFrontBed(node); gltf.scene.add(frontBed); sideBeds = buildSideBeds(node); gltf.scene.add(sideBeds); } /* the beds go in once the ground is final */ if (node.up) openLoftRail(node.up); if (node.inter) hingeBathDoors(node.inter, node.shell); if (node.back) clearTransoms(node.back); for (const n of ["back", "back_glass", "rooms_back"]) if (node[n]) tallUpperWindows(node[n]);      // the front entrance set to the photos: frame moved back, beam, plates, the wall left of the door (entryfix.js, 12-21)
+  fetch("assets/site_trees.json").then(r => r.ok ? r.json() : null).then(list => { if (list?.length) { const more = MORE_GREEN.map(([x, y, z, h, kind]) => ({ x, y, z:z + hollowLift(x, y), h, kind })); for (const t of list) { if (t.x > -19 && t.x < -15 && t.y > -26 && t.y < -20) t.x += 4; t.z += driveLift(t.x, t.y) + hollowLift(t.x, t.y); } list.push(...more.filter(t => t.h > 3), ...yardWoods(node.site, gltf.scene)); const brush = growSiteForest(more.filter(t => t.h <= 3), { swayNear: 0 }); brush.name = "shore brush"; siteForest = growSiteForest(list, { swayNear: 0 }); const woods = new THREE.Group(); woods.add(brush, siteForest); dressSeasons(woods); buildShaders(woods, true).then(() => { gltf.scene.add(brush, siteForest); need(); }); } }).catch(() => {});      // whole-site bake only: the woods beyond the house
+  buildRocks().then(r => { dressSeasons(r); painted.rocks = r; gltf.scene.add(r); need(); }).catch(() => {});      // the boulders below the patio, as in the photos
   fires = buildFires(node.fire_stuff_m ? (P.fires || []).filter(f => f.kind !== "fireplace") : P.fires);      // the rebuilt fireplace (12-19) has its own firebox and screen
   gltf.scene.add(fires.root);
-  if (P.water) { water = buildWater(P.water); scene.add(water.root); applyLight(); }      // only models that include the lake (the whole-site bake) carry "water"
+  if (P.water) { water = buildWater(P.water, seaU); scene.add(water.root); applyLight(); }      // only models that include the lake (the whole-site bake) carry "water"
   (P.tints || []).slice(0, 4).forEach((t, i) => { light.fixMin.value[i].fromArray(t.box[0]); light.fixMax.value[i].fromArray(t.box[1]); light.fixMul.value[i].set(...t.multiply, t.saturation ?? 1); });
   fireSpots = (P.fires || []).flatMap(f => f.kind === "pit" ? [[new THREE.Vector3(...f.at), 35]]
     : [[new THREE.Vector3(...f.opening[0]).add(new THREE.Vector3(...f.opening[1])).multiplyScalar(.5), 16]]);
   const fp = (P.fires || []).find(f => f.kind === "fireplace"); if (fp) { light.holeMin.value.fromArray(fp.opening[0]); light.holeMax.value.fromArray(fp.opening[1]); }
   if (node.site) { const box = new THREE.Box3().setFromObject(node.site); const strip = edgeStrip(node.site, box, 1.5); surround = buildSurroundings(box, strip); scene.add(surround.root); wings = buildWings(box, strip); scene.add(wings.root); }
   scene.add(gltf.scene); root = gltf.scene; buildFrontDoor(); buildBowls(gltf.scene); buildLoftBath(gltf.scene);
+  dressSeasons(scene); seasons = buildSeasons({ renderer, scene, node, need, setDate:setSeasonDay });
+  weather = buildWeather({ scene, camera, seaU, seasons, wind, sky:skyDome.material.uniforms, lake:P.water ? P.water.level ?? -14 : -99, calm, need, applyLight, audio, hear:() => !document.hidden && !planOn && !$("modelPane").hidden && !window.__section?.on, inside:() => insideView() });
   { warming = true; const hid = []; scene.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true; } });      // hidden parts too (window views, wings, porch bits): compiled only when first seen, they froze the page for half a minute (12-20)
     // Shaders are built a few at a time with a breath between, so the loading picture stays up instead of the browser locking for ~30 s.
     // Each is built twice: once for the screen and once for drawing into a picture (the room reflections and the painted pass need that copy).
@@ -2418,10 +2512,10 @@ try {
 
   tour.plan ||= compileTour(); const len = Math.round(tour.plan.total); $("tourLen").textContent = `${Math.floor(len / 60)}:${String(len % 60).padStart(2, "0")}`;
   wpts = buildWaypoints({ THREE, scene, camera, controls, canvas, need, groundAt, cam:() => cam, busy:() => tour.on || (state.walk && !cam?.on), stopMoves() { trip = drift = houseAim = null; landedInside = false; flyKeys.clear(); if (tour.on) stopTour(); } });      // built before the camera so its listeners hear a touch first
-  cam = buildCamera({ renderer, scene, camera, controls, canvas, state, walk, EYE, stand, nearest, mid, slide, need, sync, applyLight, finish, sun:() => SUN, setSunDate(d) { SUN = sunFor(d); }, sunDir:paintU.uPSun.value, sunLight:treeSun, insideView, groundUnder, groundAt, keepOut, setWalk,
+  cam = buildCamera({ renderer, scene, camera, controls, canvas, state, walk, EYE, stand, nearest, mid, slide, need, sync, applyLight, finish, sun:() => SUN, setSunDate(d) { SUN = sunFor(seasonDay && Math.abs(d - Date.now()) < 5000 ? seasonDay : d); }, sunDir:paintU.uPSun.value, sunLight:treeSun, insideView, groundUnder, groundAt, keepOut, setWalk,
     stopMoves() { trip = drift = houseAim = null; landedInside = false; flyKeys.clear(); if (tour.on) stopTour(); showTab("model"); }, setLanded(v) { landedInside = v; } });      // Grab your camera (Mike 12-20)
   whenLoaded(need); need();
-  window.__house3d = { bakeProbes, houseTop, HG, cam, painted, paintU, finish, THREE, renderer, scene, state, sync, camera, controls, node, walk, setWalk, goTo, walkTo, light, need, slide, tryStep, tour, startTour, stopTour, goView, wall, BURST, TOUR, P, setExplode, audio, recordTour };
+  $("tabPlan").disabled = false; window.__house3d = { seasons, weather, fly, HB, photoCam, setNow, showTab, treesFor, planOpen:() => planOn, bakeProbes, houseTop, HG, cam, painted, paintU, finish, THREE, renderer, scene, state, sync, camera, controls, node, walk, setWalk, goTo, walkTo, light, need, slide, tryStep, tour, startTour, stopTour, goView, wall, BURST, TOUR, P, setExplode, audio, recordTour }; dispatchEvent(new Event("house-ready"));
 } catch (e) {
   console.error(e); { const l = document.getElementById("loading"); l.classList.remove("busy"); l.firstElementChild.textContent = "The house did not load"; }
 }
@@ -2456,5 +2550,152 @@ try {
   const fit = () => { const r = hint.getBoundingClientRect(); document.documentElement.style.setProperty('--mt', (r.height ? Math.round(r.bottom + 12) : 120) + 'px'); };      // the guide is hidden in Expand and during the tour
   new ResizeObserver(fit).observe(hint); addEventListener('resize', fit); fit(); }
 </script>
+<style>
+/* menu regroup (Mike 12-23, "Build it"): getting around on the left (Move with the directions, Jump to, Photos), what the house shows on the right (Open up, Look, Light),
+   camera tools apart at the bottom right, no tour bar. Undo: index.before-regroup-2026-12-23.html.bak */
+@media (min-width:861px) {
+
+body.hud2 { grid-template-columns:332px minmax(0,1fr) 332px; }
+body.hud2 .foot { display:none !important; }
+body.hud2 #homeTop { display:none; }
+/* with the second Home button gone the facts strip has room: no line in it is cut short, at the wider sizes either */
+body.hud2 .facts div { padding-left:14px; padding-right:14px; } body.hud2 .facts div:nth-child(3) { flex-grow:1.7; }
+body.hud2 .tools .end, body.hud2 .tools .tgrp.gone, body.hud2 .side section.gone { display:none !important; }
+body.hud2 .pcard { bottom:30px !important; }      /* a clear step above the bottom of the Photos box, never a near miss */
+
+/* ---- left column: starts under the facts strip and fills the height, so nothing falls off the bottom */
+body.hud2 .tools { top:calc(var(--top, 89px) + 10px) !important; bottom:10px; justify-content:flex-start !important; }
+body.hud2 .tools .tgrp { flex:none; }
+/* the directions sit inside Move, under the two ways to move, and fold away */
+body.hud2 .tgrp.move .hint { position:static !important; display:block; width:auto; flex:0 0 calc(100% + 16px); margin:3px -8px -8px; padding:7px 12px 9px; border-left:0; border-top:1px solid rgba(232,244,239,.28); background:none; z-index:auto !important; line-height:1.42; }
+body.hud2 .hint dl { row-gap:2px; }
+body.hud2 .hint dt.t { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+body.hud2 .hint .fold { flex:none; min-height:24px; padding:0 10px !important; border:1px solid rgba(232,244,239,.55); background:none; color:#fff; font:600 12px 'Segoe UI',system-ui,sans-serif !important; letter-spacing:0; cursor:pointer; }
+body.hud2 .hint .fold:hover { background:rgba(232,244,239,.16); }
+body.hud2 .hint.folded dl > :not(.t) { display:none; }
+body.hud2 .hint.folded { padding-bottom:7px; } body.hud2 .hint.folded dt.t { margin-bottom:0; }
+/* Jump to: says where you are, Home first */
+body.hud2 .tgrp.jump .lab { display:flex; justify-content:space-between; gap:10px; }
+body.hud2 .tgrp.jump .lab .at { letter-spacing:.02em; text-transform:none; font:600 12.5px 'Segoe UI',system-ui,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+body.hud2 .tgrp.jump .lab .at b { font:700 12.5px 'Segoe UI',system-ui,sans-serif; }
+body.hud2 .tgrp.jump #quick { flex:1 1 100%; display:flex; gap:5px; }
+body.hud2 .tgrp.jump #quick .pill { flex:1 1 0; justify-content:center; }
+/* Photos: right under Jump to, with its own scroll; only whole rows ever show (a.js hides a row until all of it fits) */
+body.hud2 .tgrp.photo { --k:var(--c-photo); flex:0 1 auto !important; min-height:0; flex-direction:column; flex-wrap:nowrap !important; padding-bottom:0 !important; }
+body.hud2 .tgrp.photo .lab { flex:none !important; display:flex; justify-content:space-between; gap:10px; margin-bottom:0 !important; }
+body.hud2 .tgrp.photo .lab em { font:600 12.5px 'Segoe UI',system-ui,sans-serif; letter-spacing:.02em; text-transform:none; }
+body.hud2 .tgrp.photo .phs { flex:0 1 auto; min-height:0; display:flex; flex-direction:column; }
+body.hud2 .tgrp.photo #sidePhotos { flex:0 1 auto; min-height:0; overflow-y:scroll; margin:0 -8px; padding:0 4px 8px 8px; scrollbar-width:thin; scrollbar-color:var(--c-photo) rgba(255,255,255,.08); }
+body.hud2 .tgrp.photo .phs h4 { margin:8px 0 6px; }
+body.hud2 .tgrp.photo .phs button { flex:none; padding:0 !important; border:0; }
+
+/* ---- right column: the house. Open up and Look together (both green), then Light */
+body.hud2 .side { overflow:visible; margin-top:0; }
+body.hud2 .side section.opensec { --c:var(--c-open); --k:var(--c-open); --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M12 3l9 5-9 5-9-5z'/%3E%3Cpath d='M3 13l9 5 9-5M3 17.5l9 5 9-5'/%3E%3C/svg%3E"); }
+body.hud2 .side section.looksec { --c:var(--c-open); --k:var(--c-open); --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); }
+body.hud2 .side section.makesec { --c:var(--c-tour); --k:var(--c-tour); margin-top:auto; --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 7h4l2-3h6l2 3h4v13H3z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E"); }
+body.hud2 .side section .pills { gap:6px; }
+body.hud2 .side section .pills .pill, body.hud2 .side section select { flex:1 1 auto; justify-content:flex-start; min-height:34px; font-size:14px; font-weight:600; }
+body.hud2 .side section select { padding:0 26px 0 10px; color:#fff; border:1.5px solid color-mix(in srgb,var(--k) 65%,transparent); border-radius:0; appearance:none; background:rgba(255,255,255,.04) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center/10px no-repeat; }
+body.hud2 .side section select option { color:#000; }
+body.hud2 .side section .pill[aria-pressed="true"]:not(.sw):not(.bulb):not(#swayBtn) { background:var(--k); color:#06110e; border-color:var(--k); box-shadow:0 0 12px color-mix(in srgb,var(--k) 70%,transparent); }
+/* Tree sway is a switch, not a third look: it stands apart from Painted / Original */
+body.hud2 .side #swayBtn { --k:var(--c-open); flex:0 0 auto !important; margin-left:14px; }
+body.hud2 .side section.looksec .pills .pill:not(#swayBtn) { flex:1 1 0; justify-content:center; }
+/* Light: time of day and the light switches in one box */
+body.hud2 .side section.time .trow { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:0 0 2px; font-size:12.5px; color:#c9d0e0; }
+body.hud2 .side section.time .trow output { color:#fff; font:700 14px 'Chakra Petch',sans-serif; letter-spacing:.04em; }
+body.hud2 .side section.time .sub { margin:10px 0 6px; font-size:12.5px; color:#c9d0e0; }
+body.hud2 .side section.time .row { margin-top:1px; } body.hud2 .side section.time .row span { font-size:12px; white-space:nowrap; }
+
+/* ---- a short window (his has been 711 and 672 tall): the same boxes, a little tighter, so the last one is never cut */
+@media (max-height:720px) {
+  body.hud2 .side { gap:6px; }
+  body.hud2 .side section { padding:9px 14px 10px !important; }
+  body.hud2 .side .eyebrow { min-height:30px; margin:-9px -14px 7px; padding:10px 14px 6px; }
+  body.hud2 .side section .pills .pill, body.hud2 .side section select { min-height:31px; }
+  body.hud2 .side section .pills { gap:5px; }
+  body.hud2 .side section.time .sub { margin:6px 0 5px; }
+  body.hud2 .hint { line-height:1.36 !important; } body.hud2 .hint dl { row-gap:1px; }
+}
+
+/* the Floor plan tab (12-23): it covers the house view, and the boxes that steer that view step aside. The tab row moves left so the Zillow link clears Expand */
+body.hud2 .tabs { padding-right:112px; }
+body.hud2.planning .side { display:none; }
+.planpane { position:absolute; inset:0; z-index:9; background:#184280; } .planpane iframe { display:block; width:100%; height:100%; border:0; }
+.tabs button:disabled { opacity:.45; cursor:default; }
+/* the other tabs' pages stop short of the right-hand boxes */
+body.hud2:not(.plain) #tourPane, body.hud2:not(.plain) #photosPane, body.hud2:not(.plain) #videosPane, body.hud2:not(.plain) #listPane { margin-right:354px; }
+@media (max-width:1480px) { body.hud2 .tabs button { padding:0 8px; } body.hud2 .tabs .ext { margin-left:8px; } }
+
+/* Expand clears the left column too (Mike 12-23, "Hide it too") */
+body.hud2.plain .tools { display:none; }
+/* walking: the cutaway and the two looks step aside, as before */
+body.hud2.walking .side .opensec, body.hud2.walking #lookPaint, body.hud2.walking #lookReal { display:none; } body.hud2.walking .side #swayBtn { margin-left:0; }
+}
+</style>
+<script>      // menu regroup (Mike 12-23): the real buttons move into their new groups before the house script runs
+(() => {
+  
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const mk = (tag, cls, html = '') => { const n = document.createElement(tag); if (cls) n.className = cls; n.innerHTML = html; return n; };
+  document.body.classList.add('hud2');
+  const facts = $('.facts'), setTop = () => document.documentElement.style.setProperty('--top', Math.round(facts.getBoundingClientRect().bottom) + 'px'); setTop(); new ResizeObserver(setTop).observe(facts);      // both columns start right under the facts strip
+
+  // ---- left: Move (with the directions inside), Jump to, Photos
+  const tools = $('.tools'), move = $('.tgrp.move'), jump = $('.tgrp.jump'), hint = $('.hint'), [openG, lookG] = $$('.tgrp.open');
+  move.append(hint);
+  const setFold = f => { hint.classList.toggle('folded', f); hint.querySelectorAll('.fold').forEach(x => x.textContent = f ? 'Show' : 'Hide'); try { localStorage.setItem('bh3d-how', f ? 'hidden' : 'open'); } catch {} };
+  for (const t of hint.querySelectorAll('dt.t')) { const b = mk('button', 'fold', 'Hide'); b.type = 'button'; t.append(b); b.addEventListener('click', e => { e.stopPropagation(); setFold(!hint.classList.contains('folded')); }); }
+  if (localStorage.getItem('bh3d-how') === 'hidden') setFold(true);      // Hide is remembered
+  for (const dd of hint.querySelectorAll('dd')) { if (/Click <b>Home<\/b> at the top/.test(dd.innerHTML)) dd.innerHTML = 'Click <b>Home</b> under Jump to'; if (/Click <b>Fly around<\/b> at the top/.test(dd.innerHTML)) dd.innerHTML = 'Click <b>Fly around</b>'; }
+  const lab = jump.querySelector('.lab'); lab.innerHTML = '<span>Jump to</span><span class="at">Now looking at: <b></b></span>';
+  const at = lab.querySelector('b'), now = $('#nowTitle'), copy = () => { at.textContent = now.textContent; }; copy(); new MutationObserver(copy).observe(now, { childList:true, characterData:true, subtree:true });
+  const quick = $('#quick'), homeFirst = () => { const b = quick.querySelector('[data-cam="home"]'); if (b && quick.firstElementChild !== b) quick.prepend(b); }; homeFirst(); new MutationObserver(homeFirst).observe(quick, { childList:true });
+  const photo = mk('span', 'tgrp photo', '<span class="lab"><span>Photos · </span><em>Tap one to go there</em></span><div class="phs"></div>'); photo.querySelector('.lab span').append($('#phCount'));
+  const list = $('#sidePhotos'); photo.querySelector('.phs').append(list); jump.after(photo);
+  list.addEventListener('click', e => e.stopPropagation());      // the menu's own listener names the last button pressed; a photo names its place itself
+  // Only whole rows show: a row (and a heading with no row under it) stays hidden until all of it is inside the box, and the box ends just under its last whole row.
+  const rowsOf = g => { const rows = []; for (const b of g.children) { const r = rows.find(x => Math.abs(x.top - b.offsetTop) < 2); if (r) r.items.push(b); else rows.push({ top:b.offsetTop, items:[b] }); } return rows; };
+  const whole = () => {
+    list.style.maxHeight = ''; const room = tools.getBoundingClientRect().bottom - list.getBoundingClientRect().top - 1, base = list.getBoundingClientRect().top - list.scrollTop; let fit = 0;
+    const ends = []; for (const g of list.querySelectorAll('.g')) for (const r of rowsOf(g)) { const b = r.items[0].getBoundingClientRect(); ends.push(b.bottom - base); }
+    for (const e of ends) { const v = e - list.scrollTop; if (v + 9 <= room) fit = Math.max(fit, v + 9); }      // 9 = the space under a row
+    if (fit) list.style.maxHeight = Math.floor(fit) + 'px';
+    const box = list.getBoundingClientRect();
+    for (const h of list.querySelectorAll('h4')) { const g = h.nextElementSibling, rows = rowsOf(g); let first = true, firstIn = false;
+      for (const r of rows) { const b = r.items[0].getBoundingClientRect(), inside = b.top >= box.top - 1 && b.bottom <= box.bottom + 1; for (const x of r.items) x.style.visibility = inside ? '' : 'hidden'; if (first) { firstIn = inside; first = false; } }
+      const hb = h.getBoundingClientRect(); h.style.visibility = hb.top >= box.top - 1 && hb.bottom <= box.bottom + 1 && firstIn ? '' : 'hidden'; }
+  };
+  let wt = 0; const later = () => { cancelAnimationFrame(wt); wt = requestAnimationFrame(whole); };
+  // When the list stops, its top edge settles on the start of a heading or a row, so no half row is ever left at the top.
+  const snap = () => { const top = list.getBoundingClientRect().top, s = list.scrollTop, max = list.scrollHeight - list.clientHeight; if (s <= 1 || s >= max - 1) return;
+    const c = []; for (const h of list.querySelectorAll('h4')) { c.push(h.getBoundingClientRect().top - top + s - 8); rowsOf(h.nextElementSibling).slice(1).forEach(r => c.push(r.items[0].getBoundingClientRect().top - top + s - 6)); }
+    const t = c.filter(v => v >= s - 1).sort((x, y) => x - y)[0]; if (t != null && Math.abs(t - s) > 1) list.scrollTop = Math.min(t, max); };
+  let st = 0; list.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(snap, 140); }, { passive:true });
+  list.addEventListener('load', later, true);      // a row is only half as tall until its pictures arrive: size the box again as each one does (Mike 12-23, cut second row on first open)
+  list.addEventListener('scroll', later, { passive:true }); addEventListener('resize', later); new ResizeObserver(later).observe(tools); new ResizeObserver(later).observe(move); new MutationObserver(later).observe(list, { childList:true }); addEventListener('load', later);
+
+  // ---- right: Open up and Look (how the house is shown), Light, then the camera tools on their own at the bottom
+  const side = $('.side'), [nowS, timeS, lightS, phS] = side.querySelectorAll('section');
+  const openS = mk('section', 'opensec', '<p class="eyebrow">Open up</p><div class="pills"></div>'); openS.querySelector('.pills').append($('#levelSel'), $('#explodeBtn'), $('#roof'), $('#back'));
+  const lookS = mk('section', 'looksec', '<p class="eyebrow">Look</p><div class="pills"></div>'); lookS.querySelector('.pills').append($('#lookPaint'), $('#lookReal'), $('#swayBtn'));
+  const makeS = mk('section', 'makesec', '<p class="eyebrow">Make your own</p><div class="pills"></div>'); makeS.querySelector('.pills').id = 'makePills'; makeS.querySelector('.pills').append($('#camBtn'));      // waypoints.js adds Build a Moment here
+  side.prepend(openS, lookS); side.append(makeS);
+  // Light = time of day + the light switches, one box
+  const out = $('#timeLabel'), eb = timeS.querySelector('.eyebrow'); eb.textContent = 'Light';
+  const trow = mk('div', 'trow', '<span>Time of day</span>'); trow.append(out); eb.after(trow);
+  timeS.append(mk('p', 'sub', 'Lights'), $('#lights'));
+  const sun = $('#sunTimes'), tidy = () => { const t = sun.textContent.replace(/^Today:\s*/i, '').replace(/\b(sunrise|sunset|dark)\b/g, w => w[0].toUpperCase() + w.slice(1)); if (t !== sun.textContent) sun.textContent = t; }; tidy(); new MutationObserver(tidy).observe(sun, { childList:true, characterData:true, subtree:true });
+  for (const n of [nowS, lightS, phS]) n.classList.add('gone'); for (const n of [openG, lookG]) n.classList.add('gone');
+  whole();
+})();
+
+</script>
+<!-- the clean front (Mike 12-24, "Build it"). Undo: index.before-cleanui-2026-12-24.html.bak + property.before-cleanui-2026-12-24.json.bak -->
+<link rel="stylesheet" href="clean.css?v=6">
+<link rel="stylesheet" href="section.css?v=3">
+<script src="section.js?v=2"></script>
+<script src="clean.js?v=7"></script>
 </body>
 </html>

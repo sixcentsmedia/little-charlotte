@@ -117,6 +117,8 @@ const CSS = /* css */`
   .camglass { background:rgba(14,12,24,.4); -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2); border:1px solid rgba(255,255,255,.16); box-shadow:0 10px 30px rgba(0,0,0,.25); }
   .cammenu { position:absolute; left:16px; top:16px; z-index:6; display:flex; width:350px; max-height:calc(100% - 152px); border-radius:14px; overflow:hidden; font:400 12px/1.2 Inter, 'Segoe UI', system-ui, sans-serif; text-shadow:0 1px 2px rgba(0,0,0,.6); }
   .shut .cammenu { display:none; } .camopen { display:none; }
+  .camui .camexit { display:none; position:absolute; right:16px; top:16px; z-index:6; align-items:center; gap:9px; padding:9px 16px 9px 10px; border:0; border-radius:99px; background:rgba(8,10,13,.78); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); color:#f1ebdf; font:500 14px/1.3 Montserrat, 'Segoe UI', sans-serif; cursor:pointer; } .shut .camexit { display:flex; } .camui .camexit:hover { color:#dcb76c; }
+  .camexit kbd { padding:2px 7px; border:1px solid rgba(241,235,223,.45); border-radius:5px; font:500 12px/1.3 Montserrat, 'Segoe UI', sans-serif; }
   .cammenu .top { flex:none; width:60px; padding:10px 0; display:flex; flex-direction:column; align-items:center; gap:4px; border-right:1px solid rgba(255,255,255,.12); }
   .cammenu .top button { width:50px; padding:7px 0 6px; border:0; border-radius:10px; background:none; display:grid; justify-items:center; gap:4px; color:#cfd3df; font:600 9px 'Chakra Petch', sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; text-shadow:none; }
   .cammenu .top button svg { width:19px; height:19px; } .cammenu .top button:hover { background:rgba(255,255,255,.1); color:#fff; } .cammenu .top button[aria-selected="true"] { background:#fdc82f; color:#111; }
@@ -185,11 +187,12 @@ export function buildCamera(ctx) {
     for (const [title, list] of cols) { const c = el("div", "camsec" + (FOLDED.has(title) ? " fold" : ""), title ? `<h3><button type="button" aria-expanded="${!FOLDED.has(title)}">${title}</button></h3>` : ""); c.querySelector("h3 button")?.addEventListener("click", e => { const f = c.classList.toggle("fold"); e.currentTarget.setAttribute("aria-expanded", !f); e.currentTarget.blur(); }); for (const r of list) c.append(makeRow(r)); box.append(c); }
     scroll.append(box);
   }
-  const reset = el("button", "reset", "Reset"), down = el("button", "down", "Put the camera down"), hideB = el("button", "hide", "Hide menu"), openB = el("button", "camopen", "Show menu (P)"); reset.type = down.type = hideB.type = openB.type = "button"; const foot = el("div", "camfoot"); hideB.textContent = "Hide \u00b7 P"; down.textContent = "Put down"; down.title = "Put the camera down (Esc)"; foot.append(reset, hideB, down); pane.append(foot);
+  const reset = el("button", "reset", "Reset"), down = el("button", "down", "Put the camera down"), hideB = el("button", "hide", "Hide menu"), openB = el("button", "camopen", "Show menu (P)"); reset.type = down.type = hideB.type = openB.type = "button"; const foot = el("div", "camfoot"); hideB.textContent = "Hide \u00b7 P"; down.textContent = "Exit \u00b7 Esc"; down.title = "Put the camera down (Esc)"; foot.append(reset, hideB, down); pane.append(foot);
   const keysBox = el("div", "camsec fold", `<h3><button type="button" aria-expanded="false">Keys</button></h3><div class="camkeys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Move</span><span><kbd>E</kbd><kbd>Q</kbd></span><span>Up, down</span><span>Wheel</span><span>Zoom (over a dial: change it)</span><span>Right button</span><span>Hold for a quick zoom</span><span><kbd>Space</kbd></span><span>Take a photo</span><span><kbd>P</kbd></span><span>Hide or show this menu</span><span><kbd>K</kbd></span><span>Pick focus</span><span><kbd>J</kbd></span><span>Lock on a target</span><span><kbd>G</kbd></span><span>Fly</span><span><kbd>F</kbd></span><span>Flashlight</span><span><kbd>N</kbd></span><span>Move the sun</span><span><kbd>Esc</kbd></span><span>Put the camera down</span></div>`); keysBox.querySelector("button").addEventListener("click", e => { const f = keysBox.classList.toggle("fold"); e.currentTarget.setAttribute("aria-expanded", !f); e.currentTarget.blur(); }); scroll.append(keysBox);
   hideB.addEventListener("click", () => setMenu(false, false)); openB.addEventListener("click", () => setMenu(true));      // hide just clears the view; the mouse stays free (Mike 12-20)
   reset.addEventListener("click", () => { const keep = { hour:s.hour, fly:s.fly, date:s.date }; Object.assign(s, START, keep); cam.point = cam.target = null; setPick(null); cam.focal = walkFocal; cam.zoomWant = null; sunMove(); show(); });
   down.addEventListener("click", () => leave());
+  const exitB = el("button", "camexit", "<kbd>Esc</kbd>to exit"); exitB.type = "button"; exitB.addEventListener("click", () => leave());      // with the menu hidden, the one sign of the way out (Mike 12-24)
   const bot = el("div", "cambot camglass", `<output aria-live="off"></output>`), out = bot.querySelector("output");
   const say = el("div", "camsay"), spot = el("div", "camspot"), bars = [el("div", "cambar"), el("div", "cambar")]; say.hidden = true; say.setAttribute("role", "status");
   const line = document.createElementNS("http://www.w3.org/2000/svg", "svg"); line.setAttribute("class", "camline"); line.innerHTML = '<line stroke="#ff3b1d" stroke-width="2"/><circle r="5" fill="#ff3b1d"/><text></text>';
@@ -236,11 +239,11 @@ export function buildCamera(ctx) {
     <dt><kbd>F</kbd></dt><dd>Flashlight</dd>
     <dt><kbd>N</kbd></dt><dd>Run the sun</dd>
     <dt><kbd>P</kbd></dt><dd>Hide the menus and steer with the mouse (click shoots)</dd>
-    <dt><kbd>Esc</kbd></dt><dd>Put the camera down</dd></dl>`);
+    <dt><kbd>Esc</kbd></dt><dd>Exit the camera</dd></dl>`);
   { const b = how.firstChild; const fold = f => { how.classList.toggle("fold", f); b.setAttribute("aria-expanded", !f); localStorage.setItem("bh3d-camhow", f ? "fold" : "open"); }; b.setAttribute("aria-expanded", !how.classList.contains("fold")); b.addEventListener("click", () => { fold(!how.classList.contains("fold")); b.blur(); }); }
   const blink = el("div", "camblink"), shoot = el("div", "camshoot", '<div class="camroll" role="group" aria-label="Your photos"></div><button type="button" class="camfire" aria-label="Take a photo"><i></i><span>Space</span></button>'), roll = shoot.firstChild, fire = shoot.lastChild; bot.append(...dials.map(d => d.n), more, fire);
   const photoBox = el("dialog", "camphoto", '<img alt=""><div><p></p><button type="button">Back</button><button type="button">Next</button><button type="button">Delete</button><a>Save</a><button type="button" autofocus>Close</button></div>');
-  ui.append(line, ...bars, spot, blink, menu, how, openB, bot, shoot, say, photoBox); canvas.parentElement.append(ui);
+  ui.append(line, ...bars, spot, blink, menu, how, openB, exitB, bot, shoot, say, photoBox); canvas.parentElement.append(ui);
 
   function makeRow([k, label, a, b, step, unit, kind]) {
     if (a === "date") { const n = el("div", "camrow", `<label for="cam-${k}">${label}</label><input type="date" id="cam-${k}">`), i = n.lastChild; i.addEventListener("change", () => { if (!i.value) return show(); s[k] = i.value; ctx.setSunDate(new Date(i.value + "T12:00")); sunMove(); show(); }); rows[k] = { n, i, set() { if (document.activeElement !== i) i.value = s[k]; } }; return n; }
@@ -263,7 +266,7 @@ export function buildCamera(ctx) {
   }
   function changed(k) { if (k === "hour" || k === "north") { state.clock = s.hour * 60 % 1440; sunMove(); } show(); }
   function showTab(n) { for (const [k, [b, box]] of Object.entries(tabs)) { b.setAttribute("aria-selected", k === n); box.hidden = k !== n; } head.firstChild.textContent = n; head.lastChild.textContent = SUBS[n]; scroll.scrollTop = 0; }
-  function setMenu(on, steer = true) { cam.menu = on; document.body.classList.toggle("shut", !on); if (on) { if (locked()) document.exitPointerLock(); } else if (steer) grab(); need(); }
+  function setMenu(on, steer = true) { cam.menu = on; document.body.classList.toggle("shut", !on); if (on) { if (locked()) { ours = true; document.exitPointerLock(); } } else if (steer) grab(); need(); }
   function setPick(what) { picking = what; document.body.classList.toggle("picking", !!what); say.hidden = !what; say.textContent = what === "focus" ? `${locked() ? "Aim at" : "Click"} what should be sharp. Press K again to cancel.` : what ? `${locked() ? "Aim at your target and click" : "Click your target"}. Press J again to cancel.` : ""; show(); }
   function flip(k, v = !s[k]) {
     if (k === "lock") { if (cam.target) { cam.target = null; s.lock = false; cam.tyaw = cam.yaw; cam.tpitch = cam.pitch; setPick(null); } else { s.lock = false; setPick(picking === "lock" ? null : "lock"); } return; }
@@ -317,6 +320,9 @@ export function buildCamera(ctx) {
 
   // ---- hands
   const locked = () => document.pointerLockElement === canvas, grab = () => { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} };
+  // While the mouse steers, the browser keeps the first Esc for itself and only lets the mouse go. That press leaves the camera too, so Esc always takes one press. Switching windows does not.
+  let ours = false, steered = false;
+  document.addEventListener("pointerlockchange", () => { if (locked()) { steered = true; ours = false; return; } const esc = steered && !ours; steered = ours = false; if (esc && cam.on && !photoBox.open && !document.hidden && document.hasFocus()) leave(); });
   const turn = (dx, dy) => { if (cam.target) return; const k = .0022 * s.rot / .5 * clamp(Math.tan(camera.fov * Math.PI / 360) / .6, .05, 1.2); cam.tyaw -= dx * k; cam.tpitch = clamp(cam.tpitch - dy * k, -1.55, 1.55); need(); };
   const zoom = n => { cam.zoomWant = clamp((cam.zoomWant ?? cam.focal) + n * s.zoomStep, 12, 300); need(); };
   const onPicture = e => e.target === canvas, eat = e => { e.stopImmediatePropagation(); };

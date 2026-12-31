@@ -48,7 +48,7 @@ export function buildWaypoints(ctx) {
   const panel = mk("div", "wpP"), strip = mk("div", "wpT"), dots = mk("div", "wpDots"), tag = mk("div", "wpTag", "BUILDING A MOMENT · ONLY YOU SEE THIS");
   for (const n of [panel, strip, dots, tag]) { n.hidden = true; document.body.append(n); }
   const openBtn = mk("button", "pill", "Build a Moment"); openBtn.id = "wpBtn"; openBtn.setAttribute("aria-pressed", "false");
-  document.querySelector(".tgrp.move")?.append(openBtn);
+  (document.getElementById("makePills") || document.querySelector(".tgrp.move"))?.append(openBtn);      // Make your own box (menu regroup 12-23)
   openBtn.addEventListener("click", () => { openBtn.blur(); setOn(!wp.on); });
   for (const n of [panel, strip]) for (const t of ["pointerdown", "wheel"]) n.addEventListener(t, e => e.stopPropagation());
   const mine = (e) => panel.contains(e.target) || strip.contains(e.target) || dots.contains(e.target);

@@ -16,6 +16,7 @@ const FS = `
 uniform float uTime, uWind, uSun, uNight, uFar;
 uniform vec3 uSunDir, uSunCol, uSky, uHorizon, uDeep, uShore;
 varying vec3 vW;
+uniform vec4 seaW; uniform vec3 seaSky;
 uniform sampler2D tPano; uniform float uPaint, uPSunAmt; uniform vec3 uPDim, uPSun;
 ${PANO_GLSL}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -51,13 +52,17 @@ void main() {
   c = mix(c, mix(uHorizon, uSky, smoothstep(uFar * .5, uFar, dist)), smoothstep(uFar * .2, uFar, dist));      // into the haze, then the sky itself: no hard edge
   gl_FragColor = vec4(c, 1.);
 ${GREEN_PAINT}
+  if (seaW.y > .001) {      // under cloud the lake turns grey, and rain pricks it with small rings
+    float l = dot(gl_FragColor.rgb, vec3(.3, .59, .11)), gz = pow(1. - clamp(V.y, 0., 1.), 2.); gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(mix(gl_FragColor.rgb, vec3(l), .55), seaSky * (.86 + .10 * h0), .12 + .62 * gz), seaW.y);
+    if (seaW.z > .001) { float s = 0.; for (int i = 0; i < 2; i++) { vec2 q = vW.xz / (.55 + .5 * float(i)) + float(i) * 7.3, c2 = floor(q); float h = hash(c2), n = uTime * 1.5 + h * 9., k = fract(n); vec2 o = vec2(hash(c2 + floor(n)), hash(c2 + floor(n) + 31.)) * .5 - .25; float r = length(fract(q) - .5 - o); s += smoothstep(.05, .0, abs(r - k * .24)) * (1. - k) * step(hash(c2 + floor(n) + 5.), .35 + .5 * seaW.z); }
+      gl_FragColor.rgb += seaSky * .30 * s * smoothstep(60., 12., dist); } }
 }`;
 
-export function buildWater(cfg) {
+export function buildWater(cfg, seaU) {
   const level = cfg.level ?? -14, from = cfg.from ?? 100, reach = cfg.reach ?? 900;
   const geo = new THREE.PlaneGeometry(reach * 2, reach + from, 1, 1).rotateX(-Math.PI / 2);
   geo.translate(0, 0, from - (reach + from) / 2);
-  const u = { tPano:{ value:pano }, uPaint:paintU.uPaint, uPDim:paintU.uPDim, uPSun:paintU.uPSun, uPSunAmt:paintU.uPSunAmt, uCloud:paintU.uCloud,
+  const u = { seaW:seaU.seaW, seaSky:seaU.seaSky, tPano:{ value:pano }, uPaint:paintU.uPaint, uPDim:paintU.uPDim, uPSun:paintU.uPSun, uPSunAmt:paintU.uPSunAmt, uCloud:paintU.uCloud,
     uTime:{ value:0 }, uWind:{ value:.45 }, uSun:{ value:1 }, uNight:{ value:0 }, uFar:{ value:Math.min(reach, cfg.haze ?? 330) },      // the viewer stops drawing at 400 m: be gone into the sky colour before then
     uSunDir:{ value:new THREE.Vector3(-.45, .6, -.65).normalize() }, uSunCol:{ value:new THREE.Color(1, .95, .85) },
     uSky:{ value:new THREE.Color() }, uHorizon:{ value:new THREE.Color() }, uDeep:{ value:new THREE.Color() }, uShore:{ value:new THREE.Color() },

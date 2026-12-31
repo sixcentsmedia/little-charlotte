@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { ThreeJSTreeGen, createMeshLOD, bakeImpostor, createImpostor, generateMaps } from "threejs-tree-gen";
 import * as base from "./trees.js";
 import { paintTree, paintU, PAINT_GLSL } from "./painted.js";
+import { sprayMaps, widenBlades } from "./leaf-sprays.js";
 
 export const { wind, look, SPECIES, toneMaterial, growForest } = base;
 const Q = new URLSearchParams(location.search);
@@ -19,8 +20,8 @@ const PAD = +(Q.get("pad") ?? 7);             // extra step-aside room for the w
 
 // Forest-grown shapes: a long clear trunk and a high crown, as in the lot photos.
 const PTT = {
-  oak:       { species:"White Oak",  height:21, start:.46, spread:.44, lift:.56, radius:+(Q.get("trunk") ?? .27) },
-  willowOak: { species:"Willow Oak", height:18, start:.40, spread:.46, lift:.52, radius:+(Q.get("trunk") ?? .27) },
+  oak:       { species:"White Oak",  blade:.66, height:21, start:.46, spread:.44, lift:.56, radius:+(Q.get("trunk") ?? .27) },
+  willowOak: { species:"Willow Oak", blade:.22, height:18, start:.40, spread:.46, lift:.52, radius:+(Q.get("trunk") ?? .27) },
 };
 let renderer = null;
 export function setRenderer(r) { renderer = r; }
@@ -42,7 +43,7 @@ function dress(mat, treeH, leaves) {
     shader.vertexShader = shader.vertexShader.replace("void main() {", "uniform float uTreeH;\nvoid main() {");
     paintTree(shader, { map:mat.map }, treeH, leaves);      // a stand-in object: the painted look must not swap this tree's leaf picture
     shader.fragmentShader = shader.fragmentShader.replaceAll("max(.05, dot(diffuse, vec3(.33)))", `max(.05, dot(diffuse, vec3(.33)) * ${TXG})`)
-      .replace("(clamp(tx, .40, 1.1) - .62) * .55", `(clamp(tx * ${NATG}, .40, 1.1) - .62) * .55`);
+      .replace("(clamp(tx, .40, 1.1) - .62) * .55", Q.has("bigleaves") ? `(clamp(tx * ${NATG}, .40, 1.1) - .62) * .55` : `(clamp(tx * ${NATG}, .12, 1.1) - .56) * 1.10 + .10`);      // small leaves need more light and dark between neighbours, or they blend
   };
   mat.customProgramCacheKey = () => key() + "-bh" + (leaves ? "L" : "B") + TXG + NATG;
 }
@@ -55,7 +56,9 @@ function source(kind, seed) {
   const id = kind + "|" + seed; if (grown.has(id)) return grown.get(id);
   const t0 = performance.now();
   const s = PTT[kind], pics = pictures[kind] ??= { bark:generateMaps({ ...s, seed:700 }, "bark"), leaf:generateMaps({ ...s, seed:700 }, "leaf") };
-  const t = new ThreeJSTreeGen({ ...s, seed }, pics); grown.set(id, t); stats.growMs = (stats.growMs || 0) + Math.round(performance.now() - t0);
+  if (!pics.twigs && !Q.has("bigleaves")) { const one = pics.leaf; pics.leaf = sprayMaps(one, kind, s.blade); pics.twigs = true; for (const m of Object.values(one)) m.dispose(); }      // twigs of small leaves; ?bigleaves shows the old single big ones
+  const t = new ThreeJSTreeGen({ ...s, seed }, pics); grown.set(id, t); if (pics.twigs) widenBlades(t.children[1].geometry, t.stats.leaves, kind, s.blade);
+  stats.growMs = (stats.growMs || 0) + Math.round(performance.now() - t0);
   for (const m of t.children) { dress(m.material, s.height, m.name === "leaf"); m.castShadow = m.receiveShadow = false; }
   sources.push(t); stats.tris[kind] = Math.round(t.stats.triangles);
   return t;

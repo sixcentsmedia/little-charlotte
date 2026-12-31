@@ -1,0 +1,128 @@
+/* The clean front (Mike 12-24): one title, one row of floors, one gold, no boxes. The old menus stay in the page, out of sight: they are the switches these buttons press. */
+body.lux { --lx-ink:#080a0d; --lx-cream:#f1ebdf; --lx-soft:rgba(241,235,223,.74); --lx-line:rgba(241,235,223,.2); --lx-gold:#dcb76c; --lx-card:rgba(8,10,13,.82); background:var(--lx-ink); }
+body.lux .facts, body.lux .tabs, body.lux .tools, body.lux .side, body.lux .foot, body.lux .rooms, body.lux #hide, body.lux #lensBtn, body.lux #helpBtn, body.lux .help { display:none !important; }
+body.lux .stage { position:fixed !important; inset:0 !important; margin:0 !important; border:0 !important; background:var(--lx-ink) !important; }
+body.lux .view { position:absolute !important; inset:0; }
+body.lux .view::before { transition:opacity .4s; background:
+  linear-gradient(90deg, rgba(8,10,13,.98) 0, rgba(8,10,13,.96) 27%, rgba(8,10,13,.9) 34%, rgba(8,10,13,.35) 43%, rgba(8,10,13,0) 52%),
+  linear-gradient(0deg, rgba(8,10,13,.86) 0, rgba(8,10,13,0) 26%),
+  linear-gradient(180deg, rgba(8,10,13,.82) 0, rgba(8,10,13,0) 20%),
+  linear-gradient(270deg, rgba(8,10,13,.6) 0, rgba(8,10,13,0) 22%) !important; }
+body.lux.walking .view::before, body.lux.plain .view::before, body.lux.wp-on .view::before { opacity:0; }
+.camming #lux { display:none; }
+
+#lux, #lux * { box-sizing:border-box; }
+#lux { position:fixed; inset:0; z-index:20; pointer-events:none; color:var(--lx-cream); font:500 15px/1.5 Montserrat,sans-serif; font-variant-numeric:lining-nums tabular-nums; transition:opacity .6s; }
+body.lux:has(#loading.busy:not(.done)) #lux { opacity:0; visibility:hidden; }
+#lux [hidden] { display:none !important; }
+#lux button, #lux a { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; pointer-events:auto; text-align:left; }
+#lux button:disabled { opacity:.45; cursor:default; }
+#lux button:focus-visible, #lux input:focus-visible { outline:2px solid var(--lx-gold); outline-offset:4px; }
+
+#lux .left { position:absolute; left:48px; top:44px; bottom:92px; width:440px; display:flex; flex-direction:column; }
+#lux .left > * { flex:none; }
+#lux h1 { margin:0 0 26px -4px; font:500 72px/1 Montserrat,sans-serif; letter-spacing:-.035em; white-space:nowrap; }
+#lux .seg { display:flex; padding:4px; border:1px solid var(--lx-line); border-radius:99px; background:rgba(8,10,13,.5); }
+#lux .seg button { flex:1 1 auto; height:40px; padding:0 12px; border-radius:99px; font-size:14px; text-align:center; white-space:nowrap; color:var(--lx-soft); transition:color .2s, background .2s; }
+#lux .seg button:hover { color:var(--lx-cream); }
+#lux .seg button[aria-pressed="true"] { background:var(--lx-gold); color:#1a1305; font-weight:700; }
+#lux .big { display:flex; align-items:baseline; gap:16px; margin:32px 0 0; font-size:17px; }
+#lux .big b { font:500 46px/1 Montserrat,sans-serif; letter-spacing:-.03em; color:var(--lx-gold); }
+#lux .say { margin:12px 0 0; max-width:400px; color:var(--lx-soft); }
+#lux .rows { flex:0 1 auto; min-height:0; overflow-y:auto; margin:20px 0 0; padding:0; list-style:none; scrollbar-width:thin; scrollbar-color:var(--lx-line) transparent; pointer-events:auto; }
+#lux .rows li { border-bottom:1px solid var(--lx-line); }
+#lux .rows li > * { display:flex; align-items:center; width:100%; min-height:48px; margin:0; }
+#lux .rows b { flex:0 0 84px; font:500 27px/1 Montserrat,sans-serif; letter-spacing:-.02em; color:var(--lx-gold); }
+#lux .rows em { margin-left:auto; font-style:normal; }
+#lux .rows span { transition:color .2s; } #lux .rows button:hover span, #lux .rows button[aria-current="true"] { color:var(--lx-gold); }
+#lux .rows button:focus-visible { outline-offset:-2px; }
+
+/* the options and the directions open where the room list is, so they never cover the house */
+#lux .opts { margin-top:22px; min-height:0; }
+#lux .opts > div { display:flex; align-items:center; gap:20px; min-height:48px; border-bottom:1px solid var(--lx-line); font-size:14px; }
+#lux .opts strong { flex:0 0 100px; font-weight:500; color:var(--lx-soft); }
+#lux .opts button { padding:6px 0; color:var(--lx-soft); border-bottom:1.5px solid transparent; white-space:nowrap; } #lux .opts button:hover { color:var(--lx-cream); }
+#lux .opts button[aria-pressed="true"] { color:var(--lx-cream); border-color:var(--lx-gold); }
+#lux.panel .big, #lux.panel .say, #lux.panel .rows { display:none; }
+
+#lux .chap { position:absolute; left:48px; bottom:34px; width:440px; display:flex; justify-content:space-between; }
+#lux .chap button { position:relative; padding:14px 0 4px; font-size:14px; white-space:nowrap; color:var(--lx-soft); }
+#lux .chap button::before { content:""; position:absolute; left:0; top:0; height:1px; width:16px; background:var(--lx-line); transition:width .25s, background .25s; }
+#lux .chap button:hover:enabled { color:var(--lx-cream); }
+#lux .chap button[aria-current="page"] { color:var(--lx-gold); } #lux .chap button[aria-current="page"]::before { width:100%; background:var(--lx-gold); }
+
+#lux .topr { position:absolute; right:48px; top:32px; }
+#lux .acts { display:flex; gap:26px; padding:11px 22px; border-radius:99px; background:rgba(8,10,13,.78); backdrop-filter:blur(14px); }
+#lux .acts button { display:flex; align-items:center; gap:9px; font-size:14px; white-space:nowrap; }
+#lux .acts svg { flex:none; width:19px; height:19px; fill:none; stroke:var(--lx-gold); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+#lux .acts button:hover:enabled, #lux .acts button[aria-expanded="true"], #lux .acts button[aria-pressed="true"] { color:var(--lx-gold); }
+
+#lux .day { position:absolute; right:48px; bottom:34px; width:400px; padding:16px 24px 10px; border-radius:18px; background:var(--lx-card); backdrop-filter:blur(14px); pointer-events:auto; }
+#lux .day .top { display:flex; align-items:baseline; justify-content:space-between; font-size:14px; }
+#lux .day .top b { font:500 19px/1 Montserrat,sans-serif; } #lux .day .top span { color:var(--lx-gold); }
+#lux .track { position:relative; height:34px; margin-top:8px; }
+#lux .track::before { content:""; position:absolute; left:0; right:0; top:16px; height:2px; background:linear-gradient(90deg,var(--lx-gold) var(--v),var(--lx-line) var(--v)); }
+#lux .track i { position:absolute; top:13px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:var(--lx-ink); border:2px solid var(--lx-cream); }
+#lux .track :is(#time, #season) { position:absolute; inset:0; width:100%; height:34px; margin:0; background:none !important; appearance:none; -webkit-appearance:none; cursor:pointer; box-shadow:none; border:0; }
+#lux .track :is(#time, #season)::-webkit-slider-runnable-track { height:34px; background:none; border:0; box-shadow:none; }
+#lux .track :is(#time, #season)::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; margin-top:6px; border-radius:50%; border:0; background:var(--lx-cream); box-shadow:0 0 0 6px rgba(220,183,108,.28); }
+#lux .track :is(#time, #season)::-moz-range-track { background:none; } #lux .track :is(#time, #season)::-moz-range-thumb { width:22px; height:22px; border:0; border-radius:50%; background:var(--lx-cream); box-shadow:0 0 0 6px rgba(220,183,108,.28); }
+#lux .marks { position:relative; height:18px; font-size:12.5px; color:var(--lx-soft); } #lux .marks span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
+#lux .season { margin-top:9px; padding-top:12px; border-top:1px solid var(--lx-line); }
+#lux .smarks { position:relative; height:24px; font-size:12.5px; } #lux .smarks button { position:absolute; transform:translateX(-50%); padding:2px 4px; color:var(--lx-soft); font-size:12.5px; } #lux .smarks button:first-child { transform:none; left:0 !important; } #lux .smarks button:last-child { transform:none; left:auto !important; right:0; }
+#lux .smarks button[aria-pressed="true"], #lux .smarks button:hover:enabled { color:var(--lx-gold); }
+#lux .wx { margin-top:8px; padding-top:9px; border-top:1px solid var(--lx-line); }
+#lux .wmarks { display:flex; justify-content:space-between; margin:0 -4px; } #lux .wmarks button { padding:4px; color:var(--lx-soft); font-size:12.5px; white-space:nowrap; }
+#lux .wmarks button[aria-pressed="true"], #lux .wmarks button:hover:enabled { color:var(--lx-gold); }
+
+/* walking: the picture gets the whole window, the floors and directions sit on a card */
+body.lux.walking #lux .left { left:32px; top:32px; bottom:auto; width:472px; padding:16px; border-radius:26px; background:var(--lx-card); backdrop-filter:blur(14px); }
+body.lux.walking #lux h1, body.lux.walking #lux .big, body.lux.walking #lux .say, body.lux.walking #lux .rows, body.lux.walking #lux .fly { display:none !important; }
+body.lux:not(.walking) #lux .foot2 { display:none !important; }
+body.lux.walking #lux .opts { margin-top:8px; padding:0 8px; } body.lux.walking #lux .opts > div:last-child { border:0; }
+body.lux.walking #lux .chap { left:32px; bottom:22px; width:472px; padding:4px 16px 10px; border-radius:18px; background:var(--lx-card); backdrop-filter:blur(14px); }
+#lux .chap:has([data-page="section"]:not([hidden])), body.lux.walking #lux .chap:has([data-page="section"]:not([hidden])) { width:auto; gap:22px; }      /* six tabs need more room than the column above */
+
+/* hidden menus: one quiet way back */
+body.lux.plain #lux .left, body.lux.plain #lux .chap, body.lux.plain #lux .day, body.lux.plain #lux .acts button:not(#lxShow) { display:none; }
+body.lux:not(.plain) #lxShow { display:none; }
+
+/* the Moment builder brings its own panels */
+body.lux.wp-on #lux .left, body.lux.wp-on #lux .chap, body.lux.wp-on #lux .day { display:none; }
+
+/* the other pages: same dark ground, the tabs stay along the bottom */
+body.lux.lux-page #lux .left, body.lux.lux-page #lux .topr, body.lux.lux-page #lux .day { display:none; }
+body.lux .pane { position:absolute; inset:0 0 92px 0; margin:0 !important; background:var(--lx-ink); color:var(--lx-cream); font-family:Montserrat,sans-serif; }
+body.lux .pane.listing, body.lux .pane.videos { padding:44px 48px 28px; scrollbar-width:thin; scrollbar-color:var(--lx-line) transparent; }
+body.lux.planning .view { inset:0 0 92px 0; }
+body.lux .listing .price { font-size:46px; font-weight:500; line-height:1.1; letter-spacing:-.03em; color:var(--lx-gold); }
+body.lux .listing .addr { font-size:17px; font-weight:500; }
+body.lux .listing .status, body.lux .listing .sum, body.lux .listing ul, body.lux .listing dd, body.lux .listing .credit { color:var(--lx-soft); }
+body.lux .listing .status, body.lux .listing .credit { font-size:13px; font-weight:500; } body.lux .listing .sum { font-size:15px; }
+body.lux .listing .grid { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:32px 48px; margin-top:26px; }
+body.lux .listing section { padding:14px 0 0; border:0; border-top:1px solid var(--lx-line); border-radius:0; }
+body.lux .listing h3 { font-size:16px; font-weight:500; color:var(--lx-cream); } body.lux .listing ul, body.lux .listing dl { font-size:14px; line-height:1.65; } body.lux .listing dt { font-weight:500; }
+body.lux .listing li::marker, body.lux .listing .credit a { color:var(--lx-gold); }
+.lxlinks { display:flex; gap:28px; margin:18px 0 0; } body:not(.lux) .lxlinks { display:none; }
+.lxlinks button, .lxlinks a { padding:4px 0; border:0; border-bottom:1.5px solid var(--lx-gold); background:none; color:var(--lx-cream); font:500 15px/1.5 Montserrat,sans-serif; text-decoration:none; cursor:pointer; } .lxlinks :hover { color:var(--lx-gold); }
+body.lux .videos h3 { font-size:16px; font-weight:500; } body.lux .videos h3 span, body.lux .videos figcaption { color:var(--lx-soft); } body.lux .videos h3 span { font-size:14px; } body.lux .videos figcaption { font-size:14px; font-weight:500; margin-top:10px; }
+body.lux .videos section { margin:0 0 40px; } body.lux .videos .g { gap:28px; }
+body.lux .tourbar2 { background:var(--lx-ink); color:var(--lx-soft); border:0; padding:14px 48px; font-size:14px; } body.lux .tourbar2 a { color:var(--lx-gold); }
+
+body.lux .doorbtn { bottom:44px; border:0; background:var(--lx-card); backdrop-filter:blur(14px); font:500 15px Montserrat,sans-serif; color:var(--lx-cream); }
+
+@media (min-height:721px) and (max-height:780px) { #lux .big { margin-top:26px; } #lux .rows { margin-top:14px; } #lux .rows li > * { min-height:43px; } }
+@media (max-height:720px) { #lux .left { top:34px; } #lux h1 { font-size:62px; margin-bottom:20px; } #lux .big { margin-top:24px; } #lux .rows { margin-top:14px; } #lux .rows li > *, #lux .opts > div { min-height:41px; } }
+@media (max-width:1240px) { #lux .acts button:not(#lxShow) span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } #lux .acts { gap:20px; } }
+@media (prefers-reduced-motion:reduce) { #lux, #lux *, #lux *::before, body.lux .view::before { transition:none !important; } }
+
+/* loading: the same dark ground and gold, and the picture already sits where the house will be */
+body.lux .loading { z-index:auto; background-color:var(--lx-ink); background-position:calc(50% + 14.5vw) center; background-size:cover; }
+body.lux .loading .msg { position:fixed; z-index:3; left:48px; bottom:34px; width:440px; transform:none; padding:0 0 16px; border:0; background:none; overflow:visible; color:var(--lx-cream); font:500 15px/1.5 Montserrat,sans-serif; letter-spacing:0; white-space:normal; }
+body.lux .loading .msg::before { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--lx-line); }
+body.lux .loading .msg .fill { top:auto; height:2px; background:var(--lx-gold); } body.lux .loading .msg .ink { display:none; }
+
+/* small matches: headings on the other pages, and the Moment builder's own panels */
+body.lux .pane h3, body.lux .pane b { font-family:Montserrat,sans-serif; } body.lux .listing .sum { margin-top:18px; }
+body.lux.wp-on #lux .acts [data-open] { display:none; }
+body.lux > .wpP, body.lux > .wpT { border:0; border-radius:18px; background:rgba(8,10,13,.88); } body.lux > .wpP h3 { color:var(--lx-gold); font-weight:500; font-size:15px; letter-spacing:0; }

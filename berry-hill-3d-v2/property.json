@@ -2427,5 +2427,71 @@
    72,
    true
   ]
- }
+ },
+ "clean": {
+  "_about": "The clean front (Mike 12-24). headline, say and rows pull their numbers from facts by label, so a price change is made once. Rooms: name, size, and go = the photo whose matched camera (photoCams) the room name flies to, or cam = its own camera in the same form. view = where the camera looks down from when that floor is picked, house metres.",
+  "title": "Berry Hill",
+  "tab": "Whole house",
+  "headline": ["Living area", "square feet on Lake Tillery"],
+  "say": "{Property}, Norwood, NC. Built in {Built}, offered at {Price}.",
+  "rows": [["Bedrooms", "Bedrooms"], ["Baths", "Baths", "sub"], ["Lot", "Acres on the water"]],
+  "floors": {
+   "up": {"tab": "Upstairs", "title": "Upstairs", "count": "rooms on this floor", "view": [[0, 21, 25], [0, 0.6, 2.6]], "rooms": [
+    {"name": "Loft bedroom", "size": "15′ 11″ × 12′ 6″", "go": "primary-1.jpg"},
+    {"name": "Loft bath", "size": "7′ 6″ × 8′ 3″", "cam": [[2.95, 4.6, 1.6], [4.8, 3.6, 1.9], 75, true]}]},
+   "main": {"tab": "Main", "title": "Main floor", "count": "spaces on this floor", "view": [[0, 21.5, 25.5], [0, 2.4, -0.4]], "rooms": [
+    {"name": "Living room", "size": "23′ 6″ × 18′ 10″", "go": "living-room-7.jpg"},
+    {"name": "Kitchen", "size": "10′ 11″ × 18′ 10″", "go": "kitchen-1.jpg"},
+    {"name": "Primary bedroom", "size": "14′ 9″ × 13′ 4″", "go": "br-1-view-1.jpg"},
+    {"name": "Main bath", "size": "8′ 4″ × 13′ 4″", "cam": [[-0.4, 1.6, 4.2], [-1.7, 1.0, 1.4], 68, true]},
+    {"name": "Entry hall", "size": "3′ 9″ × 13′ 3″", "go": "entry.jpg"},
+    {"name": "Half bath", "size": "3′ 2″ × 5′ 6″", "go": "half-bath.jpg"},
+    {"name": "Lake porch", "size": "43′ 8″ × 8′ 7″", "go": "porch-1.jpg"}]},
+   "lower": {"tab": "Lower", "title": "Lower level", "count": "rooms on this floor", "view": [[0, 22, 21], [0, 2, -3.4]], "rooms": [
+    {"name": "Den", "size": "22′ 10″ × 18′ 0″", "go": "basement-living-2.jpg"},
+    {"name": "Bunk room", "size": "15′ 0″ × 18′ 0″", "go": "basement-bedroom-2-view-1.jpg"},
+    {"name": "Lower bedroom", "size": "13′ 0″ × 13′ 0″", "go": "basement-bedroom.jpg"},
+    {"name": "Lower bath", "size": "8′ 10″ × 8′ 9″", "go": "basement-bath-1.jpg"},
+    {"name": "Laundry", "size": "5′ 9″ × 13′ 0″", "go": "laundry.jpg"}]},
+   "pavilion": {"tab": "Pavilion", "title": "Pavilion", "count": "outdoor spaces", "rooms": [
+    {"name": "Pavilion", "size": "28′ 4″ × 25′ 1″", "floor": true},
+    {"name": "Outdoor kitchen", "size": "7′ 3″ × 11′ 10″", "go": "bar-1.jpg"}]}
+  }
+ },
+  "section": {
+    "_about": "The cross section (12-27). Viewer metres: x runs from the kitchen to the fireplace, z from the lake to the front door, y up; the main floor is 0. block = the piece of land shown. struct, glass, land and furniture are part names in house.glb. Rooms are [name, x0, z0, x1, z1]; their heights are never typed in, they are read off the cut.",
+    "block": [-7.5, 7.4, -9.1, 8.3],
+    "bottom": -4.3,
+    "top": 8.3,
+    "grip": {"x": 3.4, "z": 5.3},
+    "tall": [[4.12, 9.1, -3.6], [5.45, 9.1, -3.6], [4.12, 9.1, -1.78], [5.45, 9.1, -1.78], [-5.9, 7.5, -0.9], [6.1, 7.5, -0.9]],
+    "mat": {"box": [-3.44, -2.3, 4.91, 5.75], "y": -0.05, "color": "#4b443b", "rib": "#6a6154", "edge": "#2f2a25"},
+    "backs": [{"part": "fl_stuff_door", "box": [-4.75, -3.4, -0.05, 2.4, 0.3, 0.412], "mirror": 0.4125}],
+    "thin": 0.19,
+    "clock": 690,
+    "range": {"x": [-5.62, 5.9], "z": [-8.2, 6.4], "y": [-2.8, 7.3]},
+    "start": {"dir": "x", "at": {"x": 0.2, "z": 0.1, "y": 1.4}},
+    "walls": {"x": {"at": -5.8706, "name": "the kitchen wall"}, "z": {"at": -5.5642, "name": "the lake wall"}, "y": {"at": 0, "name": "the main floor"}},
+    "sides": {"x": ["Kitchen side", "Fireplace side"], "z": ["Lake side", "Front door side"]},
+    "views": {"x": {"pos": [-30, 8.5, -19], "tgt": [1.2, 2.1, -0.9], "fov": 28.5}, "z": {"pos": [17, 8.5, 34], "tgt": [-0.3, 2.1, -1.5], "fov": 27}, "y": {"pos": [-17, 38, 30.5], "tgt": [0, 0.6, 0.6], "fov": 28.5}},
+    "floors": [{"id": "lower", "name": "Lower floor", "y": -3, "rooms": [["Bunk room", -5.6, -5.3, -0.95, 0.3], ["Den", -0.95, -5.3, 5.95, 0.3], ["Laundry", -4.45, 0.3, -2.6, 4.45], ["Hall", -2.6, 0.3, 0.75, 1.45], ["Lower bath", -2.6, 1.45, 0.75, 4.45], ["Lower bedroom", 0.75, 0.3, 4.85, 4.45]]}, {"id": "main", "name": "Main floor", "y": 0, "rooms": [["Great room", -5.75, -5.45, -2.5, 0.38], ["Great room", -2.5, -5.45, 0, 0.38], ["Great room", 0, -5.45, 6.05, 0.38], ["Half bath", -4.62, 0.45, -3.55, 2.95], ["Entry hall", -3.55, 0.45, -2.35, 4.65], ["Primary bath", -2.35, 0.45, 0.32, 4.65], ["Primary bedroom", 0.32, 0.45, 5.0, 4.65]]}, {"id": "up", "name": "Upper floor", "y": 2.9, "rooms": [["Loft bedroom", -1.4, 0.45, 2.65, 3.98], ["Loft bath", 2.65, 0.45, 5.0, 4.0]]}],
+    "struct": ["back", "shell", "rooms", "rooms_back", "rooms_roof", "roof", "up", "low_rooms", "inter", "Object3D", "fire_stone_m", "fire_stone_u", "fire_stone_l", "fl_stuff_beam", "fl_stuff_lbeam", "ya_stuff_pat"],
+    "glass": ["back_glass", "back_glass_porch", "door_glass", "shell_glass", "inter_glass"],
+    "land": "site",
+    "landCut": ["grass", "ou_stuff_rck"],
+    "landParts": "^(site|grass|glow)$",
+    "skin": ["roof", "shell", "back", "rooms_roof", "rooms_back", "site_porch"],
+    "shellNames": ["shell", "back", "rooms", "rooms_back"],
+    "roomNames": ["rooms", "rooms_roof"],
+    "roofNames": ["roof"],
+    "run": ["kit_stuff_run", "kit_front_run"],
+    "cores": [[-5.87, -4.958, 0.06, 1.765, -0.548, 0.35], [-5.87, -4.985, 1.775, 2.35, -0.612, 0.36], [-5.87, -4.985, 0.06, 1.775, -0.612, -0.548]],
+    "furniture": "^(kit_|din_|liv_|seat_|bed_|loft_bed|re_|ba_stuff|lt_stuff|st_|fl_stuff_porf$|ou_stuff_(sof|bis)$|door_lake$)",
+    "pieces": "^(kit_|din_|liv_|seat_|bed_|loft_bed|re_|ba_|lt_|ar_|ou_stuff_(sof|bis|swg|chr))",
+    "whole": ["loft_bed"],
+    "deep": "^liv",
+    "mass": [[4.08, 5.04, -2.97, 5.2, -3.35, -1.74], [4.22, 5.04, 5.2, 6.2, -1.9, -1.74], [4.22, 5.33, 4.95, 8.67, -3.5, -1.88]],
+    "holes": [[4.0, 4.52, 0.42, 1.18, -2.92, -2.11], [4.0, 4.49, -2.62, -1.93, -2.96, -2.23]],
+    "hide": "^(veg_|front bed$|side beds$|laurels$|boulders$|shore brush$|site forest$|pav|ground$|fires$|White Oak|Tree)"
+  }
 }

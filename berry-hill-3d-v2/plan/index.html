@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Berry Hill: floor plan and line drawing (test)</title>
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; background:#101010; color:#fff; font-family:Montserrat, "Segoe UI", system-ui, sans-serif; }
+  /* The real 3D viewer runs underneath, untouched. This page only borrows its model and draws its own pictures on top. */
+  #house { position:fixed; left:0; top:0; width:100%; height:100%; border:0; }
+  #out { position:fixed; inset:0; width:100%; height:100%; background:#101010; touch-action:none; cursor:pointer; }
+  #title { position:fixed; left:20px; top:16px; padding:10px 14px; color:#fff; background:rgba(18,18,18,.86); border:1px solid rgba(255,255,255,.16); border-radius:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; font-size:15px; pointer-events:none; }
+  #title small { display:block; margin-top:6px; font-weight:500; letter-spacing:.02em; text-transform:none; font-size:14px; opacity:.72; }
+  #bar { color:#fff; position:fixed; left:50%; bottom:26px; transform:translateX(-50%); display:flex; gap:10px 18px; padding:10px 14px; white-space:nowrap; flex-wrap:wrap; justify-content:center; width:max-content; max-width:calc(100vw - 52px); background:rgba(18,18,18,.86); border:1px solid rgba(255,255,255,.16); border-radius:14px; backdrop-filter:blur(8px); }
+  .grp { display:flex; align-items:center; gap:6px; }
+  .grp span { font-size:12px; letter-spacing:.08em; text-transform:uppercase; opacity:.6; margin-right:4px; }
+  button { font:inherit; font-size:14px; font-weight:600; color:#fff; background:transparent; border:1px solid rgba(255,255,255,.22); border-radius:9px; padding:9px 14px; cursor:pointer; }
+  button:hover { border-color:#fdc82f; }
+  button:disabled { opacity:.4; cursor:default; border-color:rgba(255,255,255,.22); }
+  button:focus-visible { outline:2px solid #fdc82f; outline-offset:2px; }
+  button[aria-pressed="true"] { background:#fdc82f; border-color:#fdc82f; color:#141414; }
+  #tag { position:fixed; display:none; color:#fff; transform:translate(-50%, -100%); margin-top:-14px; padding:7px 14px; background:#141414; border:2px solid #fdc82f; border-radius:7px; font-size:16px; font-weight:600; white-space:nowrap; pointer-events:none; box-shadow:0 6px 18px rgba(0,0,0,.4); }
+  #wait { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:#101010; font-size:16px; }
+  #wait i { display:block; width:280px; height:6px; border-radius:3px; background:rgba(255,255,255,.16); overflow:hidden; }
+  #wait b { display:block; height:100%; width:0; background:#fdc82f; transition:width .4s; }
+</style>
+</head>
+<body>
+<script>      // opened from the viewer's Floor plan tab: use the house it has already loaded. On its own: load the viewer underneath
+const INSIDE = parent !== window && new URLSearchParams(location.search).get("in") === "viewer";
+if (!INSIDE) document.write('<iframe id="house" src="../" title="Berry Hill 3D model" tabindex="-1" aria-hidden="true"></iframe>');
+</script>
+<canvas id="out"></canvas>
+<div id="title">Berry Hill &middot; <span id="where">Main floor and lake porch</span><small id="hint">Click a piece to see its name, or the floor to see the room</small><small id="approx">Sizes are approximate</small></div>
+<div id="tag" role="status"></div>
+<div id="bar">
+  <div class="grp" role="group" aria-label="Floor"><span>Floor</span>
+    <button data-level="up" aria-pressed="false">Upstairs</button>
+    <button data-level="main" aria-pressed="true">Main</button>
+    <button data-level="lower" aria-pressed="false">Lower</button>
+    <button data-level="pavilion" aria-pressed="false">Pavilion</button>
+  </div>
+  <div class="grp" role="group" aria-label="View"><span>View</span>
+    <button data-view="plan" aria-pressed="true">Floor plan</button>
+    <button data-view="3d" aria-pressed="false">3D</button>
+    <button id="sizes" aria-pressed="true">Sizes</button>
+  </div>
+  <div class="grp" role="group" aria-label="Look"><span>Look</span>
+    <button data-look="real" aria-pressed="false">Real</button>
+    <button data-look="blue" aria-pressed="true">Blueprint</button>
+    <button data-look="ivory" aria-pressed="false">Ivory</button>
+    <button data-look="black" aria-pressed="false">Black</button>
+  </div>
+</div>
+<div id="wait"><div>Getting the house ready</div><i><b id="fill"></b></i></div>
+
+<script>
+// ---- what this room holds (metres, taken from the 3D model; x = left-right, z = lake side to front) ----
+// one piece = name, then its box on the floor: left, lake side, right, front side, and how tall it is above its floor (low = where it starts, rot = turn in radians)
+const P = (name, x0, z0, x1, z1, top = 1.3, o = {}) => ({ name, c:[(x0 + x1) / 2, (z0 + z1) / 2], h:[(x1 - x0) / 2, (z1 - z0) / 2], y:[o.low ?? .03, top], rot:o.rot || 0 });
+const MAIN = [                                                 // first match wins, so small pieces sit above the big ones they rest on
+  // kitchen
+  P("Farmhouse sink", -5.62, -2.85, -4.95, -2.0, 2.4), P("Kitchen cabinets", -5.72, -5.28, -4.97, .4, 2.4), P("Kitchen island", -4.13, -4.15, -3.14, -.78, 1.0),
+  ...[-3.85, -3.3, -1.95, -1.4].map(z => P("Bar stool", -3.14, z - .27, -2.6, z + .27, 1.1)), P("Kitchen rug", -4.95, -3.85, -4.14, -1.3, .1, { low:.004 }),
+  // dining
+  P("Dining table and chairs", -1.82, -3.78, -.08, -.42, 1.1),
+  // living room
+  P("Sofa", .49, -3.79, 1.53, -1.31), P("Coffee table", 1.92, -3.06, 2.72, -2.02, 1.0), P("Leather armchair", 3.14, -4.8, 4.3, -3.64), P("Leather armchair", 3.24, -1.46, 4.4, -.3),
+  { name:"Armchair", c:[1.72,-.45], h:[.6,.6], rot:.494, y:[.03,1.3] }, P("Side table", 2.23, -.26, 2.71, .22, 1.0), P("Basket", 4.33, -4.11, 4.87, -3.43, .9), P("Stone fireplace", 3.28, -3.44, 5.12, -1.6, 2.4),
+  P("Console table and lamp", -.86, -.06, .36, .37, 1.5), P("Cabinet", 4.44, -1.72, 4.98, .32, 1.5),
+  // lake porch
+  P("Porch sofa", -4.52, -6.62, -2.1, -5.6), P("Porch armchair", -5.78, -7.66, -4.54, -6.42), P("Porch armchair", -2.1, -7.9, -.8, -6.55), P("Glass coffee table", -3.82, -7.42, -2.8, -6.8, .9), P("Floor lamp", -1.12, -6.28, -.6, -5.76, 1.9),
+  P("Bistro table and chairs", .82, -7.98, 3.0, -5.82, 1.2), P("Porch swing", 5.04, -7.98, 6.1, -5.92, 2.4),
+  // half bath, hall and stairs
+  P("Half bath sink", -4.57, 1.1, -3.6, 1.62, 1.2), P("Toilet", -4.58, 2.3, -3.85, 2.8, 1.0), P("Hall runner", -3.36, .98, -2.5, 4.48, .1, { low:.004 }),
+  P("Stairs", -2.25, .58, -1.42, 3.15, 2.4, { low:-3 }),
+  // main bath
+  P("Tile shower", -.72, .58, .27, 1.72, 2.4, { low:.004 }), P("Bath vanity", -1.32, 2.22, -.68, 3.78, 1.2), P("Toilet", -2.27, 3.78, -1.42, 4.28, 1.0),
+  // bedroom
+  P("Bed", 1.52, 2.28, 3.38, 4.5, 1.45), P("Nightstand and lamp", 1.02, 3.98, 1.54, 4.48, 1.5), P("Nightstand and lamp", 3.36, 3.98, 3.9, 4.48, 1.5),
+  { name:"Armchair", c:[3.7,1.16], h:[.52,.52], rot:.52, y:[.03,1.3] }, P("TV cabinet and lamp", 1.68, .5, 2.82, 1.02, 2.0), P("Wardrobe", 4.22, .6, 4.92, 2.12, 2.4), P("Wardrobe", 4.22, 3.04, 4.92, 4.5, 2.4), P("Dresser", 4.33, 2.12, 4.92, 3.04, 1.2),
+];
+const MAIN_ROOMS = [["Lake porch", -7.4, -8.5, 6.3, -5.5], ["Lake porch", -7.4, -5.5, -5.95, .45],                                                // clicking bare floor names the room: left, lake side, right, front side
+  ["Kitchen", -5.75, -5.45, -2.5, .38], ["Dining area", -2.5, -5.45, 0, .38], ["Living room", 0, -5.45, 6.05, .38],
+  ["Half bath", -4.62, .45, -3.55, 2.95], ["Entry hall", -3.55, .45, -2.35, 4.65], ["Stairs", -2.35, .45, -1.4, 3.2], ["Main bath", -2.35, .45, .32, 4.65], ["Primary bedroom", .32, .45, 5.0, 4.65],
+];
+const UP = [
+  P("Bed", -.52, 1.68, 1.54, 4.0, 1.44), P("Nightstand and lamp", 1.54, 3.5, 2.0, 3.98, 1.44), P("Dresser and lamp", 2.1, 1.42, 2.62, 2.66, 1.44), P("Basket", -1.27, 1.8, -.83, 2.4, .8),
+  P("Bath vanity", 4.27, .48, 4.95, 1.83, 1.3), P("Toilet", 2.96, 2.3, 3.46, 3.03, 1.1), P("Pebble-floor shower", 3.77, 1.83, 4.95, 3.06, 1.44, { low:-.1 }), P("Stairs", -2.25, .5, -1.44, 3.48, 1.44, { low:-3 }),
+];
+const UP_ROOMS = [["Loft bedroom", -1.4, .45, 2.65, 3.98], ["Loft bath", 2.65, .45, 5.0, 4.0], ["Open to the great room", -5.8, -5.45, 6.0, .38]];
+const turned = (name, x, z, w, d, rot, top = 1.2, low = .03) => ({ name, c:[x, z], h:[w / 2, d / 2], rot, y:[low, top] });      // a piece that stands at an angle: centre, width, depth, turn
+const LOWER = [
+  // patio
+  turned("Ottoman", -11.42, -6.62, .72, .72, .45, .8), turned("Patio armchair", -11.76, -5.76, .88, 1.0, .42), turned("Patio loveseat", -10.4, -5.05, 1.5, 1.0, .515), turned("Patio armchair", -9.12, -4.0, .88, 1.0, .79),
+  P("Bistro table and stools", -7.26, -5.12, -6.28, -2.74, 1.4), P("Patio loveseat", -5.18, -6.58, -3.64, -5.62, 1.3), P("Patio chair", -3.5, -6.34, -2.83, -5.64), P("Folding chair", 5.0, -6.32, 5.67, -5.64),
+  // bunk room
+  P("Twin bed", -5.6, -5.11, -3.43, -3.86, 1.1), P("Twin bed", -5.6, -3.8, -3.43, -2.5, 1.1), P("Full bed", -5.53, -1.98, -3.74, .3, 1.1), P("Full bed", -3.25, -1.98, -1.46, .3, 1.1),
+  P("Nightstand and lamp", -5.49, -2.5, -5.06, -2.25, 1.4), P("Nightstand and lamp", -3.74, -.42, -3.25, .05, 1.4), P("Woven rug", -2.9, -5.22, -1.65, -4.48, .1, { low:.002 }), P("Towel basket", -1.58, -5.2, -1.0, -4.64, 1.2),
+  // den
+  P("Woven rug", -.7, -5.24, .62, -4.63, .1, { low:.002 }), P("Ottoman", 1.86, -3.26, 2.92, -2.27, .7), P("Sectional sofa", .65, -4.59, 3.28, -3.45, 1.2), P("Sectional sofa", .65, -3.45, 1.74, -2.16, 1.2),
+  P("Side table and lamp", 3.28, -4.3, 3.82, -3.76, 1.5), P("Stools", 4.03, -4.18, 4.42, -3.42, 1.2), P("Blanket basket", 3.95, -1.76, 4.38, -1.22, .6), P("Stone fireplace", 3.55, -3.43, 5.06, -1.76, 2.3),
+  P("Woven bar stool", 1.23, -.55, 1.7, -.1, 1.2), P("Woven bar stool", 3.65, -.55, 4.12, -.1, 1.2), P("Console table and lamp", 1.76, -.3, 3.57, .13, 1.6), P("Stairs", 4.7, -4.0, 5.9, -.98, 2.3),
+  // laundry
+  P("Refrigerator", -4.4, .48, -3.64, 1.36, 2.3), P("Laundry sink", -4.42, 1.36, -3.88, 2.92, 2.3), P("Washer and dryer", -4.2, 2.94, -3.35, 3.67, 2.3), P("Trash can", -3.44, 3.95, -3.05, 4.28, 1.0), P("Hamper", -3.05, 3.88, -2.64, 4.3, 1.0),
+  // bath
+  P("Double vanity", -2.54, 1.57, -1.95, 3.48, 1.4), P("Toilet", -.55, 1.75, .16, 2.24, 1.1), P("Glass shower", -.86, 2.54, .14, 4.38, 2.3, { low:-.1 }), P("Bath mat", -1.95, 2.1, -1.4, 2.96, .1, { low:.002 }), P("Bath mat", -1.82, 3.48, -.95, 4.02, .1, { low:.002 }),
+  // bedroom
+  P("Bed", 2.39, 1.25, 4.75, 3.17, 1.5), P("Nightstand and lamp", 4.37, .68, 4.8, 1.23, 1.5), P("Nightstand and lamp", 4.37, 3.34, 4.8, 3.89, 1.5), { name:"Armchair", c:[1.82,3.63], h:[.52,.52], rot:.55, y:[.03,1.2] },
+];
+const LOWER_ROOMS = [["Patio", -14.4, -9, 7, -5.65], ["Patio", -14.4, -5.65, -6.02, -1.95], ["Stone steps", -9.5, -1.95, -7.3, 2.45], ["Bunk room", -5.6, -5.3, -.95, .3], ["Den", -.95, -5.3, 5.95, .3], ["Laundry", -4.45, .3, -2.6, 4.45], ["Hall", -2.6, .3, .75, 1.45], ["Lower bath", -2.6, 1.45, .75, 4.45], ["Lower bedroom", .75, .3, 4.85, 4.45]];
+const PAV = [
+  // fire pit
+  { ...turned("Fire pit", 12.44, 5.87, 1.84, 1.84, 0, .9, -.4), round:true }, turned("Lounge chair", 9.96, 5.22, 2.1, .84, .15, 1.0, -.42), turned("Outdoor loveseat", 15.17, 5.36, 1.0, 1.72, .14, 1.0, -.42), P("Outdoor sofa", 11.24, 7.18, 13.66, 8.22, 1.0, { low:-.42 }),
+  turned("Armchair and ottoman", 10.38, 7.07, 1.76, 1.02, -.6, 1.0, -.42), turned("Outdoor armchair", 14.76, 7.33, 1.0, 1.0, .57, 1.0, -.42), P("Hot tub", 17.7, 6.58, 20.24, 8.87, 1.8, { low:-1 }),
+  // pavilion
+  P("Adirondack chair", 10.08, 9.98, 11.06, 11.17), P("Adirondack chair", 11.12, 9.98, 12.1, 11.17), P("Picnic table", 10.0, 13.28, 11.97, 15.12, 1.1), P("Storage bench", 13.4, 16.18, 14.49, 16.79, 1.0), P("Smoker grill", 15.88, 15.33, 16.68, 16.52, 1.8),
+  // outdoor kitchen
+  ...[10.95, 11.65, 12.36].map(z => P("Bar stool", 14.13, z - .27, 14.67, z + .27, 1.2)), P("Bar counter", 14.76, 9.82, 15.86, 13.52, 1.8), P("Flat-top griddle", 15.86, 9.8, 16.77, 10.45, 1.8), P("Sink counter", 16.77, 9.82, 17.42, 12.3, 1.8), P("Refrigerator", 16.62, 12.3, 17.42, 13.27, 2.3, { low:-.1 }),
+];
+const PAV_ROOMS = [["Outdoor kitchen", 15.0, 9.7, 17.6, 13.65], ["Pavilion", 8.5, 8.75, 17.75, 17.2], ["Fire pit patio", 8.5, 3.3, 17.35, 8.75], ["Hot tub deck", 17.35, 5.8, 21.2, 9.25]];
+/* one entry per button.
+   base = floor height; cut = where the plan slices the walls; cut3 = where the 3D view slices them; below = how far down the drawn plan looks; solid = how far down a sliced wall may be hollow and still be filled in
+   rect = the plan's frame (left, lake side, right, front side); edge = the outline of this level, nothing outside it is drawn as lines; eye + dist = what the 3D view turns around; hide = parts taken off to see in; open = take the nearby trees off in 3D */
+const HOUSE = [[6.22,.45], [5.2,.45], [5.2,4.95], [-4.85,4.95], [-4.85,.45]];
+const FLOORS = {
+  up:{ label:"Upstairs", base:2.9, cut:4.35, cut3:4.35, below:2.7, solid:1.7, rect:[-6, -5.75, 6.25, 4.95], edge:[[-6.02,.45], [-6.02,-6.2], [6.22,-6.2], ...HOUSE], eye:[.1, 3.3, -.5], dist:19, items:UP, rooms:UP_ROOMS },
+  main:{ label:"Main floor and lake porch", base:0, cut:2.4, cut3:2.4, below:-5.6, solid:.37, rect:[-7.5, -8.65, 6.4, 4.95], edge:[[-6.05,.45], [-6.05,2.8], [-7.42,2.8], [-7.42,-8.55], [6.32,-8.55], [6.32,-5.5], [6.22,-5.5], ...HOUSE], eye:[-.3, .4, -1.6], dist:20.5, items:MAIN, rooms:MAIN_ROOMS },
+  lower:{ label:"Lower level and patio", base:-3, cut:-.75, cut3:-.66, below:-3.4, solid:2.4, rect:[-14.5, -9.05, 7.15, 4.95],
+    edge:[[-6.02,.45], [-6.02,-1.9], [-7.35,-1.9], [-7.35,2.4], [-8.9,2.4], [-9.4,.2], [-9.5,-1.9], [-10.4,-3.7], [-12.1,-4.8], [-13.6,-5.25], [-14.35,-7.3], [-12.9,-7.85], [-11.5,-8.35], [-9.7,-8.85], [-7.7,-8.9], [-6,-8.6], [6.4,-8.6], [7,-7.5], [6.8,-6], [6.22,-6], ...HOUSE], open:true, eye:[-2.6, -2.6, -2.2], dist:23, items:LOWER, rooms:LOWER_ROOMS },
+  pavilion:{ label:"Pavilion and fire pit", base:-.38, cut:1.45, cut3:99, below:-1.5, solid:.37, rect:[8.3, 3.2, 21.3, 17.4],
+    edge:[[8.55,17.15], [8.5,8.3], [8.55,6.3], [9,5.1], [9.6,4.35], [10.4,3.85], [11.4,3.5], [12.6,3.4], [13.9,3.55], [15,3.85], [16,4.5], [16.8,5.2], [17.3,5.85], [21.1,5.85], [21.1,9.2], [17.75,9.2], [17.75,17.15]], open:true, eye:[14.3, -.2, 10.2], dist:21, hide:["pav_roof", "ya_stuff_frm"], items:PAV, rooms:PAV_ROOMS },
+};
+for (const f of Object.values(FLOORS)) f.items = f.items.map(i => ({ ...i, y:[i.y[0] + f.base, i.y[1] + f.base] }));      // heights above are measured from that level's floor
+// Room sizes. The numbers shown are the listing's own (its Zillow floor plan) wherever it has them, so agents see one set (Mike 12-23, "Listing sizes");
+// the lake porch, lower hall, pavilion and outdoor kitchen are not in the listing, so theirs are measured in the 3D model.
+// left, lake side, right, front side of the room in the model (metres); where the width line and the depth line run, and how far along each its number sits (0 to 1); the listing's width and depth in [feet, inches]
+const size = (name, x0, z0, x1, z1, wz, dx, wAt, dAt, listed, say = "") => ({ name, x0, z0, x1, z1, wz, dx, wAt, dAt, listed, say });
+FLOORS.up.sizes = [size("Loft bedroom", -2.26, .49, 2.60, 3.96, 3.62, -.68, .17, .3, [[15, 11], [12, 6]]), size("Loft bath", 2.72, .49, 4.92, 3.03, 1.0, 3.62, .24, .66, [[7, 6], [8, 3]])];
+FLOORS.main.sizes = [size("Kitchen", -5.70, -5.40, -2.35, .38, -5.0, null, .5, .5, [[10, 11], [18, 10]], "Kitchen "), size("Living room", -2.35, -5.40, 4.92, .38, -5.0, -2.35, .5, .5, [[23, 6], [18, 10]], "Living "),      // one open room: split where the listing splits it, dining on the living side
+  size("Half bath", -4.57, 1.16, -3.60, 2.83, 1.4, -3.74, .5, .67, [[3, 2], [5, 6]]), size("Entry hall", -3.48, .38, -2.34, 4.57, .72, -2.93, .5, .5, [[3, 9], [13, 3]]),
+  size("Main bath", -2.23, .50, .30, 4.57, 4.42, -.22, .4, .62, [[8, 4], [13, 4]]), size("Primary bedroom", .42, .49, 4.92, 4.57, 1.98, .78, .5, .5, [[14, 9], [13, 4]]), size("Lake porch", -7.20, -8.22, 6.10, -5.60, -8.1, 4.0, .5, .5)];
+FLOORS.lower.sizes = [size("Bunk room", -5.50, -5.22, -1.07, .24, -2.24, -3.34, .75, .3, [[15, 0], [18, 0]]), size("Den", -.95, -5.22, 5.84, .13, -.96, .22, .5, .5, [[22, 10], [18, 0]]), size("Laundry", -4.40, .235, -2.66, 4.38, 3.8, -3.2, .5, .4, [[5, 9], [13, 0]]),
+  size("Hall", -2.52, .24, .72, 1.42, .82, -.2, .35, .5), size("Lower bath", -2.51, 1.55, .16, 4.36, 2.4, -1.2, .75, .7, [[8, 10], [8, 9]]), size("Lower bedroom", .84, .24, 4.80, 4.40, .5, 1.14, .5, .4, [[13, 0], [13, 0]])];
+FLOORS.pavilion.sizes = [size("Pavilion", 8.83, 9.23, 17.47, 16.87, 15.22, 13.0, .3, .5), size("Outdoor kitchen", 15.20, 9.85, 17.41, 13.46, 10.9, 16.3, .5, .7)];      // the pavilion: from the outside of one post to the outside of the other
+const inches = m => { const i = Math.round(m / .0254); return [Math.floor(i / 12), i % 12]; }, feet = ([f, i]) => `${f}\u2032 ${i}\u2033`;
+const wide = q => feet(q.listed?.[0] || inches(q.x1 - q.x0)), deep = q => feet(q.listed?.[1] || inches(q.z1 - q.z0));
+let level = "main"; const F = () => FLOORS[level];
+const LOOKS = {
+  blue:  { bg:0x184280, fg:0xffffff, ac:0xfdc82f, grid:0x2a5a9e, page:"#184280" },
+  ivory: { bg:0xf4efe4, fg:0x262422, ac:0x0088ce, grid:0xf4efe4, page:"#f4efe4" },
+  black: { bg:0x0e0e0e, fg:0xf2f2f2, ac:0xfdc82f, grid:0x0e0e0e, page:"#0e0e0e" },
+  real:  { ac:0xfdc82f, page:"#101010" },
+};
+const $ = s => document.querySelector(s), out = $("#out"), ctx = out.getContext("2d"), tag = $("#tag"), frame = $("#house");
+let view = "plan", look = "blue", sel = null, h, T, R, cv, kit, queued = false, fits = 0, sizes = true;
+const orbit = { az:-.5, el:.75, dist:19, target:[.1,.4,-.5] };
+
+// ---- wait for the viewer underneath to finish loading ----
+const poll = setInterval(() => {
+  const w = INSIDE ? parent : frame.contentWindow; if (!w) return;
+  $("#fill").style.width = Math.round(Math.min(1, (w.__loadAt || 0) / .8) * 100) + "%";
+  if (!w.__house3d || !(w.__loadAt >= .8)) return;
+  clearInterval(poll);
+  setTimeout(() => { start(w.__house3d); $("#wait").remove(); }, INSIDE ? 0 : 2500);
+}, INSIDE ? 30 : 300);
+window.planShow = () => { if (kit) { setLevel(); ask(); } };      // the viewer calls this when its tab is opened again
+
+function start(house) {
+  h = house; T = h.THREE; R = h.renderer; cv = R.domElement;
+  h.scene.traverse(m => { if (m.geometry?.attributes.aSide) m.frustumCulled = false; });      // the bar and stools are drawn away from where they are stored: never skip them
+  setLevel();
+  kit = build();
+  let n = 0; const again = setInterval(() => { ask(); if (++n > 10) clearInterval(again); }, 3000);      // textures sharpen for a while after load
+  addEventListener("resize", ask); ask();
+}
+
+function setLevel() { h.state.level = level; h.state.roof = level !== "up"; h.sync(); orbit.target = F().eye; orbit.dist = F().dist; }      // the viewer opens that floor for us
+function build() {
+  const VS = `attribute float aLift; attribute vec2 aSide; varying vec3 vW; varying float vD; void main(){ vec4 q = vec4(position, 1.);
+    #ifdef USE_INSTANCING
+    q = instanceMatrix * q;
+    #endif
+    vec4 w = modelMatrix * q; w.xyz += vec3(aSide.x, aLift, -aSide.y);      // the viewer slides the bar and grill over while drawing; do the same
+    vW = w.xyz; vec4 v = viewMatrix * w; vD = -v.z; gl_Position = projectionMatrix * v; }`;
+  // pass 1: every surface writes which way it faces, how far away it is, and whether it belongs to the picked piece
+  const geo = new T.ShaderMaterial({ side:T.DoubleSide, vertexShader:VS,
+    uniforms:{ cut:{ value:99 }, clip:{ value:0 }, edge:{ value:Array.from({ length:32 }, () => new T.Vector2()) }, edges:{ value:0 }, pon:{ value:0 }, pround:{ value:0 }, prot:{ value:0 }, pc:{ value:new T.Vector2() }, ph:{ value:new T.Vector2() }, py:{ value:new T.Vector2() } },
+    fragmentShader:`varying vec3 vW; varying float vD; uniform float cut, clip, pon, prot, pround; uniform vec2 pc, ph, py, edge[32]; uniform int edges;
+      bool inside(vec2 p){ bool r = false; vec2 b = edge[edges - 1]; for (int i = 0; i < edges; i++) { vec2 a = edge[i]; if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) r = !r; b = a; } return r; }
+      void main(){ if (vW.y > cut) discard; if (clip > .5 && !inside(vW.xz)) discard;
+        vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); float f = 0.;
+        if (pon > .5) { vec2 q = vW.xz - pc; float c = cos(prot), s = sin(prot); q = vec2(c * q.x + s * q.y, -s * q.x + c * q.y); if ((pround > .5 ? length(q / ph) < 1. : abs(q.x) < ph.x && abs(q.y) < ph.y) && vW.y > py.x && vW.y < py.y) f = 2.; }
+        gl_FragColor = vec4(n * .5 + .5 + vec3(f, 0., 0.), (gl_FrontFacing ? 1. : -1.) * (vD + 1.)); }` });
+  const where = new T.ShaderMaterial({ side:T.DoubleSide, vertexShader:VS, uniforms:{ cut:{ value:99 } },
+    fragmentShader:`varying vec3 vW; uniform float cut; void main(){ if (vW.y > cut) discard; gl_FragColor = vec4(vW, 1.); }` });
+  // pass 2: draw a line wherever the surface turns or jumps in depth
+  const pen = new T.ShaderMaterial({ depthTest:false, depthWrite:false,
+    uniforms:{ t:{ value:null }, px:{ value:new T.Vector2() }, ortho:{ value:1 }, mode:{ value:1 }, grid:{ value:0 }, solid:{ value:.37 }, rect:{ value:new T.Vector4() },
+      bg:{ value:new T.Color() }, fg:{ value:new T.Color() }, ac:{ value:new T.Color() }, gc:{ value:new T.Color() } },
+    vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+    fragmentShader:`uniform sampler2D t; uniform vec2 px; uniform float ortho, mode, grid, solid; uniform vec4 rect; uniform vec3 bg, fg, ac, gc; varying vec2 vUv;
+      float dep(vec4 s){ float a = abs(s.a); return a < .5 ? 999. : a - 1.; }
+      void main(){ vec4 c = texture2D(t, vUv); float fl = step(1.5, c.r); c.r -= 2. * fl; float d = dep(c), e = 0., fe = 0.;
+        vec2 o[4]; o[0] = vec2(1., 0.); o[1] = vec2(0., 1.); o[2] = vec2(-1., 0.); o[3] = vec2(0., -1.);
+        for (int i = 0; i < 4; i++) { vec4 s = texture2D(t, vUv + o[i] * px); float fs = step(1.5, s.r); s.r -= 2. * fs; float ds = dep(s), dd = abs(ds - d), th = ortho > .5 ? .03 : .025 * min(d, ds) + .03;
+          e = max(e, step(th, dd)); if (d < 900. && ds < 900.) e = max(e, step(.3, 1. - dot(c.rgb * 2. - 1., s.rgb * 2. - 1.)));
+          fe = max(fe, abs(step(1.5, texture2D(t, vUv + o[i] * px * 3.).r) - fl)); }
+        if (mode < .5) { gl_FragColor = vec4(ac * (.2 * fl + fe), 1.); return; }                    // real look: only the gold highlight, added over the picture
+        float wall = ortho > .5 && c.a < -.5 && d < solid ? 1. : 0.;                                  // sliced walls are filled solid, like a drawn plan
+        vec3 col = bg;
+        if (grid > .5) { vec2 w = vec2(rect.x + (vUv.x - .5) * rect.z, rect.y - (vUv.y - .5) * rect.w) / .3048; vec2 g = abs(fract(w + .5) - .5) / fwidth(w); col = mix(col, gc, (1. - min(min(g.x, g.y), 1.)) * .7); }
+        col = mix(col, ac, .2 * fl); col = mix(col, fg, max(e, wall)); col = mix(col, ac, fe); gl_FragColor = vec4(col, 1.); }` });
+  const quad = new T.Mesh(new T.PlaneGeometry(2, 2), pen); quad.frustumCulled = false;
+  const qs = new T.Scene(); qs.add(quad);
+  return { geo, where, pen, qs, qc:new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), rt:null, spot:new T.WebGLRenderTarget(1, 1, { type:T.FloatType }) };
+}
+
+// ---- cameras ----
+function planCam(W, H, deep) {                                  // deep: look all the way down, past an open floor
+  const [x0, z0, x1, z1] = F().rect, rw = x1 - x0, rh = z1 - z0, dpr = W / innerWidth, top = (INSIDE && rw < 15 ? 22 : 70) * dpr, bottom = (INSIDE ? 92 : 110) * dpr;
+  const s = Math.min(W * .94 / rw, (H - top - bottom) / rh), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2 + (bottom - top) / 2 / s;
+  const o = new T.OrthographicCamera(-W / 2 / s, W / 2 / s, H / 2 / s, -H / 2 / s, .01, deep ? 12 : F().cut - F().below);
+  o.position.set(cx, F().cut - .01, cz); o.up.set(0, 0, -1); o.lookAt(cx, F().cut - 9, cz); o.updateMatrixWorld(true);
+  o.userData = { rect:[cx, cz, W / s, H / s], box:[W / 2 + (x0 - cx) * s, H / 2 + (z0 - cz) * s, rw * s, rh * s] };
+  return o;
+}
+function roomCam(W, H) {
+  const p = new T.PerspectiveCamera(38, W / H, .1, 80), [tx, ty, tz] = orbit.target, c = Math.cos(orbit.el) * orbit.dist;
+  p.position.set(tx + Math.sin(orbit.az) * c, ty + Math.sin(orbit.el) * orbit.dist, tz + Math.cos(orbit.az) * c); p.lookAt(tx, ty, tz); p.updateMatrixWorld(true);
+  return p;
+}
+const camNow = deep => view === "plan" ? planCam(cv.width, cv.height, deep) : roomCam(cv.width, cv.height);
+
+// ---- drawing ----
+function off(plants) {                                          // take off the roof parts this level hides, the trees that would stand in front of it, and for line drawings every plant; returns what to put back
+  const hid = [], gone = n => { if (n?.visible) { hid.push(n); n.visible = false; } }, open = view === "3d" && F().open;
+  if (view === "3d") for (const k of F().hide || []) gone(h.node[k]);
+  if (plants || open) { for (const k in h.node) if ((plants ? /^veg/ : /^veg_tall/).test(k)) gone(h.node[k]);
+    h.scene.traverse(m => { if (plants ? m.isMesh && /^(leaf|leaves|branches|bark)$/.test(m.material?.name) || m.name === "laurels" : /^(site forest|White Oak|Tree)$/.test(m.name)) gone(m); }); }
+  return hid;
+}
+function solidOnly(fn) {                                       // glass, glows and other see-through parts would draw false lines
+  const hid = off(true), s = h.scene, bg = s.background, cc = R.getClearColor(new T.Color()), ca = R.getClearAlpha();
+  s.traverse(m => { const mt = m.material; if (m.visible && (m.isSprite || m.isPoints || m.isLine || (m.isMesh && mt && !Array.isArray(mt) && (mt.transparent || mt.depthWrite === false)))) { hid.push(m); m.visible = false; } });
+  s.background = null; R.setClearColor(0x808080, 0);
+  try { fn(); } finally { s.overrideMaterial = null; s.background = bg; R.setClearColor(cc, ca); R.setRenderTarget(null); hid.forEach(m => m.visible = true); }
+}
+function lines(cam, mode) {
+  const W = cv.width, H = cv.height, L = LOOKS[look], g = kit.geo.uniforms, p = kit.pen.uniforms, RAW = T.LinearSRGBColorSpace;      // the viewer writes screen colours as they are, so these must not be converted
+  if (!kit.rt || kit.rt.width !== W || kit.rt.height !== H) { kit.rt?.dispose(); kit.rt = new T.WebGLRenderTarget(W, H, { type:T.HalfFloatType, minFilter:T.NearestFilter, magFilter:T.NearestFilter }); }
+  g.cut.value = view === "3d" ? F().cut3 : 99; g.clip.value = mode; g.edges.value = F().edge.length; F().edge.forEach((e, i) => g.edge.value[i].set(...e)); g.pon.value = sel && !sel.room ? 1 : 0;
+  if (sel) { g.pc.value.set(...sel.c); g.ph.value.set(...sel.h); g.py.value.set(...sel.y); g.prot.value = sel.rot || 0; g.pround.value = sel.round ? 1 : 0; }
+  solidOnly(() => { h.scene.overrideMaterial = kit.geo; R.setRenderTarget(kit.rt); R.clear(); R.render(h.scene, cam); });
+  p.t.value = kit.rt.texture; p.px.value.set(1 / W, 1 / H); p.ortho.value = view === "plan" ? 1 : 0; p.mode.value = mode; p.solid.value = F().solid; p.ac.value.setHex(L.ac, RAW);
+  if (mode) { p.bg.value.setHex(L.bg, RAW); p.fg.value.setHex(L.fg, RAW); p.gc.value.setHex(L.grid, RAW); p.grid.value = view === "plan" && look === "blue" ? 1 : 0; if (cam.userData.rect) p.rect.value.set(...cam.userData.rect); }
+  R.setRenderTarget(null); R.render(kit.qs, kit.qc);
+}
+function blit(cam) {
+  const b = cam.userData.box;
+  if (b) ctx.drawImage(cv, b[0], b[1], b[2], b[3], b[0], b[1], b[2], b[3]); else ctx.drawImage(cv, 0, 0);
+}
+function drawSizes(cam) {                                       // a thin line wall to wall with a short tick at each end and the number sitting on it, as on a drawn plan
+  const W = cv.width, H = cv.height, k = W / innerWidth, L = LOOKS[look], real = look === "real", hex = c => "#" + c.toString(16).padStart(6, "0"), v = new T.Vector3();
+  const at = (x, z) => { v.set(x, F().base, z).project(cam); return [(v.x * .5 + .5) * W, (-v.y * .5 + .5) * H]; };
+  const line = (a, b, up, text, along) => { const t = 4 * k; labels.push([a, b, up, text, along]);
+    ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); for (const p of [a, b]) up ? (ctx.moveTo(p[0] - t, p[1]), ctx.lineTo(p[0] + t, p[1])) : (ctx.moveTo(p[0], p[1] - t), ctx.lineTo(p[0], p[1] + t));
+    if (real) { ctx.lineWidth = 3.4 * k; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.stroke(); } ctx.lineWidth = 1.2 * k; ctx.strokeStyle = ink; ctx.stroke(); };
+  const label = ([a, b, up, text, along]) => {                   // numbers go on after every line, so no line runs through one
+    ctx.save(); ctx.translate(a[0] + (b[0] - a[0]) * along, a[1] + (b[1] - a[1]) * along); if (up) ctx.rotate(-Math.PI / 2);
+    const w = ctx.measureText(text).width / 2 + 4 * k; if (real) { ctx.lineWidth = 4 * k; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.strokeText(text, 0, .5 * k); } else { ctx.fillStyle = hex(L.bg); ctx.fillRect(-w, -8 * k, 2 * w, 16 * k); } ctx.fillStyle = ink; ctx.fillText(text, 0, .5 * k); ctx.restore(); };
+  const labels = [], ink = real ? "#fff" : hex(L.ac); ctx.save(); ctx.globalCompositeOperation = "source-over"; ctx.font = `700 ${12 * k}px Montserrat, "Segoe UI", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const q of F().sizes) { line(at(q.x0, q.wz), at(q.x1, q.wz), false, q.say + wide(q), q.wAt); if (q.dx !== null) line(at(q.dx, q.z0), at(q.dx, q.z1), true, deep(q), q.dAt); }
+  labels.forEach(label); ctx.restore();
+}
+function draw() {
+  queued = false; if (!kit) return;
+  if (INSIDE) {                                                 // the tab was left: draw nothing. The window changed size: wait until the viewer has followed
+    if (!h.planOpen()) return;
+    const r = R.getPixelRatio(); if (Math.abs(cv.clientWidth - innerWidth) > 1 || Math.abs(cv.clientHeight - innerHeight) > 1 || Math.abs(cv.width - innerWidth * r) > 2 || Math.abs(cv.height - innerHeight * r) > 2) { h.need(); if (++fits < 40) setTimeout(ask, 60); return; }
+    fits = 0;
+  } else {
+  // the viewer keeps its picture smaller than its window (room for its own menus): grow the hidden frame until its picture fills this window
+  const r = cv.getBoundingClientRect(), fw = frame.offsetWidth, fh = frame.offsetHeight;
+  if (Math.abs(r.width - innerWidth) > 1 || Math.abs(r.height - innerHeight) > 1 || Math.abs(r.left + frame.offsetLeft) > 1 || Math.abs(r.top + frame.offsetTop) > 1) {
+    frame.style.width = fw + innerWidth - r.width + "px"; frame.style.height = fh + innerHeight - r.height + "px"; frame.style.left = -r.left + "px"; frame.style.top = -r.top + "px";
+    if (++fits < 12) { h.need(); setTimeout(ask, 250); return; }
+  } else fits = 0;
+  }
+  const W = cv.width, H = cv.height; if (out.width !== W || out.height !== H) { out.width = W; out.height = H; }
+  const cam = camNow(look === "real"); out.style.background = LOOKS[look].page;
+  ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, W, H);
+  if (view === "3d") h.treesFor?.(cam);
+  if (look === "real") { const hid = off(); R.setRenderTarget(null); R.render(h.scene, cam); hid.forEach(n => n.visible = true); blit(cam); if (sel && !sel.room) { lines(cam, 0); ctx.globalCompositeOperation = "lighter"; blit(cam); } }
+  else { lines(cam, 1); blit(cam); }
+  if (sizes && view === "plan") drawSizes(cam);
+  if (sel) { const v = view === "plan" ? new T.Vector3(sel.c[0], sel.y[1], sel.c[1] - Math.max(...sel.h) * (sel.rot ? 1.3 : 1)) : new T.Vector3(sel.c[0], sel.y[1], sel.c[1]); v.project(cam);
+    const q = sel.room && F().sizes.find(q => q.name === sel.name); tag.textContent = sel.name + (q ? `  ${wide(q)} \u00d7 ${deep(q)}` : ""); tag.style.display = "block"; tag.style.left = (v.x * .5 + .5) * innerWidth + "px"; tag.style.top = Math.max(60, (-v.y * .5 + .5) * innerHeight) + "px"; }
+  else tag.style.display = "none";
+  h.need();                                                    // let the viewer underneath put its own picture back
+}
+const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+
+// ---- picking: find the spot in the room under the pointer, then the piece that spot belongs to ----
+function pick(x, y) {
+  const W = cv.width, H = cv.height, cam = camNow(true), c = cam.clone(), px = new Float32Array(4);
+  c.setViewOffset(W, H, Math.round(x / innerWidth * W), Math.round(y / innerHeight * H), 1, 1); c.updateMatrixWorld(true);
+  kit.where.uniforms.cut.value = view === "3d" ? F().cut3 : 99;
+  solidOnly(() => { h.scene.overrideMaterial = kit.where; R.setRenderTarget(kit.spot); R.clear(); R.render(h.scene, c); R.readRenderTargetPixels(kit.spot, 0, 0, 1, 1, px); });
+  if (!px[3]) return null;
+  return F().items.find(i => { const a = i.rot || 0, dx = px[0] - i.c[0], dz = px[2] - i.c[1], qx = Math.cos(a) * dx + Math.sin(a) * dz, qz = -Math.sin(a) * dx + Math.cos(a) * dz;
+    return Math.abs(qx) < i.h[0] && Math.abs(qz) < i.h[1] && px[1] > i.y[0] && px[1] < i.y[1]; }) || room(px);
+}
+
+function room(px) {                                            // bare floor: name the room, light nothing up
+  const r = px[1] < F().base + .3 && F().rooms.find(r => px[0] > r[1] && px[0] < r[3] && px[2] > r[2] && px[2] < r[4]);
+  return r ? { name:r[0], c:[(r[1] + r[3]) / 2, (r[2] + r[4]) / 2], h:[0, 0], y:[F().base, F().base + .01], room:true } : null;
+}
+let down = null;
+out.addEventListener("pointerdown", e => { down = { x:e.clientX, y:e.clientY, moved:false }; out.setPointerCapture(e.pointerId); });
+out.addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (!down.moved && Math.hypot(dx, dy) < 5) return;
+  down.moved = true; if (view !== "3d") return; orbit.az -= dx * .006; orbit.el = Math.min(1.4, Math.max(.4, orbit.el + dy * .005)); down.x = e.clientX; down.y = e.clientY; ask(); });
+out.addEventListener("pointerup", e => { if (down && !down.moved && kit) { sel = pick(e.clientX, e.clientY); ask(); } down = null; });
+out.addEventListener("wheel", e => { if (view !== "3d") return; e.preventDefault(); orbit.dist = Math.min(30, Math.max(6.5, orbit.dist * (e.deltaY > 0 ? 1.08 : .93))); ask(); }, { passive:false });
+addEventListener("keydown", e => { if (e.key === "Escape") { sel = null; ask(); } });
+
+const note = () => { $("#sizes").disabled = view !== "plan"; $("#sizes").setAttribute("aria-pressed", String(sizes && view === "plan")); $("#approx").hidden = !(sizes && view === "plan"); };
+$("#sizes").addEventListener("click", () => { sizes = !sizes; note(); ask(); });
+document.querySelectorAll("#bar button:not(#sizes)").forEach(b => b.addEventListener("click", () => {
+  if (!kit) return;
+  if (b.dataset.level) { level = b.dataset.level; sel = null; setLevel(); $("#where").textContent = F().label; } else if (b.dataset.view) view = b.dataset.view; else look = b.dataset.look;
+  note();
+  document.querySelectorAll("#bar button:not(#sizes)").forEach(o => o.setAttribute("aria-pressed", String(o.dataset.level === level || o.dataset.view === view || o.dataset.look === look)));
+  $("#hint").textContent = view === "3d" ? "Drag to turn the house. Scroll to move closer. Click a piece to see its name" : "Click a piece to see its name, or the floor to see the room";
+  ask();
+}));
+</script>
+</body>
+</html>
